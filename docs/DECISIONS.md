@@ -1,0 +1,352 @@
+# SaveLoop — Engineering Decisions & Learning Guide
+
+Version 1.0 | 26 December 2026 | Status: proposed design and learning plan
+Companion: docs/PRD.md, docs/ARCHITECTURE.md, and root AGENTS.md.
+
+## How to use this document
+
+This is a living architecture decision record (ADR) ledger for meaningful product, technology, security, data, performance, and workflow decisions. It is not a list of universal best practices. Each decision has a problem, rationale, alternatives and trade-offs, and a condition for revisiting it. When building a feature, explain relevant decisions in normal language, connect them to actual code and tests, and record new significant decisions as they arise.
+
+Status: **Adopt** = agreed design for the indicated phase, subject to implementation verification; **Defer** = explicitly not part of the current phase; **Proposed** = needs further validation or owner agreement. None of the decisions imply that the feature is already implemented, secure in practice, or load-tested. PRD describes what users need; ARCHITECTURE defines technical contracts; this document explains why. When they conflict, raise the issue with the owner and reconcile rather than inventing a new requirement.
+
+## A. Product and technology decisions
+
+### ADR-001 — SaveLoop as the brand [Adopt]
+- Problem: a name tied to rupees or 365 limits future product direction.
+- Decision: a currency-neutral brand, centralized display name and metadata.
+- Why: the core identity is a repeated saving habit, not a single challenge.
+- Alternative/trade-off: Save365 is descriptive but narrower; SaveLoop is broader but needs a clear tagline. Name, trademark and domain availability remain unverified.
+- Revisit when: collision checks, beta feedback or future positioning reveal an issue.
+
+### ADR-002 — Manual savings tracker, not a financial institution [Adopt]
+- Problem: a tracking challenge does not require custody or transfers.
+- Decision: record self-reported amounts only; clearly label this in the UI.
+- Why: no need to collect bank credentials, handle money, integrate payments or build financial transaction reconciliation.
+- Alternative/trade-off: bank integration could improve verification but adds sensitive data, cost, security and regulatory obligations. Manual entries are not proof of actual savings.
+- Revisit when: an explicitly requested integration has a validated need and appropriate compliance/security review.
+
+### ADR-003 — Flexible slots rather than chronological daily deposits [Adopt]
+- Problem: rigid daily amounts can pressure users when cash is limited.
+- Decision: select any unused slot, multiple in a day, skip days, continue past deadline, undo mistakes.
+- Why: the goal is 365 distinct completed amounts, not 365 consecutive saving days. For INR, 1 through 365 totals ₹66,795 using the arithmetic-series formula.
+- Alternative/trade-off: sequential schedules simplify progress rules but reduce flexibility. Flexible ordering needs uniqueness, date history and clear streak semantics.
+- Revisit when: custom challenge modes add distinct rules; don't rewrite existing challenges.
+
+### ADR-004 — Next.js App Router with JavaScript [Adopt]
+- Problem: the owner wants cross-device web development and to learn Next.js.
+- Decision: use Next.js for routing, rendering, protected pages and server operations; JavaScript now; runtime validation where needed.
+- Why: aligns with React/Next learning while reducing the need for a second independent backend. JavaScript lowers the initial language barrier.
+- Alternative/trade-off: SvelteKit matches existing work experience, plain React needs additional routing/server choices, TypeScript reduces certain static errors but adds learning/setup. JavaScript requires discipline, tests and validation; JSDoc is optional where it helps.
+- Revisit when: code complexity or recurring type defects justify incremental TypeScript adoption; no wholesale rewrite.
+
+### ADR-005 — Tailwind CSS; accessible mobile-first UI [Adopt]
+- Problem: the tracker must be convenient on iPhone and PC.
+- Decision: responsive Tailwind utilities, reusable primitives, semantic controls, accessible feedback and touch targets.
+- Why: familiar tooling, fast iteration, shared design conventions; a grid with clear status has high utility.
+- Alternative/trade-off: bespoke CSS or a heavy design-system dependency can provide more customization or ready-made widgets; extra dependencies and inconsistent classes can become maintenance costs. Use tokens/components when repetition becomes meaningful.
+- Revisit when: repeated components warrant a tested reusable component system.
+
+### ADR-006 — Modular monolith [Adopt]
+- Problem: building and maintaining a separate service per feature is unnecessary for the first users.
+- Decision: one deployable Next.js application with separate auth, challenge, savings, reporting and future notification modules.
+- Why: simpler deployment, debugging, code review and transactions; clear boundaries allow components to be replaced as demand evolves.
+- Alternative/trade-off: microservices enable independent scaling/deployment but add network failures, service discovery, queues, observability and distributed consistency. A monolith shares a deployment and can suffer coupling if boundaries are ignored.
+- Revisit when: measurable independent scaling or team ownership needs outweigh operational complexity.
+
+### ADR-007 — Supabase Postgres and Auth over MongoDB/custom backend [Adopt]
+- Problem: persistence, relations, reporting, authorization and secure auth are required from day one.
+- Decision: managed PostgreSQL, Supabase Auth and Data API/RPCs.
+- Why: foreign keys, unique constraints, SQL aggregates, transactions and RLS align with challenge ownership and reporting. Managed auth avoids implementing password/session infrastructure.
+- Alternative/trade-off: MongoDB can store the same domain and aggregate data, but adds separate auth/authorization work for this design; a DIY Express backend adds maintenance. Supabase has platform quotas, potential inactivity pauses, some provider-specific auth/RPC integration and migration considerations. Postgres data/SQL remain portable, but migration is not effortless.
+- Revisit when: measured workload, compliance, cost or portability needs justify alternatives. Use current provider docs for plan limits.
+
+### ADR-008 — Cloud persistence, not LocalStorage [Adopt]
+- Problem: an owner/friend may save from multiple devices.
+- Decision: database is authoritative; local browser state is UI-only.
+- Why: LocalStorage is per browser and can be cleared; it cannot enforce multi-user data integrity.
+- Alternative/trade-off: offline-first sync improves availability but introduces conflict resolution, local sensitive data, retries and replay. MVP requires network and visible failure.
+- Revisit when: real users need offline recording and conflict semantics are approved.
+
+### ADR-009 — Google OAuth for MVP [Adopt]
+- Problem: secure login and recovery are hard to implement correctly.
+- Decision: delegate Google sign-in and session management to Supabase; invited friends sign in separately.
+- Why: fewer password/email workflows and lower initial friction; no password hashes or token systems to maintain ourselves.
+- Alternative/trade-off: email/password, magic links, passkeys or other providers improve accessibility but add setup, deliverability and abuse controls; Google-only excludes users without a supported account.
+- Revisit when: public beta needs more login options; configure email verification, custom SMTP and recovery properly.
+
+### ADR-010 — Invited cohort before open registration [Adopt]
+- Problem: a public deployment is not the same as a safely operated public product.
+- Decision: server-enforced beta admission, including database authorization, for the owner and invited friends; plan independent accounts from day one.
+- Why: real feedback while controlling abuse, access, cost, privacy and support.
+- Alternative/trade-off: open registration grows faster but requires readiness for unknown traffic and abuse; allowlists create access administration and must not be UI-only.
+- Revisit when: isolation, privacy, export/deletion, monitoring, support and auth-abuse controls pass the open-beta gate.
+
+### ADR-011 — Vercel initially, Netlify alternative; portable deployment [Adopt]
+- Problem: deploy the web app quickly without hosting complexity.
+- Decision: choose one hosting provider, standard Next.js, environment-based config, GitHub and lockfile; preserve ability to use alternative hosting/VPS.
+- Why: free/low-cost pilot, CI deploy workflows, HTTPS and easy previews; avoids unnecessary infrastructure.
+- Alternative/trade-off: self-hosting provides control but adds patches, uptime, routing, backups and security. Vercel/Netlify quotas/terms vary; personal free tiers may not support commercialization or future capacity.
+- Revisit when: pricing, terms, data location, resource limits or operational needs change. Do not assume a free plan scales to 1M users.
+
+## B. Data model and integrity decisions
+
+### ADR-012 — Shared multi-tenant schema, not one database per account [Adopt]
+- Problem: many accounts need privacy and independently owned data.
+- Decision: shared tables with canonical owner UUID on challenges and ownership inherited by savings entries.
+- Why: simpler schema, migrations, management and indexed access for thousands of tenants; privacy enforced at DB boundary.
+- Alternative/trade-off: database/schema per tenant gives stronger physical/lifecycle isolation in some enterprise contexts but significantly increases operational complexity; shared tenancy has blast radius risk if auth/RLS is wrong.
+- Revisit when: enterprise/legal isolation or measured noisy-neighbour requirements justify a different approach; test current tenant isolation before any invites.
+
+### ADR-013 — Normalize profiles, challenges and entries [Adopt]
+- Problem: a user may have multiple independent historical or future challenges.
+- Decision: one profile per authenticated user, many challenges per owner, many entries per challenge; PKs/FKs and ownership.
+- Why: clear relationships, no duplicated ownership or embedded arrays to rewrite, simpler analytics and referential integrity.
+- Alternative/trade-off: storing arrays/JSON flags in user profiles is quick but complicates partial updates, history, reporting and concurrent edits. Normalized joins add query/index design.
+- Revisit when: measurement proves selective denormalization helps; enforce parent/owner consistency if duplicating user IDs.
+
+### ADR-014 — Generated slots instead of 365 incomplete database rows [Adopt]
+- Problem: every user would otherwise allocate unused data before saving anything.
+- Decision: generate sequence from immutable min/increment/count and overlay actual recorded entries.
+- Why: no 365 empty rows/account, reduced storage/network writes, flexible ranges and templates.
+- Alternative/trade-off: pre-generated rows can support custom nonuniform slots and slot-specific metadata; they add storage and creation overhead. Standard arithmetic sequence is enough initially.
+- Revisit when: custom nonuniform amounts require challenge_slots or equivalent additive schema.
+
+### ADR-015 — Immutable challenge parameters and template snapshots [Adopt]
+- Problem: changing a template, currency or timezone should not rewrite history.
+- Decision: retain template key/version and copied challenge parameters; preferences apply to future challenges.
+- Why: saved amounts, reports and targets remain reproducible; users can safely change future settings.
+- Alternative/trade-off: live references to one mutable template reduce duplication but can silently corrupt existing commitments. Immutability makes mid-challenge edits less flexible.
+- Revisit when: explicit migration or challenge-edit feature defines how historical entries should behave.
+
+### ADR-016 — Integer minor units plus ISO currency and exponent [Adopt]
+- Problem: binary floating point cannot represent many decimal currency values exactly.
+- Decision: store integer minor units (100 paise per INR rupee) and use exact calculations, validated bounds and currency-specific formatting.
+- Why: deterministic arithmetic, constraints and reporting; avoids accumulated rounding errors.
+- Alternative/trade-off: SQL numeric/decimal also supports exact math and may suit fractional units; JS floats are unsuitable for authoritative money totals. Bigint transport/formatting needs careful handling.
+- Revisit when: new instruments/currencies need supported precision beyond current bounds; no implicit conversion between currencies.
+
+### ADR-017 — UTC timestamp plus challenge-local effective date [Adopt]
+- Problem: users across time zones and midnight boundaries need consistent history/streaks.
+- Decision: trusted UTC creation timestamp plus local calendar saved_on derived from challenge IANA timezone.
+- Why: event time and user-facing calendar answer different questions; DST and midnight handled consistently.
+- Alternative/trade-off: browser timestamps are convenient but can be wrong; UTC-only dates misclassify some local activity. Storing effective date requires clear timezone policy and backdating decisions.
+- Revisit when: travel or actual historical backdating needs explicit product behaviour; don't silently mutate past dates.
+
+### ADR-018 — Database constraints as the final guard [Adopt]
+- Problem: UI validation can be bypassed and parallel requests can race.
+- Decision: PK/FK, bounds, amount validation, unique challenge_id + slot_number, stable origin key for initial setup.
+- Why: two devices cannot record the same slot twice simply because both UI states looked available.
+- Alternative/trade-off: checking existence before insert in JavaScript is susceptible to a time-of-check/time-of-use race. Constraints add small write cost and require migration review.
+- Revisit when: changed challenge rules need a new constraint while preserving historical invariants. Never remove constraints merely to fix a test.
+
+### ADR-019 — Transactional writes, revision and exact-entry undo [Adopt]
+- Problem: stale retries, simultaneous saves, and undo after re-save can corrupt intent.
+- Decision: narrow database commands, per-challenge serialization and revision token; undo by immutable entry ID, not just slot.
+- Why: small transaction ensures save/undo and related data changes are all-or-nothing. Unique index handles duplicates; version detects stale intent. Example: phone removes entry A after PC re-recorded slot as B; stale request for A must not remove B.
+- Alternative/trade-off: last-write-wins is easy but may discard intent; global locks unnecessarily serialize all users. Per-challenge locking can cause contention on unusually hot challenges and may require refetch on conflict.
+- Revisit when: measured lock waits or new simultaneous-edit requirements justify different concurrency semantics.
+
+### ADR-020 — Derive progress and status from confirmed entries [Adopt]
+- Problem: storing mutable total alongside entries creates two values that can diverge.
+- Decision: calculate counts, money, completion and remaining from confirmed canonical entries; revision is concurrency metadata.
+- Why: correct after undo, duplicate requests and recovery; small per-challenge data set makes this practical.
+- Alternative/trade-off: materialized summary can improve read performance but needs atomic maintenance, backfill and reconciliation.
+- Revisit when: expensive report/list queries justify projections (ADR-028).
+
+## C. Security and trust decisions
+
+### ADR-021 — RLS plus least-privilege grants [Adopt]
+- Problem: logged-in does not mean authorized to access every row.
+- Decision: owner-based RLS on exposed tables, parent ownership on entries, controlled mutations, anon and other tenants denied, backend session verification.
+- Why: direct API requests cannot bypass UI restrictions; defense-in-depth even if a route has a bug.
+- Alternative/trade-off: server-only authorization can work when DB access is tightly closed but each endpoint must enforce it correctly. RLS adds policy design/testing and can need indexes for performance.
+- Revisit when: additional roles/sharing are truly needed; add scope with explicit access tests instead of broadening all policies.
+
+### ADR-022 — Constrained database commands, no routine service-role access [Adopt]
+- Problem: exposing arbitrary table mutations or a bypass credential defeats invariants/RLS.
+- Decision: authenticated user context; prefer invoker security or narrowly audited definer RPC where required; restrict direct writes, validate ownership and inputs, fixed search_path and limited execute grants.
+- Why: one trusted mutation path for financial tracking logic; clients cannot self-assign owner, amount or date.
+- Alternative/trade-off: a privileged admin client is easy to use but bypasses RLS and creates severe exposure risk. SQL RPCs require careful grants and test coverage; Next.js services still need authorization.
+- Revisit when: genuinely authorized administrative/background tasks require minimal separately scoped privilege.
+
+### ADR-023 — Explicit audit and privacy baseline [Adopt]
+- Problem: savings data are private, and logging/analytics can accidentally leak them.
+- Decision: collect minimal account info, no bank credentials, no raw tokens/amounts/emails in operational logs; redact errors; export and deletion path; restrict admin access.
+- Why: reduced sensitive storage, blast radius and support obligations; user's trust.
+- Alternative/trade-off: verbose telemetry may simplify debugging but requires retention, access control and careful consent; minimal logs can require controlled reproducible debugging.
+- Revisit when: operational incident analysis needs a justified, privacy-preserving data point; avoid silently adding third-party analytics.
+
+## D. Performance and scalability decisions
+
+### ADR-024 — Index real query paths early [Adopt]
+- Problem: account filters, date history and ownership joins must not scan every other tenant.
+- Decision: composite owner/date index, unique challenge/slot index, challenge/date/time/id index; measure using actual query plans.
+- Why: B-tree leading columns match common equality and sorting/range filters; prevents avoidable table scans.
+- Alternative/trade-off: no indexes beyond PK may suffice tiny data; indexing everything reduces read cost for some paths but increases storage/write cost and maintenance.
+- Revisit when: EXPLAIN/BUFFERS, slow-query metrics and actual filters show a missing index; remove redundant unused indexes only after verification.
+
+### ADR-025 — Bounded reads and keyset pagination [Adopt]
+- Problem: fetching all users, all years, or N+1 queries wastes resources.
+- Decision: select required fields, scoped queries, stable sorted cursors for history, bounded list queries, batch data for visible screens.
+- Why: predictable per-request effort; keyset avoids deep OFFSET cost and unstable pagination under insertions, provided sort/cursor are consistent.
+- Alternative/trade-off: OFFSET is simpler for small static lists and numbered pages; keyset requires cursor design and cannot jump directly to arbitrary page without additional logic.
+- Revisit when: UX truly needs random page access or query shapes change.
+
+### ADR-026 — No aggressive polling; explicit synchronization [Adopt]
+- Problem: frequent requests multiply cost without improving a rarely changed dashboard.
+- Decision: fetch on load, focus/reconnect, navigation and after a mutation; user can refresh.
+- Why: each device sees latest data when needed without persistent connections or repeated idle queries.
+- Alternative/trade-off: real-time subscriptions give instant remote updates but add connections, authorization and event handling. UI may briefly be stale until focus/refetch.
+- Revisit when: users need live cross-device updates or collaboration; scope subscriptions to authorized challenge.
+
+### ADR-027 — SQL aggregation before precomputation [Adopt]
+- Problem: reports require sums/counts by date, and individual standard challenge has <=365 recorded entries.
+- Decision: use indexed per-challenge aggregation or one bounded data set, fill zero days locally.
+- Why: database is built for aggregation; no duplicate mutable state and no need for per-day queries.
+- Alternative/trade-off: precomputed monthly totals reduce read effort when many expensive reports repeat, but add write amplification and consistency complexity.
+- Revisit when: query timing and repeated reads show a genuine bottleneck.
+
+### ADR-028 — Daily and challenge summary tables, introduced additively [Defer until evidence]
+- Problem: large or frequently repeated reports/list summaries may repeatedly scan historic records.
+- Decision: optional daily_savings and challenge_summary with parent keys, counts/totals/revision and RLS; update in same transaction for actual insert/delete; backfill safely and reconcile.
+- Why: reads can become cheaper; daily rollups support week, month, quarter, year. Canonical entries allow rebuild.
+- Alternative/trade-off: materialized views are useful for delayed analytics but refresh may not provide immediate personal totals; caching raw query output doesn't solve expensive cold queries. Summary tables create extra writes and consistency/recovery work.
+- Revisit when: report/query metrics, load tests and cost demonstrate benefit. Test duplicate writes and undo transitions before switching reads.
+
+### ADR-029 — Redis cache-aside only after measurement [Defer]
+- Problem: repeated expensive immutable/read-mostly results can waste DB capacity.
+- Decision: when justified, private server-side cache keys scoped by owner, challenge, trusted revision and interval; ownership check first; TTL, version invalidation and DB fallback.
+- Why: reduces repeated expensive work; revision prevents old results being mistaken for current state. Cache is disposable, never authoritative.
+- Alternative/trade-off: Postgres page cache, indexes and bounded queries may already be faster/cheaper. Redis adds latency, invalidation, eviction, cost and cross-tenant leak risk. User-specific dashboards often have low cross-user hit reuse.
+- Revisit when: measured hit rate/latency/cost experiment demonstrates improvement; remove cache if not worthwhile.
+
+### ADR-030 — Managed connection pooling, no uncontrolled SQL clients [Adopt/Defer]
+- Problem: serverless instances can rapidly exhaust direct Postgres connections.
+- Decision: use Supabase Data API initially; if direct SQL later, choose appropriate managed pooler/driver and cap connections.
+- Why: reuse sessions/connections and avoid opening one new DB session per incoming request.
+- Alternative/trade-off: persistent server can manage a local pool; transaction pooling has restrictions, and provider-specific details need verification.
+- Revisit when: direct query workloads or connection saturation justify architecture changes; measure actual pool usage.
+
+### ADR-031 — Scale by workload, not headline account count [Adopt]
+- Problem: registered users alone do not reveal concurrency or infrastructure need.
+- Decision: capacity model based on daily active users, requests, peak RPS, query costs, storage/backup growth and target latency; load test staging.
+- Why: 1 million accounts can mean very different demand levels; prevent unjustified cost and false promises.
+- Alternative/trade-off: designing for worst-case immediately can avoid some emergency upgrades but wastes resources and learning time before demand exists.
+- Revisit when: measured traffic or future launch changes assumptions; update the architecture model and paid-plan decision.
+
+### ADR-032 — Vertical scaling before replicas, partitioning or sharding [Defer advanced infrastructure]
+- Problem: large row counts and peak requests may eventually exceed comfortable single-DB capacity.
+- Decision: start one database; optimize SQL/projections, then compute/storage/pooling; read replicas only for acceptable freshness, partition/shard only after evidence.
+- Why: simpler consistent writes and operational recovery; tenant-scoped schema and additive changes preserve options.
+- Alternative/trade-off: replicas introduce lag; partitioning can affect constraints and migrations; sharding introduces routing and cross-shard complexity. Higher compute costs money.
+- Revisit when: real metrics show bottlenecks and tests show the next option improves them. 100K/1M support is an aspiration, not proven capacity.
+
+## E. Reporting, gamification and engagement decisions
+
+### ADR-033 — Calendar reports and transparent denominators [Adopt]
+- Problem: users need meaningful daily, weekly, monthly, quarterly and yearly insights.
+- Decision: challenge-local dates, Monday-start weeks, calendar boundaries, clearly labeled date intervals, unique active days and zero-inclusive elapsed-day averages.
+- Why: comparable, reproducible reports; don't confuse deposit count with days or slot progress with monetary progress.
+- Alternative/trade-off: rolling 7-day/30-day views may be useful but answer a different question; extra options can clutter UX.
+- Revisit when: beta requests custom intervals or configurable week start.
+
+### ADR-034 — Streaks based on unique saving days [Adopt for P1]
+- Problem: multiple deposits should not inflate a consistency streak or create pressure.
+- Decision: at least one confirmed entry per date; today or yesterday while today is open; missed full day breaks; undo may change streak; optional separately defined weekly consistency.
+- Why: measures habit, not volume; deterministic from canonical dates.
+- Alternative/trade-off: consecutive slots are easy to count but wrong for flexible challenges; cached streak counters can be invalid after undo. Streak freeze adds special rules and is deferred.
+- Revisit when: feedback reveals daily streak is too punitive or freeze requirements are clear.
+
+### ADR-035 — Deterministic, versioned achievements [Adopt for P1]
+- Problem: users should receive achievements once and understand why.
+- Decision: explicit milestone rule definitions with unique identities and optional durable awards; distinguish historic award vs current qualification.
+- Why: repeatable tests, no duplicated notification/award, undo can be handled consistently.
+- Alternative/trade-off: compute all badges live is initially easy; persisting awards remembers dates but needs revocation rules.
+- Revisit when: award display, notifications and undo semantics are finalized.
+
+### ADR-036 — Budget-bound suggestions without an AI service [Adopt for P1]
+- Problem: user wants help choosing remaining amounts within a daily budget.
+- Decision: deterministic bounded selection of distinct available slots with sum <= user-entered amount; no automatic saving.
+- Why: arithmetic logic is cheaper, testable, explainable and avoids external AI cost/data sharing.
+- Alternative/trade-off: exact subset-sum optimization can get expensive with extreme ranges; simple greedy or bounded solution may not maximize every budget but should show honest suggestion and limits.
+- Revisit when: real challenge shapes require a better tested algorithm; never recommend borrowing or exceeding user budget.
+
+### ADR-037 — Opt-in PWA and async reminders after MVP [Defer to P2]
+- Problem: streak reminders and installability improve convenience, but mobile push is not universal.
+- Decision: PWA manifest/service worker, permission only on opt-in, configurable timezone/quiet hours; later durable outbox, retries and deduplicated workers.
+- Why: native-like phone experience without separate apps; reminder processing remains reliable and distinct from core saving writes.
+- Alternative/trade-off: synchronous notifications block user operations; native app adds platform development; service worker can cache stale assets; browser/OS permissions and delivery vary.
+- Revisit when: MVP is trusted and devices are tested; don't promise push delivery without platform verification.
+
+## F. Engineering process and operation
+
+### ADR-038 — SQL migrations, additive schema evolution [Adopt]
+- Problem: manually changing production tables makes environments inconsistent and upgrades risky.
+- Decision: versioned migrations reviewed in Git; expand/backfill/contract for major changes; backups and rollback/roll-forward plan.
+- Why: reproducibility, safer evolution; existing user records stay intact.
+- Alternative/trade-off: ad hoc dashboard changes are quick but untraceable; migration planning takes time and some changes lock tables.
+- Revisit when: schema changes; document potential locks, backfill safety and compatibility.
+
+### ADR-039 — Tests as proof of behaviour, not as decoration [Adopt]
+- Problem: UI can look correct while authorization, retries, dates or arithmetic are wrong.
+- Decision: pure domain unit tests, actual A/B account RLS/API integration tests, browser/device manual/end-to-end checks, staging load tests as needed.
+- Why: detect regressions, demonstrate isolation and concurrency, let owner confidently review AI-generated code.
+- Alternative/trade-off: manual-only testing is quick but not repeatable; exhaustive test suites can become brittle. Prioritize critical invariants and meaningful edge cases.
+- Revisit when: bug or incident reveals an uncovered invariant; add a regression test.
+
+### ADR-040 — Observability, backups and recovery before friends beta [Adopt]
+- Problem: real users depend on data and need reliable recovery/error feedback.
+- Decision: minimal safe logs/metrics, cost alerts, recovery/export/deletion path, protected backups and tested restore based on plan capability.
+- Why: understand actual bottlenecks, respond to incidents and avoid silent loss or runaway cost.
+- Alternative/trade-off: advanced observability/backup paid tools may improve guarantees but add cost and data handling; free plans may offer insufficient recovery guarantees. Never represent an untested backup as recoverable.
+- Revisit when: beta/public scope expands, cost/recovery objectives change or incidents require improvements.
+
+### ADR-041 — CI and staged releases [Adopt]
+- Problem: unreviewed AI-generated changes can break production.
+- Decision: lockfile, lint/build/tests, review diffs, local/staging test data, controlled deployments and feature flags when useful.
+- Why: repeatable changes and safer migration. No automatic public release or destructive operations without owner approval.
+- Alternative/trade-off: deploying every change directly is fast but higher risk; too many environments are expensive early.
+- Revisit when: release frequency and user scale warrant stronger staged rollout/rollback.
+
+### ADR-042 — AI as pair programmer and mentor [Adopt]
+- Problem: AI can generate working code while the owner learns very little.
+- Decision: teach decisions before large changes, explain actual code after, offer meaningful optional hands-on exercises, validate and track learning.
+- Why: owner develops practical system design, backend, debugging and review skills; future maintainability is better.
+- Alternative/trade-off: full automation is faster in a deadline; full tutorial mode slows delivery. Balanced default teaches one or two consequential concepts without explaining every line.
+- Revisit when: owner requests a faster or more guided mode. Learning remains collaborative, not a mandatory quiz gate.
+
+## G. Learning syllabus tied to development phases
+
+| Milestone | What to learn | Suggested hands-on task | Proof of understanding |
+| --- | --- | --- | --- |
+| Foundation | App Router, client/server components, env vars, auth vs authorization, OAuth/session flow | Create project/Supabase settings; trace one log-in request | Explain where session is checked and where RLS protects rows |
+| Database | PK/FK, normalized schema, indexes, constraints, migrations, SQL and RLS | Write/review one SELECT policy or migration in local sandbox | Attempt allowed/denied reads with A and B |
+| Core challenge | Pure functions, safe money arithmetic, validation, transaction and concurrency | Implement or test target calculation and slot bounds | Explain why two simultaneous clicks yield one entry |
+| UI + cross-device | State vs server state, loading/errors, focus refetch, accessibility | Implement a filter or an error state; test phone and PC | Explain what happens after a failed write and stale state |
+| Analytics | SUM, GROUP BY, date ranges, query plans, averages and pagination | Write daily report query and run EXPLAIN on staging or local | Compare canonical entry sum to daily breakdown |
+| Gamification | Streak algorithms, edge cases, versioned rules, unit tests | Implement streak calculation or add undo test | Explain why five deposits on same day count as one streak day |
+| Scaling | Read models, cache-aside, invalidation, connection pooling, load and observability | Compare indexed query plans; rebuild summary on synthetic data; simulate cache miss | Explain trade-offs, measure before/after and validate correctness |
+| PWA + public release | permissions, scheduled jobs, retry/idempotency, privacy and recovery | Test notifications and restore/export using test data | Describe failure and recovery paths, no unsupported guarantees |
+
+Exercises are optional and adapt to the owner's current knowledge. Never ask the owner to share secrets, run unsafe SQL, test against other people's production data or do routine boilerplate solely to prove learning.
+
+## H. Decision record template for future changes
+
+Append a concise record with a stable next ID. Do not rewrite history; if a decision changes, mark it superseded and link the new ID.
+
+```markdown
+### ADR-NNN — <decision title> [Proposed | Adopt | Defer | Superseded]
+- Date / phase:
+- Problem / context:
+- Decision:
+- Why (requirements, assumptions, evidence):
+- Alternatives considered:
+- Trade-offs and failure modes:
+- Security, privacy, data and cost implications:
+- Verification plan / actual results:
+- Migration or rollback plan, if needed:
+- Revisit trigger:
+- Learning takeaway / relevant files:
+```
+
+Record significant decisions, not every CSS class, variable name or routine implementation detail. If uncertain, label the assumption and say how to verify. A new dependency, schema/authorization change, architectural choice, business-rule interpretation, paid service or meaningful performance change should generally have an ADR. Use official docs and real test/metric evidence for current APIs or performance decisions. If a design differs from approved requirements, ask the owner before making material changes.
