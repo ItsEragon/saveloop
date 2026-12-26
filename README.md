@@ -63,18 +63,17 @@ key without reading private records or changing cloud data (ADR-007, ADR-021).
    above. Keep project values local. Check that Git ignores .env.local.
 2. Add an opt-in `npm run check:supabase` script using Node's environment file
    support and the existing getSupabaseConfig helper. Send a read-only GET to
-   the Supabase Data API root (/rest/v1/) with the publishable key in the apikey
-   header. Reject redirects, time out after 10 seconds and discard the response
-   body. Require a successful OpenAPI response from the intended endpoint.
+   the Supabase Auth settings endpoint (/auth/v1/settings) with the publishable key in the apikey
+   header. Reject redirects, time out after 10 seconds and require HTTP 200
+   with a JSON external provider settings object. Never log the payload.
 3. Report only the failure category and HTTP status. Distinguish configuration
-   errors, rejected access, unavailable API metadata and network failures.
-   If schema metadata is disabled, leave verification pending and keep the
-   project's access controls intact.
+   errors, rejected access, unexpected responses and network failures.
+   Keep access controls intact and leave verification pending on failure.
 4. Test success, invalid configuration, access denial, unexpected content and
    timeout with mocked requests. Keep npm test offline. Rerun lint and build
    without credentials, then run the explicit check against development.
 
 Mark 1.2 complete only after the live check passes and the welcome page still
 works without credentials. Record the result without project identifiers.
-This verifies Data API connectivity only. OAuth, session refresh, migrations,
+This verifies Auth API connectivity only. Database checks, OAuth, session refresh, migrations,
 and two-user row isolation remain separate milestones.
