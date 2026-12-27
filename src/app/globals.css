@@ -1,5 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --color-deep-teal: #102e32;
+  --color-jade: #008765;
+  --color-mint: #42e5af;
+  --color-gold: #ffb52b;
 }

@@ -43,9 +43,21 @@ Database row level security (RLS) will enforce which records each user can acces
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
 [decisions](docs/DECISIONS.md) (ADR-004 through ADR-010 and ADR-021).
 
+## Brand assets
+
+The original kit lives in `logos/`. Keep its artwork intact. The app serves
+copies from `public/brand/`. When replacing the kit, also refresh the App Router
+copies of favicon.svg and apple-touch-icon.png as icon.svg and apple-icon.png
+in `src/app/`. Maskable icons are available for the later PWA milestone.
+
+The welcome page follows the device colour scheme. Tailwind v4 provides white
+and the custom deep-teal, jade, mint and gold colours in globals.css. DM Sans
+is self-hosted via Fontsource so builds and visitors need no font CDN.
+
 ## Foundation checklist
 
 - [x] 1.1 Local scaffold, client factories and development checks
+- [x] 1.1.1 Brand assets, colour tokens, typography and app icons
 - [ ] 1.2 Development Supabase connection
 - [ ] 1.3 Google OAuth and session handling
 - [ ] 1.4 Schema migrations and indexes
