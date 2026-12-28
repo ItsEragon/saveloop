@@ -74,6 +74,15 @@ export default function SearchableSelect({
     setQuery(null);
   }
 
+  function toggleList() {
+    if (open) {
+      closeList();
+      return;
+    }
+    inputRef.current?.focus();
+    openList();
+  }
+
   function choose(option) {
     onChange(option.value);
     setOpen(false);
@@ -139,18 +148,27 @@ export default function SearchableSelect({
           onClick={() => (open ? inputRef.current?.select() : openList())}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          className={`${fieldBaseClass} pr-10 ${error ? fieldErrorClass : ""}`}
+          className={`${fieldBaseClass} pr-11 ${error ? fieldErrorClass : ""}`}
         />
-        <svg
+        <button
+          type="button"
+          tabIndex={-1}
           aria-hidden="true"
-          viewBox="0 0 16 16"
-          className={`pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 transition dark:text-white/60 ${open ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={toggleList}
+          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-deep-teal/60 outline-none transition-colors hover:text-deep-teal dark:text-white/60 dark:hover:text-white"
         >
-          <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className={`size-4 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          >
+            <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         {open ? (
           <ul
             id={`${id}-listbox`}

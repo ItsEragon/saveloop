@@ -22,7 +22,7 @@ function ChevronIcon() {
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
-      className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 dark:text-white/60"
+      className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 transition-transform duration-150 dark:text-white/60"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
