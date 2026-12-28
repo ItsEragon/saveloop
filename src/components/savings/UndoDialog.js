@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { undoEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import GlassPill from "@/components/ui/GlassPill";
@@ -20,6 +21,7 @@ export default function UndoDialog({
   onNotice,
 }) {
   const dialogRef = useRef(null);
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(undoEntryAction, initialState);
 
   useEffect(() => {
@@ -31,7 +33,8 @@ export default function UndoDialog({
     if (!state.close) return;
     if (state.message) onNotice(state.message);
     dialogRef.current?.close();
-  }, [state, onNotice]);
+    router.refresh();
+  }, [state, onNotice, router]);
 
   return (
     <dialog

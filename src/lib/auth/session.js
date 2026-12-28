@@ -8,6 +8,7 @@ import { isAuthEnabled } from "./config";
 import { admissionState } from "./policy";
 
 async function readAccess(client) {
+  const startedAt = performance.now();
   const [authResult, admission] = await Promise.all([
     client.auth.getUser(),
     client.rpc("is_admitted"),
@@ -23,10 +24,13 @@ async function readAccess(client) {
 
   // If the token refreshed while these ran in parallel, retry admission once with the fresh session.
   let state = admissionState(admission);
+  let retried = false;
   if (state === "unavailable") {
+    retried = true;
     const retry = await client.rpc("is_admitted");
     state = admissionState(retry);
   }
+  console.info(`[timing] auth+admission ${Math.round(performance.now() - startedAt)} ms${retried ? " (retried)" : ""}`);
   return {
     state,
     userId: data.user.id,

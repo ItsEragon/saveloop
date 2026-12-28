@@ -67,6 +67,7 @@ export async function loadInitialChallenge(client, userId) {
 }
 
 export async function loadInitialChallengeWithEntries(client, userId) {
+  const startedAt = performance.now();
   const { data, error } = await client
     .from("challenges")
     .select(`${CHALLENGE_COLUMNS}, savings_entries(${ENTRY_COLUMNS})`)
@@ -74,6 +75,7 @@ export async function loadInitialChallengeWithEntries(client, userId) {
     .eq("origin_key", initialChallenge.originKey)
     .maybeSingle();
   if (error) throw error;
+  console.info(`[timing] challenge+entries query ${Math.round(performance.now() - startedAt)} ms`);
   if (!data) return { challenge: null, entries: [] };
   const { savings_entries: entryRows, ...challengeRow } = data;
   const entries = (entryRows ?? []).map(normalizeEntry).sort(compareNewestFirst);

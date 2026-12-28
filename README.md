@@ -287,10 +287,12 @@ fields, check session and admission, call the Phase 1.6 RPCs and revalidate `/`
 plus `/history`; record/undo call `createActionClient()` and rely on the
 security-definer savings RPCs for session, admission and ownership checks (42501/401
 redirects to `/pending`, which sends anonymous sessions to `/login`). No UI state
-reports a save until the database response arrives and the refreshed server data
-renders. Page auth and admission checks run in parallel, and dashboard/history load
-challenge plus entries in one embedded query (ADR-052). The client only handles grid
-filters, dialogs, form state and pending labels.
+reports a save until the database response arrives. Record/undo revalidation is scheduled
+after the response (`after()`), the dialog closes on the confirmed write, and the client
+calls `router.refresh()` in the background to reload server data; lightweight `[timing]`
+logs report RPC, auth/admission and query durations. Page auth and admission checks run in
+parallel, and dashboard/history load challenge plus entries in one embedded query
+(ADR-052). The client only handles grid filters, dialogs, form state and pending labels.
 
 Reusable form components in `src/components/ui/fields.js` wrap native inputs,
 selects and date inputs with consistent labels, hints, error linkage and dark-mode

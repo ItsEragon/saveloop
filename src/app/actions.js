@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createActionClient, requireActionAccess } from "@/lib/auth/session";
 import { initialChallenge } from "@/config/savings";
@@ -13,6 +14,14 @@ import {
 function revalidateSavings() {
   revalidatePath("/");
   revalidatePath("/history");
+}
+
+// Keep cache invalidation out of the action response so the save/undo dialog closes immediately.
+function revalidateSavingsAfterResponse() {
+  after(() => {
+    revalidatePath("/");
+    revalidatePath("/history");
+  });
 }
 
 function rpcErrorMessage(error, fallback) {
@@ -86,6 +95,7 @@ export async function createChallengeAction(previousState, formData) {
 }
 
 export async function recordEntryAction(previousState, formData) {
+  const startedAt = performance.now();
   const client = await createActionClient();
   const challengeId = formData.get("challengeId");
   const slotNumber = parseIntegerField(formData.get("slotNumber"), { min: 1, max: 365 });
@@ -102,9 +112,12 @@ export async function recordEntryAction(previousState, formData) {
       p_expected_revision: expectedRevision,
     });
   } catch {
+    console.info(`[timing] record rpc failed after ${Math.round(performance.now() - startedAt)} ms`);
     return { ok: false, status: "error", close: false, message: "We could not reach SaveLoop. Nothing was saved. Try again." };
   }
+  const elapsed = Math.round(performance.now() - startedAt);
   if (result.error) {
+    console.info(`[timing] record rpc ${elapsed} ms (error ${result.error.code ?? result.error.status ?? "unknown"})`);
     if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
     return {
       ok: false,
@@ -115,16 +128,17 @@ export async function recordEntryAction(previousState, formData) {
   }
 
   const status = result.data?.status;
+  console.info(`[timing] record rpc ${elapsed} ms (${status ?? "unknown"})`);
   if (status === "recorded") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: true, status, close: true, message: `Slot ${slotNumber} marked as saved.` };
   }
   if (status === "already_recorded") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: true, status, close: true, message: `Slot ${slotNumber} was already saved.` };
   }
   if (status === "conflict") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return {
       ok: false,
       status,
@@ -133,15 +147,15 @@ export async function recordEntryAction(previousState, formData) {
     };
   }
   if (status === "not_started") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: false, status, close: true, message: "This challenge has not started yet." };
   }
   if (status === "archived") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: false, status, close: true, message: "This challenge is archived, so new savings cannot be recorded." };
   }
   if (status === "not_found") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: false, status, close: true, message: "That challenge could not be found. The page has been refreshed." };
   }
   return { ok: false, status: "error", close: false, message: "We could not confirm that saving. Nothing was saved. Try again." };
@@ -207,6 +221,7 @@ export async function resetChallengeAction(previousState, formData) {
 }
 
 export async function undoEntryAction(previousState, formData) {
+  const startedAt = performance.now();
   const client = await createActionClient();
   const challengeId = formData.get("challengeId");
   const entryId = formData.get("entryId");
@@ -223,9 +238,12 @@ export async function undoEntryAction(previousState, formData) {
       p_expected_revision: expectedRevision,
     });
   } catch {
+    console.info(`[timing] undo rpc failed after ${Math.round(performance.now() - startedAt)} ms`);
     return { ok: false, status: "error", close: false, message: "We could not reach SaveLoop. Nothing was changed. Try again." };
   }
+  const elapsed = Math.round(performance.now() - startedAt);
   if (result.error) {
+    console.info(`[timing] undo rpc ${elapsed} ms (error ${result.error.code ?? result.error.status ?? "unknown"})`);
     if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
     return {
       ok: false,
@@ -236,16 +254,17 @@ export async function undoEntryAction(previousState, formData) {
   }
 
   const status = result.data?.status;
+  console.info(`[timing] undo rpc ${elapsed} ms (${status ?? "unknown"})`);
   if (status === "undone") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: true, status, close: true, message: `Slot ${result.data.slot_number} undone.` };
   }
   if (status === "already_undone") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: true, status, close: true, message: "That saving was already undone." };
   }
   if (status === "conflict") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return {
       ok: false,
       status,
@@ -254,7 +273,7 @@ export async function undoEntryAction(previousState, formData) {
     };
   }
   if (status === "not_found") {
-    revalidateSavings();
+    revalidateSavingsAfterResponse();
     return { ok: false, status, close: true, message: "That entry or challenge could not be found. The page has been refreshed." };
   }
   return { ok: false, status: "error", close: false, message: "We could not confirm that undo. Nothing was changed. Try again." };
