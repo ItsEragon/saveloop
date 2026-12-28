@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
+import BrandLogo from "@/components/ui/BrandLogo";
 import GlassPill from "@/components/ui/GlassPill";
 import { glassPillItemClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
@@ -16,17 +16,7 @@ export default function PrivacyPage() {
           aria-label={`${app.name} home`}
           className="inline-block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
         >
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet="/brand/saveloop-dark.svg" />
-            <Image
-              src="/brand/saveloop.svg"
-              alt={app.name}
-              width={381}
-              height={100}
-              className="h-auto w-32"
-              loading="eager"
-            />
-          </picture>
+          <BrandLogo className="h-7 w-auto sm:h-8" alt="" />
         </Link>
 
         <GlassSurface className="mt-6" contentClassName="p-6 sm:p-8">

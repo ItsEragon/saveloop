@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { app } from "@/config/app";
+import BrandLogo from "@/components/ui/BrandLogo";
 import GlassSurface from "@/components/ui/GlassSurface";
 import { signIn, signOut } from "./actions";
 import Submit from "./submit";
@@ -26,11 +26,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
   return (
     <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
       <GlassSurface className="w-full max-w-sm" contentClassName="p-6 text-center sm:p-8">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcSet="/brand/saveloop-dark.svg" />
-          <Image src="/brand/saveloop.svg" alt={app.name} width={381} height={100}
-            className="mx-auto h-auto w-48" loading="eager" />
-        </picture>
+        <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mt-8 text-3xl font-bold tracking-tight">{title}</h1>
         {pending ? (
           <>

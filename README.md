@@ -113,9 +113,10 @@ See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
 ## Project layout
 
 - `src/` contains the App Router, components, shared configuration and libraries.
-- `public/brand/` holds the logos and future maskable icons. Next.js serves the
-  favicon and Apple touch icon from `src/app/icon.svg` and `src/app/apple-icon.png`.
-- `docs/` contains the planning documents and [brand guide](docs/brand/README.md).
+- `public/brand/saveloop/` holds the finalized Glass Loop logos, favicons, Apple touch
+  icon and PWA maskable icons served under `/brand/saveloop/`. Browser icons and the
+  manifest are declared centrally in `src/app/layout.js` and `src/app/manifest.js`.
+- `docs/` contains the planning documents and the [brand integration brief](docs/SAVELOOP-BRAND.md).
 - `supabase/migrations/` contains versioned SQL. Automated checks live in `tests/`.
 
 The welcome page follows the device colour scheme. Tailwind v4 provides white
@@ -124,7 +125,7 @@ is self-hosted via Fontsource so builds and visitors need no font CDN.
 
 Liquid glass surfaces use Liqui's MIT-licensed `@liqui-design/glass` kernel and
 Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
-`src/components/ui/` (`GlassSurface`, `GlassPill`, `GlassTabs`, `glassStyles`).
+`src/components/ui/` (`BrandLogo`, `GlassSurface`, `GlassPill`, `GlassTabs`, `glassStyles`).
 `globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
 (`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
 studio-light gradient with fine grain so glass has tone and edges to refract.

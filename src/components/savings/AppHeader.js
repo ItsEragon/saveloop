@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
 import { signOut } from "@/app/auth/actions";
+import BrandLogo from "@/components/ui/BrandLogo";
 import GlassPill from "@/components/ui/GlassPill";
 import { glassPillItemClass } from "@/components/ui/glassStyles";
 import SignOutButton from "@/components/ui/SignOutButton";
@@ -16,17 +16,10 @@ export default function AppHeader({ active }) {
         aria-label={`${app.name} home`}
         className="shrink-0 rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
       >
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcSet="/brand/saveloop-dark.svg" />
-          <Image
-            src="/brand/saveloop.svg"
-            alt={app.name}
-            width={381}
-            height={100}
-            className="h-auto w-24 sm:w-32"
-            loading="eager"
-          />
-        </picture>
+        <BrandLogo
+          className="h-5 w-auto min-[360px]:h-6 min-[380px]:h-7 sm:h-8"
+          alt=""
+        />
       </Link>
       <nav aria-label="Account" className="flex shrink-0 items-center gap-2 sm:gap-3">
         {active === "setup" ? null : isHistory ? (

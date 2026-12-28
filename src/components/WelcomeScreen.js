@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
+import BrandLogo from "@/components/ui/BrandLogo";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export default function WelcomeScreen() {
@@ -8,20 +8,7 @@ export default function WelcomeScreen() {
     <main className="app-ambient grid min-h-dvh place-items-center px-6 py-12 text-center text-deep-teal dark:text-white">
       <GlassSurface className="w-full max-w-sm" contentClassName="p-8">
         <h1>
-          <picture>
-            <source
-              media="(prefers-color-scheme: dark)"
-              srcSet="/brand/saveloop-dark.svg"
-            />
-            <Image
-              src="/brand/saveloop.svg"
-              alt={app.name}
-              width={381}
-              height={100}
-              loading="eager"
-              className="mx-auto h-auto w-full max-w-xs"
-            />
-          </picture>
+          <BrandLogo variant="stacked" className="mx-auto h-auto w-32 sm:w-36" />
         </h1>
         <p className="mt-7 text-lg leading-relaxed text-balance">
           Pick any amount from your challenge. Set it aside, then mark it saved.

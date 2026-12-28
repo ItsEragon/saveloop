@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { app } from "@/config/app";
+import BrandLogo from "@/components/ui/BrandLogo";
 
 export default function AuthSkeleton({ label = "Checking your session..." }) {
   return (
@@ -12,17 +11,7 @@ export default function AuthSkeleton({ label = "Checking your session..." }) {
         aria-hidden="true"
         className="w-full max-w-sm rounded-3xl border border-white/50 bg-white/55 p-6 text-center shadow-sm backdrop-blur-md sm:p-8 dark:border-white/10 dark:bg-white/5"
       >
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcSet="/brand/saveloop-dark.svg" />
-          <Image
-            src="/brand/saveloop.svg"
-            alt=""
-            width={381}
-            height={100}
-            className="mx-auto h-auto w-48"
-            loading="eager"
-          />
-        </picture>
+        <BrandLogo variant="stacked" alt="" className="mx-auto h-auto w-32" />
         <div className="mx-auto mt-8 h-9 w-3/4 animate-pulse rounded-xl bg-deep-teal/10 motion-reduce:animate-none dark:bg-white/10" />
         <div className="mx-auto mt-4 h-4 w-full animate-pulse rounded-lg bg-deep-teal/10 motion-reduce:animate-none dark:bg-white/10" />
         <div className="mx-auto mt-2 h-4 w-4/5 animate-pulse rounded-lg bg-deep-teal/10 motion-reduce:animate-none dark:bg-white/10" />
