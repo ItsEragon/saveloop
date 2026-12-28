@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { undoEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import GlassPill from "@/components/ui/GlassPill";
-import { glassPillItemClass } from "@/components/ui/glassStyles";
+import { glassDangerItemClass, glassPillItemClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 const initialState = { ok: null, status: "idle", close: false, message: "" };
@@ -38,17 +38,9 @@ export default function UndoDialog({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="undo-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/55 dark:text-white"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
-      <GlassSurface
-        elevated
-        blur={3}
-        refraction={80}
-        bezel={20}
-        frost={0.9}
-        className="w-full"
-        contentClassName="p-6"
-      >
+      <GlassSurface elevated className="w-full" contentClassName="p-6">
         <p className="text-sm font-semibold text-jade dark:text-mint">
           Slot {slotNumber} · {formatMoney(amountMinor, currency)}
         </p>
@@ -76,14 +68,16 @@ export default function UndoDialog({
               Keep it saved
             </button>
           </GlassPill>
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className="min-h-12 cursor-pointer rounded-full bg-gold px-5 text-sm font-semibold text-deep-teal transition hover:bg-deep-teal hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 dark:hover:bg-white dark:focus-visible:outline-mint"
-          >
-            {isPending ? "Undoing..." : "Undo saving"}
-          </button>
+          <GlassPill tone="danger" className="w-full sm:w-auto">
+            <button
+              type="submit"
+              disabled={isPending}
+              aria-busy={isPending}
+              className={`${glassDangerItemClass} min-h-12`}
+            >
+              {isPending ? "Undoing..." : "Undo saving"}
+            </button>
+          </GlassPill>
         </form>
       </GlassSurface>
     </dialog>

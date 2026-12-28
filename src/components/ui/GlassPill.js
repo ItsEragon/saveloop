@@ -2,22 +2,34 @@
 
 import { LiquiGlass } from "@liqui-design/glass";
 
+// iOS-style destructive glass driven by the dynamic systemRed token: bright Apple red
+// on the lit side, a deeper stop underneath so the white label keeps WCAG contrast.
+const DANGER_TINT = "[--lq-tint:var(--danger-glass-hi)] [--lq-tint-deep:var(--danger-glass-lo)]";
+
 export default function GlassPill({
   children,
   className = "",
-  contentClassName = "transition-colors hover:bg-white/25 dark:hover:bg-white/10",
+  contentClassName,
+  tone = "default",
   ...props
 }) {
+  const danger = tone === "danger";
   return (
     <LiquiGlass
       radius={999}
-      blur={1}
-      refraction={45}
-      bezel={12}
-      frost={0.55}
+      blur={danger ? 2 : 1}
+      refraction={danger ? 55 : 45}
+      bezel={danger ? 14 : 12}
+      frost={danger ? 0.84 : 0.55}
+      specular={danger ? 0.9 : undefined}
       dispersion={0}
-      className={`inline-flex max-w-full has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${className}`}
-      contentClassName={contentClassName}
+      className={`inline-flex max-w-full has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${danger ? DANGER_TINT : ""} ${className}`}
+      contentClassName={
+        contentClassName ??
+        (danger
+          ? "transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+          : "transition-colors hover:bg-white/25 dark:hover:bg-white/10")
+      }
       {...props}
     >
       {children}

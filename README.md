@@ -126,17 +126,23 @@ Liquid glass surfaces use Liqui's MIT-licensed `@liqui-design/glass` kernel and
 Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
 `src/components/ui/` (`GlassSurface`, `GlassPill`, `GlassTabs`, `glassStyles`).
 `globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
-(`prefers-color-scheme`) and provides `.app-ambient`, a fixed brand-tinted
-radial backdrop centered on the content column so glass has colour and edges to
-refract. The All/Pending/Saved filter is a Base UI tablist whose active lens is a
-Liqui glass capsule travelling on `translate` only (260 ms spring-like ease,
-disabled under reduced motion). Cards, dialogs, auth/privacy cards, secondary
-buttons and the filter use glass; primary save/create/confirm buttons stay solid
-jade/gold and inputs stay solid native controls. Chromium renders live backdrop
-refraction; Safari and Firefox use Liqui's frosted fallback. Radii stay on one
-scale: 24px glass surfaces, 16px fields/inset tiles/alerts and full-pill
-controls. Icon-pack glyphs were evaluated and removed from the filter tabs after
-visual review, so no icon-pack assets are vendored (ADR-051).
+(`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
+studio-light gradient with fine grain so glass has tone and edges to refract.
+The All/Pending/Saved filter is a Base UI tablist whose active lens is a Liqui
+glass capsule travelling on `translate` only (260 ms spring-like ease, disabled
+under reduced motion). Cards, dialogs (same glass recipe, showing the dimmed
+page through), auth/privacy screens, secondary/back buttons (header actions,
+Reset trigger, dialog cancel, Go to the grid, Try again, Back to SaveLoop) and
+the filter use glass. Destructive confirm buttons (Reset challenge, Undo saving)
+are red-tinted liquid glass pills driven by Apple's dynamic `systemRed` token
+(`#FF383C` light / `#FF4245` dark) with a deeper lower gradient stop for
+white-label contrast; positive primaries (Create challenge, Mark as saved,
+Continue with Google) stay solid jade/white and form inputs stay solid native
+controls. Chromium renders live backdrop refraction; Safari and Firefox
+use Liqui's frosted fallback. Radii stay on one scale: 24px glass surfaces,
+16px fields/inset tiles/alerts and full-pill controls. Icon-pack glyphs were
+evaluated and removed from the filter tabs after visual review, so no icon-pack
+assets are vendored (ADR-051).
 
 ## Database development
 
@@ -329,12 +335,16 @@ Prepared in code:
   short for a single-dashboard app and avoids the extra `/app` segment.
 - Liquid glass UI: Liqui `@liqui-design/glass` surfaces plus a Base UI filter tablist
   with a travelling glass lens, mapped to SaveLoop's palette for light/dark and backed
-  by a brand-tinted `.app-ambient` backdrop. Glass covers cards, dialogs, auth/privacy
-  screens, header/Reset secondary actions and the filter; primary buttons and form
-  fields stay solid. Text-only filter labels/counts replaced the short-lived icon-pack
-  glyphs. Chrome checks at 1440/1965, 390 and 320px covered light/dark, no overflow or
-  clipped tab text, 44px header pills, keyboard arrow activation, focus rings,
-  reduced motion, dialogs and unchanged save/undo/history/reset actions.
+  by a quiet single-hue studio-light `.app-ambient` with fine grain. Glass covers cards,
+  dialogs (same card recipe over a lighter scrim), auth/privacy screens, header/secondary/
+  back CTAs (including Go to the grid, Try again and Back to SaveLoop) and the filter;
+  destructive confirm buttons (Reset challenge, Undo saving) are red-tinted glass pills
+  driven by Apple `systemRed` (`#FF383C` light / `#FF4245` dark), while positive primary
+  buttons and form fields stay solid. Text-only filter labels/counts replaced the
+  short-lived icon-pack glyphs. Chrome checks at 1440/1965, 390 and 320px covered
+  light/dark, no overflow or clipped tab text, 44px header pills, keyboard arrow
+  activation, focus rings, reduced motion, danger-button hover contrast, dialogs and
+  unchanged save/undo/history/reset actions.
 - [Reset migration](supabase/migrations/20261228000400_reset_empty_initial_challenge.sql)
   adds `reset_empty_initial_challenge(p_challenge_id, p_expected_revision)`: owner +
   active admission + row lock + revision match + zero entries required; only the

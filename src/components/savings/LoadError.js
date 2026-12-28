@@ -1,3 +1,5 @@
+import GlassPill from "@/components/ui/GlassPill";
+import { glassPillItemClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export default function LoadError({ retryHref = "/" }) {
@@ -8,12 +10,11 @@ export default function LoadError({ retryHref = "/" }) {
           We couldn&apos;t load your challenge. Check your connection and try again.
         </p>
       </GlassSurface>
-      <a
-        href={retryHref}
-        className="mt-5 inline-flex min-h-11 items-center rounded-full bg-jade px-5 text-sm font-semibold text-white transition hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
-      >
-        Try again
-      </a>
+      <GlassPill className="mt-5">
+        <a href={retryHref} className={`${glassPillItemClass} min-h-11 px-5`}>
+          Try again
+        </a>
+      </GlassPill>
     </main>
   );
 }

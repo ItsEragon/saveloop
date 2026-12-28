@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
+import GlassPill from "@/components/ui/GlassPill";
+import { glassPillItemClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export const metadata = { title: `Privacy — ${app.name}` };
@@ -55,12 +57,11 @@ export default function PrivacyPage() {
           </p>
         </GlassSurface>
 
-        <Link
-          href="/"
-          className="mt-6 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
-        >
-          Back to {app.name}
-        </Link>
+        <GlassPill className="mt-6">
+          <Link href="/" className={`${glassPillItemClass} min-h-11 px-5`}>
+            Back to {app.name}
+          </Link>
+        </GlassPill>
       </div>
     </main>
   );

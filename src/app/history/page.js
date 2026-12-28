@@ -9,6 +9,8 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import HistoryList from "@/components/savings/HistoryList";
+import GlassPill from "@/components/ui/GlassPill";
+import { glassPillItemClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 async function History() {
@@ -39,12 +41,11 @@ async function History() {
         {entries.length === 0 ? (
           <GlassSurface className="mt-6" contentClassName="p-8 text-center">
             <p className="text-sm opacity-70">No savings recorded yet.</p>
-            <Link
-              href="/"
-              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-jade px-5 text-sm font-semibold text-white transition hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
-            >
-              Go to the grid
-            </Link>
+            <GlassPill className="mt-4">
+              <Link href="/" className={`${glassPillItemClass} min-h-11 px-5`}>
+                Go to the grid
+              </Link>
+            </GlassPill>
           </GlassSurface>
         ) : (
           <div className="mt-4">
