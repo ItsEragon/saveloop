@@ -79,8 +79,9 @@ try {
     }
     sql(db, "begin read only;\n" + readFileSync("tests/db/inspect-schema.sql", "utf8") + "\nrollback;");
     const report = sql(db, readFileSync("tests/db/schema.sql", "utf8"));
+    sql(db, readFileSync("tests/db/rls.sql", "utf8"));
     if (db === "first_pass") console.log(report.trim());
-    console.log(`${db}: schema checks passed`);
+    console.log(`${db}: schema and RLS checks passed`);
   }
 } finally {
   if (existsSync(join(data, "postmaster.pid"))) {

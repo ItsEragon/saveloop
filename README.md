@@ -16,8 +16,8 @@ npm run dev
 Open http://localhost:3000. The welcome page works without Supabase credentials.
 On Windows, use npm.cmd if PowerShell blocks npm.ps1.
 
-Run `npm test` for configuration tests, `npm run lint` for ESLint and
-`npm run build` for a production build. Run `npm start` after building.
+Run `npm test` for offline application tests, `npm run test:db` for the disposable PostgreSQL tests,
+`npm run lint` for ESLint and `npm run build` for a production build. Run `npm start` after building.
 
 ## Supabase development setup
 
@@ -34,20 +34,43 @@ The development app callback is `http://localhost:3000/auth/callback`.
 Google's redirect URI will be the callback supplied by Supabase, typically
 `https://<project-ref>.supabase.co/auth/v1/callback`. Keep the Google client secret in Supabase only.
 
-## Local Google sign-in
+## Local Google sign-in and beta approval
 
 1. Use a development [Google web client](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
    with origin `http://localhost:3000` and the Supabase callback above. Enable Google
    in Supabase and allow exactly the local app callback. Keep nonce checks on.
-2. Add `SAVELOOP_DEV_EMAILS` to `.env.local` with comma-separated Google test
-   addresses. This server-only setting controls the development account page.
-   Keep it out of public variables and Vercel. An empty list denies access.
-3. Run `npm run dev` on port 3000 and visit http://localhost:3000/login.
-   Use the same browser and hostname throughout. Supabase pairs a temporary
-   verifier cookie with a single-use code (PKCE). Restart sign-in if it expires.
-4. Verify that sign-in opens `/app`, reload keeps the session, and signing out
-   returns to login. Check that opening `/app` again requires authentication.
-   Test cancellation and an unlisted development account separately.
+2. Run `npm run dev` on port 3000 and visit http://localhost:3000/login. Use the
+   same browser and hostname throughout. Supabase pairs a temporary verifier cookie
+   with a single-use code (PKCE). Restart sign-in if it expires.
+3. A first-time Google account creates a Supabase Auth user but is not authorized
+   yet. `/app` redirects it to `/pending`, which shows its Supabase user ID and a
+   sign-out button. No private tables are readable by that account.
+4. The owner approves or revokes that user ID in the Supabase SQL Editor:
+
+   ```sql
+   -- Approve after the first Google sign-in
+   insert into public.beta_admissions (user_id)
+   values ('<supabase-user-uuid>');
+
+   -- Revoke access without deleting saved records
+   update public.beta_admissions
+   set revoked_at = clock_timestamp()
+   where user_id = '<supabase-user-uuid>';
+
+   -- Restore access
+   update public.beta_admissions
+   set revoked_at = null
+   where user_id = '<supabase-user-uuid>';
+   ```
+
+   Copy the UUID from `/pending` or from **Authentication -> Users**. UUIDs are
+   identifiers, not secrets; never share passwords or tokens in chat.
+5. After approval, refreshing `/pending` opens `/app` without another Google
+   sign-in. Reload keeps the session, and signing out returns to login. Opening
+   `/app` while signed out requires authentication.
+6. Revocation hides all application rows immediately through RLS. The next `/app`
+   request returns the account to `/pending`; its Supabase Auth session remains
+   valid until sign-out or expiry.
 
 If sign-out feels slow, compare the development terminal's `[auth]` duration
 with the total `POST /app` time. The former measures the server's Supabase
@@ -58,11 +81,13 @@ expiry at request time, outside prerendering.
 Local verification included a real Google sign-in and sign-out. In one run,
 the owner reported 8 ms for the sign-in action and 248 ms for the sign-out
 action. These timings exclude the interactive Google flow. Isolated browser
-tests with simulated Auth responses covered reload and post-logout redirects.
+tests with simulated Auth and admission responses cover pending, approved,
+revoked, unavailable and signed-out routes. No email allowlist is used; approval
+is stored in PostgreSQL (ADR-045).
 
 Production builds keep the public welcome page. The local check only restricts
-the application screen. Supabase can still create Auth users. Before a friends
-beta, enforce admission and revocation at the database boundary (ADR-043).
+the application screen. Supabase can still create Auth users; only database
+admission and RLS authorize access to application records.
 
 ## Architecture
 
@@ -72,11 +97,12 @@ lives in `src/config/app.js`. Tailwind v4 runs through Turbopack.
 Under `src/lib/supabase`, import createClient from client.js for browser use or
 await createClient from server.js inside a cookie-writable Server Action or
 Route Handler. Configuration is checked only when creating a client.
-Proxy refreshes cookies and the account page verifies the user with Supabase Auth.
-Database row level security (RLS) will enforce which records each user can access.
+Proxy refreshes cookies. Protected pages verify the user with Supabase Auth and
+call the security-invoker `public.is_admitted()` function. Database RLS enforces
+which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010 and ADR-021).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021 and ADR-045).
 
 ## Project layout
 
@@ -101,8 +127,10 @@ The [test runner](scripts/check-db.js) starts a temporary password-protected
 PostgreSQL cluster on a free loopback port, verifies the data directory, and
 applies the migrations in filename order to two empty databases. It prints
 query plans and stops and removes its own cluster. The [fixtures](tests/db/fixture.sql)
-stand in for Supabase Auth. Never run fixture or [test SQL](tests/db/schema.sql)
-against a shared database. Tests include account deletion.
+stand in for Supabase Auth and set a local `auth.uid()` claim stand-in. Never run
+fixture or [test SQL](tests/db/schema.sql) against a shared database. Tests include
+account deletion, schema constraints and role-based RLS checks in
+[tests/db/rls.sql](tests/db/rls.sql).
 
 ### Phase 1.4 schema
 
@@ -123,14 +151,57 @@ The profile stores preferences. Each challenge keeps its own fixed terms.
 - The deadline is 364 days after the start, counting both dates. The entry
   trigger locks the parent and derives the local date from the database clock.
   Archived and future challenges reject saves. A missed deadline still allows saves.
-- RLS is enabled. Neither application role has table grants or policies yet.
-  Phase 1.5 adds admission and owner access. Phase 1.6 adds revision checks,
-  atomic save and exact-entry undo. No public mutation endpoint exists today.
+- The initial migration enables RLS and revokes all application-role access.
+  Phase 1.5 adds approved-user reads through the admission migration below.
+  Phase 1.6 adds revision checks, atomic save and exact-entry undo. No public
+  mutation endpoint exists today.
 
 Local PostgreSQL 16.15 passed both clean installations and the constraint,
 role and cascade checks. The history query used its composite index. The
 five-row challenge fixture used a sequential scan. These plans describe only
 the local fixture.
+
+### Phase 1.5 beta admission and read-only RLS
+
+The [admission migration](supabase/migrations/20261228000200_beta_admission_rls.sql)
+adds the following:
+
+- `public.beta_admissions`: `user_id` PK/FK to `auth.users(id)` with cascade,
+  `admitted_at`, optional `revoked_at` constrained to be at or after admission.
+  It stores status only, not an email or display name.
+- A self-only SELECT policy on `beta_admissions`: authenticated users can see
+  only their own admission row, never the list of other users.
+- `public.is_admitted()`: a stable, security-invoker SQL function with
+  `search_path = ''`. It checks `auth.uid()` against an active admission row.
+  Execute is granted only to `authenticated`; anonymous callers are denied.
+- `private.admission_events`: an RLS-enabled audit table with no client grants or
+  policies. A trigger records `approved`, `revoked` and `reapproved` events with
+  timestamp and database role. The app roles cannot access the `private` schema.
+- SELECT-only grants and own-row policies on `profiles`, `challenges` and
+  `savings_entries`. Entries require ownership of their parent challenge.
+  Authenticated users have no INSERT, UPDATE or DELETE grants; those mutations
+  are reserved for the controlled commands in Phase 1.6.
+
+The new `supabase/migrations/20261228000200_beta_admission_rls.sql` file is additive;
+the existing migration is unchanged. Our local tests cover approved A/B tenants,
+unapproved and revoked users, guessed IDs, anonymous denial, attempted writes,
+audit events, admission cascade and the standard schema checks.
+
+The local PostgreSQL suite passed on both fresh databases. The development
+Supabase project received migration `20261228000200` on 2026-12-28; local and
+hosted histories matched and a follow-up dry run reported up to date. The hosted
+catalog showed four public tables with RLS and one policy each, plus the private
+audit table with RLS and no policies. Anonymous Data API reads of all four public
+tables and the anonymous `is_admitted` RPC returned HTTP 401 with SQLSTATE 42501.
+
+Live two-account API verification also passed using two approved Google accounts
+and marked temporary rows. Each account saw only its own admission row, profile,
+challenge and savings entry; guessed IDs returned no rows. Direct insert, update
+and delete attempts returned HTTP 403 with no data changed. Revoking account B
+removed its reads while account A remained unaffected; re-approving B restored
+its access. All temporary challenges, entries and profiles were removed
+afterwards (zero remained). The test accounts remain approved and the private
+audit table retains the approval, revocation and re-approval events.
 
 ### Supabase CLI workflow
 
@@ -148,8 +219,9 @@ reference. Link state stays in Git-ignored CLI directories.
 3. Only after review and authorization, apply with `npx supabase db push --remote --skip-vault`.
    Do not include seeds or roles. Recheck migration history.
 4. Inspect metadata using `npx supabase db query --remote --read-only --file tests/db/inspect-schema.sql`.
-   At Phase 1.4 expect three tables, RLS enabled, zero policies and no table
-   privileges for either application role. Never run fixture.sql or schema.sql remotely.
+   After Phase 1.5 expect four public tables with RLS and one policy each, the
+   private audit table with RLS and no policies, and SELECT-only access for
+   authenticated users. Never run fixture.sql, schema.sql or rls.sql remotely.
 
 ### Phase 1.4 hosted verification
 
@@ -158,7 +230,7 @@ Local and hosted versions matched and a second dry run found nothing pending.
 The catalog showed three RLS-enabled tables, seven indexes, four application
 triggers, zero policies and no table grants to anon or authenticated.
 Zero-row anonymous Data API reads returned HTTP 401 with SQLSTATE 42501 for
-each table. Authenticated API and two-user isolation tests remain in Phase 1.5.
+each table. Authenticated API and two-user isolation tests remained for Phase 1.5.
 
 ### Before any hosted migration
 
@@ -171,7 +243,8 @@ each table. Authenticated API and two-user isolation tests remain in Phase 1.5.
    Never apply the local Auth stubs or reset an existing project.
 4. Verify the migration history, keys, indexes, triggers, policies and grants
    on the target. Test actual API denial before opening access. Use a reviewed
-   corrective migration for drift. Keep real two-user tests for Phase 1.5.
+   corrective migration for drift. Keep real two-user tests for the hosted
+   verification step.
 
 ## Foundation checklist
 
@@ -181,7 +254,7 @@ each table. Authenticated API and two-user isolation tests remain in Phase 1.5.
 - [x] 1.2 Development Supabase connection
 - [x] 1.3 Google OAuth and session handling (local development)
 - [x] 1.4 Schema migrations and indexes (verified locally and on development Supabase)
-- [ ] 1.5 Invite enforcement and isolation tests
+- [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [ ] 1.6 Atomic commands and foundation verification
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
@@ -214,5 +287,6 @@ Keep credentials and response bodies out of logs and support requests.
   the client application. A publishable key does not identify a signed-in user.
 - **Table Editor** displays rows. **Database** describes schemas, constraints
   and indexes. **SQL Editor** runs statements against the selected project.
-- **Logs** help diagnose requests. For this phase, inspect only. No provider
-  changes, SQL statements or user records are required.
+- **Logs** help diagnose requests. For Phase 1.5, approval and revocation are
+  performed in the SQL Editor as the project owner; the app roles cannot edit
+  `beta_admissions` or access the private audit schema.

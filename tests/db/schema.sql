@@ -135,27 +135,26 @@ begin
   assert (timestamptz '2028-02-28 18:29:59+00' at time zone 'Asia/Kolkata')::date = date '2028-02-28';
   assert (timestamptz '2028-02-28 18:30:00+00' at time zone 'Asia/Kolkata')::date = date '2028-02-29';
 
-  foreach rel in array array['profiles','challenges','savings_entries'] loop
+  foreach rel in array array['profiles','challenges','savings_entries','beta_admissions'] loop
     assert (select relrowsecurity from pg_class where oid = rel::regclass);
-    assert not exists (select from pg_policies where schemaname = 'public' and tablename = rel);
-    foreach app_role in array array['anon','authenticated'] loop
-      assert not has_table_privilege(app_role,rel,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
-      foreach operation in array array['select * from ', 'delete from ', 'insert into '] loop
-        execute format('set local role %I',app_role);
-        begin
-          execute operation || rel || case when operation = 'insert into ' then ' default values' else '' end;
-          raise exception 'Unexpected access for % to %',app_role,rel;
-        exception when insufficient_privilege then null;
-        end;
-        reset role;
-      end loop;
-    end loop;
+    assert (select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = rel);
+    assert not has_table_privilege('anon', rel, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
+    assert has_table_privilege('authenticated', rel, 'SELECT');
+    assert not has_table_privilege('authenticated', rel, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
   end loop;
+  assert (select relrowsecurity from pg_class where oid = 'private.admission_events'::regclass);
+  assert not exists (select from pg_policies where schemaname = 'private' and tablename = 'admission_events');
   foreach app_role in array array['anon','authenticated'] loop
+    assert not has_table_privilege(app_role, 'private.admission_events',
+      'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
+    assert not has_schema_privilege(app_role, 'private', 'USAGE');
     assert not has_function_privilege(app_role, 'public.guard_savings_entry()', 'EXECUTE');
     assert not has_function_privilege(app_role, 'public.guard_challenge_snapshot()', 'EXECUTE');
     assert not has_function_privilege(app_role, 'public.validate_savings_timezone()', 'EXECUTE');
+    assert not has_function_privilege(app_role, 'private.record_admission_event()', 'EXECUTE');
   end loop;
+  assert has_function_privilege('authenticated', 'public.is_admitted()', 'EXECUTE');
+  assert not has_function_privilege('anon', 'public.is_admitted()', 'EXECUTE');
   assert (select count(*) = 7 from pg_indexes where schemaname='public'
     and tablename in ('profiles','challenges','savings_entries'));
   assert exists(select from pg_indexes where indexname='challenges_owner_history'

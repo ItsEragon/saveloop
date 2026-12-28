@@ -5,7 +5,7 @@ import AuthScreen from "../auth/screen";
 
 async function Login({ searchParams }) {
   const { error } = await searchParams;
-  const state = await sessionState();
+  const { state } = await sessionState();
   if (error === "logout" && state === "anonymous") {
     return <AuthScreen error="revocation" />;
   }
@@ -13,7 +13,8 @@ async function Login({ searchParams }) {
     return <AuthScreen error="logout" />;
   }
   if (state === "signed-in") redirect("/app");
-  const reason = ["cancelled", "callback", "denied", "unavailable"].includes(error)
+  if (state === "pending") redirect("/pending");
+  const reason = ["cancelled", "callback", "unavailable"].includes(error)
     ? error
     : undefined;
   return <AuthScreen error={state === "anonymous" ? reason : state} />;
@@ -22,7 +23,7 @@ async function Login({ searchParams }) {
 export default function Page({ searchParams }) {
   if (process.env.NODE_ENV !== "development") redirect("/");
   return (
-    <Suspense fallback={<p role="status">Checking your session…</p>}>
+    <Suspense fallback={<p role="status">Checking your session...</p>}>
       <Login searchParams={searchParams} />
     </Suspense>
   );

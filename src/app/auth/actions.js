@@ -2,11 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { devEmails, localOrigin } from "@/lib/auth/policy";
+import { localOrigin } from "@/lib/auth/policy";
 
 export async function signIn() {
   if (process.env.NODE_ENV !== "development") redirect("/");
-  if (!devEmails().length) redirect("/login?error=setup");
   let destination = "/login?error=unavailable";
   try {
     const client = await createClient();

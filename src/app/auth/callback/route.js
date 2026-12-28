@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { devEmails, finishSignIn, localOrigin } from "@/lib/auth/policy";
+import { finishSignIn, localOrigin } from "@/lib/auth/policy";
 
 export async function GET(request) {
   if (process.env.NODE_ENV !== "development") {
@@ -9,7 +9,7 @@ export async function GET(request) {
   let path;
   try {
     const client = await createClient();
-    path = await finishSignIn(request.nextUrl.searchParams, client.auth, devEmails());
+    path = await finishSignIn(request.nextUrl.searchParams, client.auth);
   } catch {
     path = "/login?error=unavailable";
   }

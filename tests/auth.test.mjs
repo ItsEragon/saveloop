@@ -1,43 +1,49 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitted, devEmails, finishSignIn } from "../src/lib/auth/policy.js";
+import { admissionState, finishSignIn } from "../src/lib/auth/policy.js";
 
-const emails = ["tester@example.invalid"];
-const googleUser = {
-  email: "Tester@example.invalid",
-  email_confirmed_at: "2026-12-01T00:00:00Z",
-  app_metadata: { provider: "google" },
-};
-
-test("development admission defaults closed and trims whole addresses", () => {
-  const previous = process.env.SAVELOOP_DEV_EMAILS;
-  try {
-    delete process.env.SAVELOOP_DEV_EMAILS;
-    assert.equal(admitted(googleUser, devEmails()), false);
-    process.env.SAVELOOP_DEV_EMAILS = " Tester@example.invalid, , second@example.invalid ";
-    assert.deepEqual(devEmails(), [...emails, "second@example.invalid"]);
-    assert.ok(admitted(googleUser, devEmails()));
-  } finally {
-    if (previous === undefined) delete process.env.SAVELOOP_DEV_EMAILS;
-    else process.env.SAVELOOP_DEV_EMAILS = previous;
-  }
-});
-
-test("accepts only confirmed Google accounts on the server list", () => {
-  for (const change of [
-    { email: "other@example.invalid" },
-    { email_confirmed_at: null },
-    { app_metadata: { provider: "email" }, user_metadata: { provider: "google" } },
+test("maps database admission results safely", () => {
+  assert.equal(admissionState({ data: true, error: null }), "signed-in");
+  assert.equal(admissionState({ data: false, error: null }), "pending");
+  for (const result of [
+    undefined,
+    { data: true, error: new Error("offline") },
+    { data: null },
+    { data: "true" },
   ]) {
-    assert.equal(admitted({ ...googleUser, ...change }, emails), false);
+    assert.equal(admissionState(result), "unavailable");
   }
-  assert.equal(admitted(null, emails), false);
 });
 
 test("rejects cancelled, missing and ambiguous callbacks before exchange", async () => {
-  for (const query of ["", "code=", "code=a&code=b", "error=access_denied&code=a"]) {
-    const path = await finishSignIn(new URLSearchParams(query), {}, emails);
+  for (const query of [
+    "",
+    "code=",
+    "code=a&code=b",
+    "error=access_denied",
+    "error=access_denied&code=a",
+  ]) {
+    let calls = 0;
+    const path = await finishSignIn(new URLSearchParams(query), {
+      async exchangeCodeForSession() {
+        calls++;
+        throw new Error("Unexpected exchange");
+      },
+    });
     assert.equal(path, query.includes("error") ? "/login?error=cancelled" : "/login?error=callback");
+    assert.equal(calls, 0);
+  }
+});
+
+test("failed exchange or missing session returns to login", async () => {
+  for (const result of [
+    { error: new Error("expired") },
+    { data: { user: {}, session: null } },
+  ]) {
+    const path = await finishSignIn(new URLSearchParams("code=once"), {
+      exchangeCodeForSession: async () => result,
+    });
+    assert.equal(path, "/login?error=callback");
   }
 });
 
@@ -49,23 +55,25 @@ test("single-use callback ignores external next and handles replay", async () =>
       assert.equal(code, "once");
       if (used) return { error: new Error("expired") };
       used = true;
-      return { data: { user: googleUser, session: {} } };
+      return { data: { user: {}, session: {} } };
     },
   };
-  assert.equal(await finishSignIn(params, auth, emails), "/app");
-  assert.equal(await finishSignIn(params, auth, emails), "/login?error=callback");
+  assert.equal(await finishSignIn(params, auth), "/app");
+  assert.equal(await finishSignIn(params, auth), "/login?error=callback");
 });
 
-test("denied sign-in clears the current session and reports logout failures", async () => {
-  for (const error of [null, new Error("offline")]) {
-    const auth = {
-      exchangeCodeForSession: async () => ({ data: { user: googleUser, session: {} } }),
-      async signOut(options) {
-        assert.deepEqual(options, { scope: "local" });
-        return { error };
-      },
-    };
-    const path = await finishSignIn(new URLSearchParams("code=once"), auth, []);
-    assert.equal(path, error ? "/login?error=logout" : "/login?error=denied");
-  }
+test("callback leaves admission to the database and does not sign out", async () => {
+  let signedOut = false;
+  const path = await finishSignIn(new URLSearchParams("code=once"), {
+    async exchangeCodeForSession(code) {
+      assert.equal(code, "once");
+      return { data: { user: { email: "unapproved@example.invalid" }, session: {} } };
+    },
+    async signOut() {
+      signedOut = true;
+      return { error: null };
+    },
+  });
+  assert.equal(path, "/app");
+  assert.equal(signedOut, false);
 });
