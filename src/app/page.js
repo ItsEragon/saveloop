@@ -112,7 +112,7 @@ async function Dashboard() {
             ["Slots left", String(summary.remainingSlots)],
             ["Amount left", formatMoney(summary.remainingMinor, challenge.currency)],
           ].map(([label, value]) => (
-            <div key={label}>
+            <div key={label} className="text-center">
               <dt className="text-xs font-medium opacity-65">{label}</dt>
               <dd className="mt-1 text-base font-bold">{value}</dd>
             </div>
