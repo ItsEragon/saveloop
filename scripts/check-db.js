@@ -77,6 +77,7 @@ try {
     for (const file of migrations) {
       sql(db, "begin;\n" + readFileSync(join("supabase/migrations", file), "utf8") + "\ncommit;");
     }
+    sql(db, "begin read only;\n" + readFileSync("tests/db/inspect-schema.sql", "utf8") + "\nrollback;");
     const report = sql(db, readFileSync("tests/db/schema.sql", "utf8"));
     if (db === "first_pass") console.log(report.trim());
     console.log(`${db}: schema checks passed`);

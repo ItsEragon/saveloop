@@ -132,6 +132,34 @@ role and cascade checks. The history query used its composite index. The
 five-row challenge fixture used a sequential scan. These plans describe only
 the local fixture.
 
+### Supabase CLI workflow
+
+Use the pinned CLI from the repository root. Run `npx supabase login` in your own
+terminal. Keep verification codes, personal tokens and database passwords out of
+Git, chat and command arguments. The app's publishable key cannot deploy SQL.
+
+After confirming the development project in the dashboard, run
+`npx supabase link --project-ref <development-ref>` with the project's actual
+reference. Link state stays in Git-ignored CLI directories.
+
+1. Compare local and hosted migration versions with `npx supabase migration list --remote`.
+2. Preview with `npx supabase db push --remote --skip-vault --dry-run`.
+   Stop for unexpected migrations, history mismatches or existing conflicting objects.
+3. Only after review and authorization, apply with `npx supabase db push --remote --skip-vault`.
+   Do not include seeds or roles. Recheck migration history.
+4. Inspect metadata using `npx supabase db query --remote --read-only --file tests/db/inspect-schema.sql`.
+   At Phase 1.4 expect three tables, RLS enabled, zero policies and no table
+   privileges for either application role. Never run fixture.sql or schema.sql remotely.
+
+### Phase 1.4 hosted verification
+
+On 2026-12-28 the development project received migration `20261228000100`.
+Local and hosted versions matched and a second dry run found nothing pending.
+The catalog showed three RLS-enabled tables, seven indexes, four application
+triggers, zero policies and no table grants to anon or authenticated.
+Zero-row anonymous Data API reads returned HTTP 401 with SQLSTATE 42501 for
+each table. Authenticated API and two-user isolation tests remain in Phase 1.5.
+
 ### Before any hosted migration
 
 1. Review the SQL and confirm the intended development project, existing
@@ -152,7 +180,7 @@ the local fixture.
 - [x] 1.1.2 Repository cleanup and brand asset verification
 - [x] 1.2 Development Supabase connection
 - [x] 1.3 Google OAuth and session handling (local development)
-- [x] 1.4 Schema migrations and indexes (verified locally only)
+- [x] 1.4 Schema migrations and indexes (verified locally and on development Supabase)
 - [ ] 1.5 Invite enforcement and isolation tests
 - [ ] 1.6 Atomic commands and foundation verification
 
