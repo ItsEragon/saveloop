@@ -38,6 +38,13 @@ function normalizeEntry(row) {
   };
 }
 
+function compareNewestFirst(a, b) {
+  if (a.saved_on !== b.saved_on) return a.saved_on < b.saved_on ? 1 : -1;
+  if (a.created_at !== b.created_at) return a.created_at < b.created_at ? 1 : -1;
+  if (a.id !== b.id) return a.id < b.id ? 1 : -1;
+  return 0;
+}
+
 export async function loadProfile(client, userId) {
   const { data, error } = await client
     .from("profiles")
@@ -59,23 +66,16 @@ export async function loadInitialChallenge(client, userId) {
   return normalizeChallenge(data);
 }
 
-export async function loadEntries(client, challengeId, slotCount) {
-  const limit = Math.min(Math.max(Number.isInteger(slotCount) ? slotCount : 365, 1), 365);
-  const { data, error } = await client
-    .from("savings_entries")
-    .select(ENTRY_COLUMNS)
-    .eq("challenge_id", challengeId)
-    .order("saved_on", { ascending: false })
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return (data ?? []).map(normalizeEntry);
-}
-
 export async function loadInitialChallengeWithEntries(client, userId) {
-  const challenge = await loadInitialChallenge(client, userId);
-  if (!challenge) return { challenge: null, entries: [] };
-  const entries = await loadEntries(client, challenge.id, challenge.slot_count);
-  return { challenge, entries };
+  const { data, error } = await client
+    .from("challenges")
+    .select(`${CHALLENGE_COLUMNS}, savings_entries(${ENTRY_COLUMNS})`)
+    .eq("user_id", userId)
+    .eq("origin_key", initialChallenge.originKey)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return { challenge: null, entries: [] };
+  const { savings_entries: entryRows, ...challengeRow } = data;
+  const entries = (entryRows ?? []).map(normalizeEntry).sort(compareNewestFirst);
+  return { challenge: normalizeChallenge(challengeRow), entries };
 }

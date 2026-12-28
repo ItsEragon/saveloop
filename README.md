@@ -282,11 +282,15 @@ The authenticated app now has three small routes, still guarded to development o
 
 Old `/app`, `/app/setup` and `/app/history` URLs redirect to `/`, `/setup` and
 `/history`. Server Components read through the cookie-scoped Supabase client, so RLS
-applies. Server Actions in `src/app/actions.js` re-check session and admission on every
-request, validate hidden form fields, call the Phase 1.6 RPCs and revalidate `/`
-plus `/history`; no UI state reports a save until the database response arrives
-and the refreshed server data renders. The client only handles grid filters, dialogs,
-form state and pending labels.
+applies. Create/reset Server Actions in `src/app/actions.js` validate hidden form
+fields, check session and admission, call the Phase 1.6 RPCs and revalidate `/`
+plus `/history`; record/undo call `createActionClient()` and rely on the
+security-definer savings RPCs for session, admission and ownership checks (42501/401
+redirects to `/pending`, which sends anonymous sessions to `/login`). No UI state
+reports a save until the database response arrives and the refreshed server data
+renders. Page auth and admission checks run in parallel, and dashboard/history load
+challenge plus entries in one embedded query (ADR-052). The client only handles grid
+filters, dialogs, form state and pending labels.
 
 Reusable form components in `src/components/ui/fields.js` wrap native inputs,
 selects and date inputs with consistent labels, hints, error linkage and dark-mode
@@ -358,7 +362,7 @@ Prepared in code:
     protected routes reach `/login` in Chrome, `/login` shows Google sign-in,
     `/privacy` is public, and `/auth/callback?error=access_denied` returns 303 to
     `http://localhost:3000/login?error=cancelled` with no-store/referrer headers.
-  - `npm test` 28/28, `npm run test:db` on both fresh databases, lint and both
+  - `npm test` 31/31, `npm run test:db` on both fresh databases, lint and both
     production builds passed. Disposable reset SQL tests cover reset success, stale
     revision conflict, non-empty refusal, cross-tenant not_found, non-initial refusal,
     unapproved/anonymous denial and definer/search-path/execute metadata.

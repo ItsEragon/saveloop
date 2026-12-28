@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireActionAccess } from "@/lib/auth/session";
+import { createActionClient, requireActionAccess } from "@/lib/auth/session";
 import { initialChallenge } from "@/config/savings";
 import {
   isUuid,
@@ -86,7 +86,7 @@ export async function createChallengeAction(previousState, formData) {
 }
 
 export async function recordEntryAction(previousState, formData) {
-  const { client } = await requireActionAccess();
+  const client = await createActionClient();
   const challengeId = formData.get("challengeId");
   const slotNumber = parseIntegerField(formData.get("slotNumber"), { min: 1, max: 365 });
   const expectedRevision = parseIntegerField(formData.get("expectedRevision"), { min: 0 });
@@ -105,7 +105,7 @@ export async function recordEntryAction(previousState, formData) {
     return { ok: false, status: "error", close: false, message: "We could not reach SaveLoop. Nothing was saved. Try again." };
   }
   if (result.error) {
-    if (result.error.code === "42501") redirect("/pending");
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
     return {
       ok: false,
       status: "error",
@@ -207,7 +207,7 @@ export async function resetChallengeAction(previousState, formData) {
 }
 
 export async function undoEntryAction(previousState, formData) {
-  const { client } = await requireActionAccess();
+  const client = await createActionClient();
   const challengeId = formData.get("challengeId");
   const entryId = formData.get("entryId");
   const expectedRevision = parseIntegerField(formData.get("expectedRevision"), { min: 0 });
@@ -226,7 +226,7 @@ export async function undoEntryAction(previousState, formData) {
     return { ok: false, status: "error", close: false, message: "We could not reach SaveLoop. Nothing was changed. Try again." };
   }
   if (result.error) {
-    if (result.error.code === "42501") redirect("/pending");
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
     return {
       ok: false,
       status: "error",

@@ -8,7 +8,11 @@ import { isAuthEnabled } from "./config";
 import { admissionState } from "./policy";
 
 async function readAccess(client) {
-  const { data, error } = await client.auth.getUser();
+  const [authResult, admission] = await Promise.all([
+    client.auth.getUser(),
+    client.rpc("is_admitted"),
+  ]);
+  const { data, error } = authResult;
   if (error) {
     return {
       state: error.name === "AuthSessionMissingError" || error.status === 401 ||
@@ -17,9 +21,14 @@ async function readAccess(client) {
   }
   if (!data.user) return { state: "anonymous" };
 
-  const admission = await client.rpc("is_admitted");
+  // If the token refreshed while these ran in parallel, retry admission once with the fresh session.
+  let state = admissionState(admission);
+  if (state === "unavailable") {
+    const retry = await client.rpc("is_admitted");
+    state = admissionState(retry);
+  }
   return {
-    state: admissionState(admission),
+    state,
     userId: data.user.id,
     email: data.user.email ?? null,
   };
@@ -60,6 +69,16 @@ export async function requirePageAccess() {
   if (context.state === "pending") redirect("/pending");
   if (context.state !== "signed-in") redirect(`/login?error=${context.state}`);
   return context;
+}
+
+// Savings RPCs enforce the authenticated role and admission themselves.
+export async function createActionClient() {
+  if (!isAuthEnabled()) redirect("/");
+  try {
+    return await createWritableClient();
+  } catch {
+    redirect("/login?error=unavailable");
+  }
 }
 
 export async function requireActionAccess() {

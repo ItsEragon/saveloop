@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadEntries, loadInitialChallenge } from "@/lib/savings/data";
+import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
@@ -16,19 +16,13 @@ import GlassSurface from "@/components/ui/GlassSurface";
 async function History() {
   const { client, userId } = await requirePageAccess();
   let challenge;
+  let entries;
   try {
-    challenge = await loadInitialChallenge(client, userId);
+    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
   } catch {
     return <LoadError retryHref="/history" />;
   }
   if (!challenge) redirect("/setup");
-
-  let entries;
-  try {
-    entries = await loadEntries(client, challenge.id, challenge.slot_count);
-  } catch {
-    return <LoadError retryHref="/history" />;
-  }
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-16 sm:px-6">
