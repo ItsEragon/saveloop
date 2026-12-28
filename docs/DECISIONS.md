@@ -358,3 +358,10 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - The list cannot prevent Supabase Auth account creation or grant database access. Use local-scope sign-out so another device stays signed in. Never log callback codes or personal details.
 - Verify with offline policy tests, a signed-out browser and a real sign-in, reload and sign-out. Empty the list to close development access.
 - Replace the list with database admission and revocation enforced by RLS and RPCs before beta. Review callback origins separately before enabling production.
+
+### ADR-044 ? Standard challenge v1 and local migration verification [Adopt]
+- Phase 1.4, 2026-12-28. Apply ADR-013 through ADR-018, ADR-021, ADR-024 and ADR-038 before opening application access.
+- Limit v1 to INR, USD, EUR and GBP with exponent 2, 365 slots, one-unit minimum and increment, and 365 inclusive calendar days. A leap day counts like any other date. The owner?s preferred dates are onboarding inputs.
+- A row check validates a single challenge. Entry amounts and dates depend on another row, so an invoker trigger locks that challenge, checks its state, and derives both values using its terms and the database clock. Entries are immutable. The later command layer must still verify ownership and revision before writing.
+- Fixed v1 checks avoid a general currency catalogue or mutable template table. Add supported currency/exponent pairs and new template versions in reviewed migrations without changing existing commitments.
+- A disposable PostgreSQL cluster avoids a Docker dependency and keeps synthetic deletes away from hosted data. Both local installs passed, including application role denial. The Auth stub cannot verify hosted grants, API behaviour or real tenant isolation. Require those checks during the hosted rollout.

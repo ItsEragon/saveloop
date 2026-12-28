@@ -84,11 +84,66 @@ See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
 - `public/brand/` holds the logos and future maskable icons. Next.js serves the
   favicon and Apple touch icon from `src/app/icon.svg` and `src/app/apple-icon.png`.
 - `docs/` contains the planning documents and [brand guide](docs/brand/README.md).
-- `supabase/migrations/` is reserved for versioned SQL. Automated checks live in `tests/`.
+- `supabase/migrations/` contains versioned SQL. Automated checks live in `tests/`.
 
 The welcome page follows the device colour scheme. Tailwind v4 provides white
 and the custom deep-teal, jade, mint and gold colours in globals.css. DM Sans
 is self-hosted via Fontsource so builds and visitors need no font CDN.
+
+## Database development
+
+Run `npm run test:db` from the repository root with PostgreSQL 16 installed.
+The runner uses the Windows PostgreSQL 16 bin directory or binaries on PATH.
+To override discovery set `PG_BIN` to the directory containing initdb, pg_ctl
+and psql. Use a regular user account. No hosted credentials are required.
+
+The [test runner](scripts/check-db.js) starts a temporary password-protected
+PostgreSQL cluster on a free loopback port, verifies the data directory, and
+applies the migrations in filename order to two empty databases. It prints
+query plans and stops and removes its own cluster. The [fixtures](tests/db/fixture.sql)
+stand in for Supabase Auth. Never run fixture or [test SQL](tests/db/schema.sql)
+against a shared database. Tests include account deletion.
+
+### Phase 1.4 schema
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--o| PROFILES : "may have"
+    AUTH_USERS ||--o{ CHALLENGES : owns
+    CHALLENGES ||--o{ SAVINGS_ENTRIES : contains
+```
+
+The [initial migration](supabase/migrations/20261228000100_initial_savings.sql)
+defines the standard challenge, version 1. One account can own several
+challenges. A nullable origin key prevents repeat onboarding when supplied.
+The profile stores preferences. Each challenge keeps its own fixed terms.
+
+- INR, USD, EUR and GBP each use 100 minor units per whole unit.
+  Slot 37 records 3,700 minor units. The 365 distinct slots total 6,679,500.
+- The deadline is 364 days after the start, counting both dates. The entry
+  trigger locks the parent and derives the local date from the database clock.
+  Archived and future challenges reject saves. A missed deadline still allows saves.
+- RLS is enabled. Neither application role has table grants or policies yet.
+  Phase 1.5 adds admission and owner access. Phase 1.6 adds revision checks,
+  atomic save and exact-entry undo. No public mutation endpoint exists today.
+
+Local PostgreSQL 16.15 passed both clean installations and the constraint,
+role and cascade checks. The history query used its composite index. The
+five-row challenge fixture used a sequential scan. These plans describe only
+the local fixture.
+
+### Before any hosted migration
+
+1. Review the SQL and confirm the intended development project, existing
+   migration history, backup and recovery path. Resolve schema conflicts first.
+2. Before pushing migration files, check the connected Supabase GitHub
+   integration for automatic deployments and preview branches. Keep database
+   deployment under separate owner approval.
+3. Apply only reviewed versioned migrations through one migration workflow.
+   Never apply the local Auth stubs or reset an existing project.
+4. Verify the migration history, keys, indexes, triggers, policies and grants
+   on the target. Test actual API denial before opening access. Use a reviewed
+   corrective migration for drift. Keep real two-user tests for Phase 1.5.
 
 ## Foundation checklist
 
@@ -97,7 +152,7 @@ is self-hosted via Fontsource so builds and visitors need no font CDN.
 - [x] 1.1.2 Repository cleanup and brand asset verification
 - [x] 1.2 Development Supabase connection
 - [x] 1.3 Google OAuth and session handling (local development)
-- [ ] 1.4 Schema migrations and indexes
+- [x] 1.4 Schema migrations and indexes (verified locally only)
 - [ ] 1.5 Invite enforcement and isolation tests
 - [ ] 1.6 Atomic commands and foundation verification
 
