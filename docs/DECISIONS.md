@@ -350,3 +350,11 @@ Append a concise record with a stable next ID. Do not rewrite history; if a deci
 ```
 
 Record significant decisions, not every CSS class, variable name or routine implementation detail. If uncertain, label the assumption and say how to verify. A new dependency, schema/authorization change, architectural choice, business-rule interpretation, paid service or meaningful performance change should generally have an ADR. Use official docs and real test/metric evidence for current APIs or performance decisions. If a design differs from approved requirements, ask the owner before making material changes.
+
+### ADR-043 ? Development Google sign-in and temporary admission [Adopt]
+- Phase 1.3, 2026-12-28. Validate OAuth before the schema and invitation tables exist.
+- Keep sign-in development-only. Use Supabase SSR PKCE with a fixed localhost callback and fixed destinations. Proxy refreshes cookies. The account page calls getUser and checks a confirmed Google identity against a private development email list.
+- Google test users alone cannot enforce application admission. A verified token alone can outlive a revoked session. The extra Auth request adds latency and denies access during outages.
+- The list cannot prevent Supabase Auth account creation or grant database access. Use local-scope sign-out so another device stays signed in. Never log callback codes or personal details.
+- Verify with offline policy tests, a signed-out browser and a real sign-in, reload and sign-out. Empty the list to close development access.
+- Replace the list with database admission and revocation enforced by RLS and RPCs before beta. Review callback origins separately before enabling production.

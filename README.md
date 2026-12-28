@@ -30,9 +30,39 @@ Run `npm test` for configuration tests, `npm run lint` for ESLint and
    Both values are public in browser builds. Never put a secret or service-role key here.
 3. Restart the dev server after editing the file. Rebuild before serving production assets.
 
-The planned local app callback is `http://localhost:3000/auth/callback`.
+The development app callback is `http://localhost:3000/auth/callback`.
 Google's redirect URI will be the callback supplied by Supabase, typically
-`https://<project-ref>.supabase.co/auth/v1/callback`. Neither flow is active yet.
+`https://<project-ref>.supabase.co/auth/v1/callback`. Keep the Google client secret in Supabase only.
+
+## Local Google sign-in
+
+1. Use a development [Google web client](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+   with origin `http://localhost:3000` and the Supabase callback above. Enable Google
+   in Supabase and allow exactly the local app callback. Keep nonce checks on.
+2. Add `SAVELOOP_DEV_EMAILS` to `.env.local` with comma-separated Google test
+   addresses. This server-only setting controls the development account page.
+   Keep it out of public variables and Vercel. An empty list denies access.
+3. Run `npm run dev` on port 3000 and visit http://localhost:3000/login.
+   Use the same browser and hostname throughout. Supabase pairs a temporary
+   verifier cookie with a single-use code (PKCE). Restart sign-in if it expires.
+4. Verify that sign-in opens `/app`, reload keeps the session, and signing out
+   returns to login. Check that opening `/app` again requires authentication.
+   Test cancellation and an unlisted development account separately.
+
+If sign-out feels slow, compare the development terminal's `[auth]` duration
+with the total `POST /app` time. The former measures the server's Supabase
+sign-out step. The latter includes Next.js preparing the login page.
+Keep the session check behind `await io()` inside Suspense so Supabase checks
+expiry at request time, outside prerendering.
+
+Local verification included a real Google sign-in and sign-out. In one run,
+the owner reported 8 ms for the sign-in action and 248 ms for the sign-out
+action. These timings exclude the interactive Google flow. Isolated browser
+tests with simulated Auth responses covered reload and post-logout redirects.
+
+Production builds keep the public welcome page. The local check only restricts
+the application screen. Supabase can still create Auth users. Before a friends
+beta, enforce admission and revocation at the database boundary (ADR-043).
 
 ## Architecture
 
@@ -42,7 +72,7 @@ lives in `src/config/app.js`. Tailwind v4 runs through Turbopack.
 Under `src/lib/supabase`, import createClient from client.js for browser use or
 await createClient from server.js inside a cookie-writable Server Action or
 Route Handler. Configuration is checked only when creating a client.
-Session refresh and verified identity checks must be added before protected pages.
+Proxy refreshes cookies and the account page verifies the user with Supabase Auth.
 Database row level security (RLS) will enforce which records each user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
@@ -66,7 +96,7 @@ is self-hosted via Fontsource so builds and visitors need no font CDN.
 - [x] 1.1.1 Brand assets, colour tokens, typography and app icons
 - [x] 1.1.2 Repository cleanup and brand asset verification
 - [x] 1.2 Development Supabase connection
-- [ ] 1.3 Google OAuth and session handling
+- [x] 1.3 Google OAuth and session handling (local development)
 - [ ] 1.4 Schema migrations and indexes
 - [ ] 1.5 Invite enforcement and isolation tests
 - [ ] 1.6 Atomic commands and foundation verification

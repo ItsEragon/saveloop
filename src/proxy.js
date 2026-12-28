@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+
+export async function proxy(request) {
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  const response = NextResponse.next();
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  if (request.nextUrl.pathname === "/auth/callback" || request.method !== "GET") {
+    return response;
+  }
+
+  const updates = [];
+  try {
+    const { url, key } = getSupabaseConfig();
+    const client = createServerClient(url, key, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(values, headers) {
+          for (const { name, value, options } of values) {
+            request.cookies.set(name, value);
+            updates.push({ name, value, options });
+          }
+          for (const [key, value] of Object.entries(headers)) {
+            response.headers.set(key, value);
+          }
+        },
+      },
+    });
+    await client.auth.getClaims();
+  } catch {
+    // Preserve any cookie deletions. The page still checks getUser independently.
+    console.warn("Session refresh unavailable.");
+  }
+  if (!updates.length) return response;
+
+  const refreshed = NextResponse.next({ request, headers: response.headers });
+  for (const { name, value, options } of updates) {
+    refreshed.cookies.set(name, value, options);
+  }
+  return refreshed;
+}
+
+export const config = { matcher: ["/login", "/app/:path*", "/auth/callback"] };
