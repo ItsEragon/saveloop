@@ -19,10 +19,13 @@ On Windows, use npm.cmd if PowerShell blocks npm.ps1.
 Run `npm test` for configuration tests, `npm run lint` for ESLint and
 `npm run build` for a production build. Run `npm start` after building.
 
-## Supabase setup for the next increment
+## Supabase development setup
 
-1. Use a dedicated development project. Copy `.env.example` to `.env.local` if the local file does not exist.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` to the HTTPS project URL and
+1. In the [Supabase dashboard](https://supabase.com/dashboard), use a Free
+   organization and a dedicated development project. For a new project choose
+   `saveloop-dev` and Mumbai if available. Save the generated database password
+   in a password manager. Copy `.env.example` to `.env.local` only if missing.
+2. Open Connect. Set `NEXT_PUBLIC_SUPABASE_URL` to the HTTPS project URL and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its sb_publishable_ key.
    Both values are public in browser builds. Never put a secret or service-role key here.
 3. Restart the dev server after editing the file. Rebuild before serving production assets.
@@ -62,7 +65,7 @@ is self-hosted via Fontsource so builds and visitors need no font CDN.
 - [x] 1.1 Local scaffold, client factories and development checks
 - [x] 1.1.1 Brand assets, colour tokens, typography and app icons
 - [x] 1.1.2 Repository cleanup and brand asset verification
-- [ ] 1.2 Development Supabase connection
+- [x] 1.2 Development Supabase connection
 - [ ] 1.3 Google OAuth and session handling
 - [ ] 1.4 Schema migrations and indexes
 - [ ] 1.5 Invite enforcement and isolation tests
@@ -70,26 +73,33 @@ is self-hosted via Fontsource so builds and visitors need no font CDN.
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
-## Phase 1.2 plan for verifying the development connection
+## Verify the development connection
 
-**Goal** Verify that the configured development project accepts the publishable
-key without reading private records or changing cloud data (ADR-007, ADR-021).
+Run `npm run check:supabase` from the project root. The command reads
+`.env.local`. Existing shell variables take precedence, so clear any overrides
+before checking a different project. Keep development settings off Vercel.
 
-1. Confirm the owner-selected development project and follow the setup steps
-   above. Keep project values local. Check that Git ignores .env.local.
-2. Add an opt-in `npm run check:supabase` script using Node's environment file
-   support and the existing getSupabaseConfig helper. Send a read-only GET to
-   the Supabase Auth settings endpoint (/auth/v1/settings) with the publishable key in the apikey
-   header. Reject redirects, time out after 10 seconds and require HTTP 200
-   with a JSON external provider settings object. Never log the payload.
-3. Report only the failure category and HTTP status. Distinguish configuration
-   errors, rejected access, unexpected responses and network failures.
-   Keep access controls intact and leave verification pending on failure.
-4. Test success, invalid configuration, access denial, unexpected content and
-   timeout with mocked requests. Keep npm test offline. Rerun lint and build
-   without credentials, then run the explicit check against development.
+The command uses the same configuration validator as the app. It sends one
+read-only GET to `/auth/v1/settings` with the publishable key in the `apikey`
+header. Redirects are rejected. Exit code 0 means the Auth endpoint returned
+HTTP 200 and a JSON object with an external provider map. Google can still be
+disabled. This check cannot establish database access, OAuth or row isolation.
 
-Mark 1.2 complete only after the live check passes and the welcome page still
-works without credentials. Record the result without project identifiers.
-This verifies Auth API connectivity only. Database checks, OAuth, session refresh, migrations,
-and two-user row isolation remain separate milestones.
+| Failure (exit code 1) | What to check |
+| --- | --- |
+| Invalid configuration | Check both variable names, the HTTPS project URL and the `sb_publishable_` prefix. |
+| HTTP 401 or 403 | Confirm the URL and publishable key belong to the same project. Keep access controls intact. |
+| Timeout or network error | Check connectivity and project status. Retry after the project is ready. The timeout is 10 seconds. |
+| Unexpected status, invalid JSON or settings | Check that the URL is the project base URL and that Auth is available. |
+
+Keep credentials and response bodies out of logs and support requests.
+`npm test` uses simulated responses and needs no cloud access. The live development Auth check passed for Phase 1.2.
+
+### Dashboard orientation
+
+- **Authentication** shows users and sign-in providers. **API Keys** identifies
+  the client application. A publishable key does not identify a signed-in user.
+- **Table Editor** displays rows. **Database** describes schemas, constraints
+  and indexes. **SQL Editor** runs statements against the selected project.
+- **Logs** help diagnose requests. For this phase, inspect only. No provider
+  changes, SQL statements or user records are required.
