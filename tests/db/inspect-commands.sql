@@ -1,0 +1,16 @@
+-- Function metadata only. Run with the CLI's --read-only flag on the development project.
+select p.proname as function_name,
+  pg_get_function_identity_arguments(p.oid) as arguments,
+  p.prosecdef as security_definer,
+  p.proconfig as config,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') as auth_execute,
+  has_function_privilege('anon', p.oid, 'EXECUTE') as anon_execute
+from pg_proc p
+where p.pronamespace = 'public'::regnamespace
+  and p.proname in (
+    'create_initial_challenge',
+    'record_savings_entry',
+    'undo_savings_entry',
+    'is_admitted'
+  )
+order by p.proname;

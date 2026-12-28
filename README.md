@@ -129,8 +129,9 @@ applies the migrations in filename order to two empty databases. It prints
 query plans and stops and removes its own cluster. The [fixtures](tests/db/fixture.sql)
 stand in for Supabase Auth and set a local `auth.uid()` claim stand-in. Never run
 fixture or [test SQL](tests/db/schema.sql) against a shared database. Tests include
-account deletion, schema constraints and role-based RLS checks in
-[tests/db/rls.sql](tests/db/rls.sql).
+account deletion, schema constraints, role-based RLS checks in
+[tests/db/rls.sql](tests/db/rls.sql), command contract checks in
+[tests/db/commands.sql](tests/db/commands.sql) and a two-connection same-slot race.
 
 ### Phase 1.4 schema
 
@@ -153,8 +154,8 @@ The profile stores preferences. Each challenge keeps its own fixed terms.
   Archived and future challenges reject saves. A missed deadline still allows saves.
 - The initial migration enables RLS and revokes all application-role access.
   Phase 1.5 adds approved-user reads through the admission migration below.
-  Phase 1.6 adds revision checks, atomic save and exact-entry undo. No public
-  mutation endpoint exists today.
+  Phase 1.6 adds controlled write RPCs for revision checks, atomic save and
+  exact-entry undo. Direct table writes remain revoked.
 
 Local PostgreSQL 16.15 passed both clean installations and the constraint,
 role and cascade checks. The history query used its composite index. The
@@ -203,6 +204,44 @@ its access. All temporary challenges, entries and profiles were removed
 afterwards (zero remained). The test accounts remain approved and the private
 audit table retains the approval, revocation and re-approval events.
 
+### Phase 1.6 atomic commands (local verification)
+
+The [command migration](supabase/migrations/20261228000300_atomic_savings_commands.sql)
+adds three narrow write RPCs while direct `INSERT`, `UPDATE` and `DELETE` grants stay
+revoked. Each is `security definer` because callers still have no table write grants;
+each uses `set search_path = ''`, explicitly checks `auth.uid()` and active
+`beta_admissions`, checks ownership through the challenge, and has EXECUTE revoked
+from `PUBLIC`/`anon` and granted only to `authenticated`.
+
+| RPC | Behaviour |
+| --- | --- |
+| `create_initial_challenge(p_name, p_currency, p_timezone, p_start_date, p_origin_key)` | Validates inputs, inserts a standard 365-slot challenge with server-fixed terms and computes `end_date = start_date + 364`. Repeating the same user + origin key returns the existing challenge without changing it. On first creation it also upserts the caller's profile currency/timezone. Returns the challenge fields as JSON. |
+| `record_savings_entry(p_challenge_id, p_slot_number, p_expected_revision)` | Locks the owned challenge row `FOR UPDATE`, validates the slot, returns existing entries as `already_recorded` even for a stale retry, returns `conflict` for stale changed state, `archived` or `not_started` when applicable, and only then inserts. The existing entry trigger derives the amount and challenge-local date; the function increments `revision` once. Returns `{status, challenge_revision, entry}`. |
+| `undo_savings_entry(p_challenge_id, p_entry_id, p_expected_revision)` | Locks the owned challenge, targets only the exact entry ID under that challenge, returns `already_undone` for an absent ID, `conflict` for a stale revision, and otherwise deletes only that row and increments revision once. Never removes a newer replacement entry. |
+
+The lock serializes concurrent saves and undos for one challenge without locking
+other users. `invalid input` uses SQLSTATE `22023`; unapproved callers get `42501`.
+
+Local verification passed on both fresh databases: idempotent challenge/profile
+creation, invalid inputs, duplicate slot, stale revision, future/archived rejection,
+exact-entry undo, stale undo after re-save, already-undone retries, cross-tenant and
+unapproved/anonymous denial, function privilege and `search_path` checks. A separate
+two-connection race test verified that only one of two simultaneous records of slot 7
+returns `recorded`; the other returns `already_recorded`, with one entry and revision 1.
+
+The development Supabase project received migration `20261228000300` on 2026-12-28;
+migration histories matched and the follow-up dry run reported up to date. Hosted
+catalog checks showed all three command functions are `security definer` with
+`search_path=""`, EXECUTE granted to `authenticated` only and denied to `anon`;
+direct table writes remain revoked. Anonymous RPC calls were rejected. A live
+two-account RPC test then verified idempotent challenge creation and profile
+preferences, record/duplicate/conflict/invalid-input responses, exact-entry undo,
+old-entry undo after re-save, cross-tenant `not_found` results, direct table insert
+denial, and revoked-account denial with no state change. Restoring admission allowed
+commands again. All temporary challenges, entries and profiles were removed
+afterwards (0 remained); the two test accounts remain approved and the audit table
+retains the test revocation/re-approval events.
+
 ### Supabase CLI workflow
 
 Use the pinned CLI from the repository root. Run `npx supabase login` in your own
@@ -221,7 +260,12 @@ reference. Link state stays in Git-ignored CLI directories.
 4. Inspect metadata using `npx supabase db query --remote --read-only --file tests/db/inspect-schema.sql`.
    After Phase 1.5 expect four public tables with RLS and one policy each, the
    private audit table with RLS and no policies, and SELECT-only access for
-   authenticated users. Never run fixture.sql, schema.sql or rls.sql remotely.
+   authenticated users. For Phase 1.6 also run
+   `npx supabase db query --remote --read-only --file tests/db/inspect-commands.sql`
+   and expect the three command functions to be `security definer` with a
+   `search_path` config and EXECUTE granted only to `authenticated`; `is_admitted`
+   remains security invoker. Never run fixture.sql, schema.sql, rls.sql or
+   commands.sql remotely.
 
 ### Phase 1.4 hosted verification
 
@@ -255,7 +299,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.3 Google OAuth and session handling (local development)
 - [x] 1.4 Schema migrations and indexes (verified locally and on development Supabase)
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
-- [ ] 1.6 Atomic commands and foundation verification
+- [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
