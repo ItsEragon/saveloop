@@ -12,6 +12,7 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import SetupForm from "@/components/savings/SetupForm";
+import GlassSurface from "@/components/ui/GlassSurface";
 
 async function Setup() {
   const { client, userId } = await requirePageAccess();
@@ -37,7 +38,7 @@ async function Setup() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-2 sm:px-6">
-        <div className="rounded-3xl border border-deep-teal/10 bg-white p-5 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/5">
+        <GlassSurface contentClassName="p-5 sm:p-8">
           <p className="text-sm font-semibold text-jade dark:text-mint">First challenge</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             Set up your savings challenge
@@ -54,7 +55,7 @@ async function Setup() {
             }}
             timeZoneChoices={timeZoneChoices}
           />
-        </div>
+        </GlassSurface>
     </main>
   );
 }
@@ -62,7 +63,7 @@ async function Setup() {
 export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
-    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+    <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
       <AppHeader active="setup" />
       <Suspense fallback={<AppSkeleton width="narrow" variant="setup" />}>
         <Setup />

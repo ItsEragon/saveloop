@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
+import GlassSurface from "@/components/ui/GlassSurface";
 
-export const metadata = { title: `Privacy · ${app.name}` };
+export const metadata = { title: `Privacy — ${app.name}` };
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-dvh bg-jade/5 px-4 py-10 text-deep-teal dark:bg-deep-teal dark:text-white sm:px-6">
+    <main className="app-ambient min-h-dvh px-4 py-10 text-deep-teal dark:text-white sm:px-6">
       <div className="mx-auto w-full max-w-2xl">
         <Link
           href="/"
@@ -26,7 +27,7 @@ export default function PrivacyPage() {
           </picture>
         </Link>
 
-        <article className="mt-6 rounded-3xl border border-deep-teal/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/5">
+        <GlassSurface className="mt-6" contentClassName="p-6 sm:p-8">
           <p className="text-sm font-semibold text-jade dark:text-mint">Privacy &amp; manual tracker</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">A simple note about your data</h1>
 
@@ -52,7 +53,7 @@ export default function PrivacyPage() {
             During the private beta, contact the person who invited you to request a copy of your data or
             account deletion. Signing out clears the session on this device but keeps your saved records.
           </p>
-        </article>
+        </GlassSurface>
 
         <Link
           href="/"

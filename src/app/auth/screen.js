@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { app } from "@/config/app";
+import GlassSurface from "@/components/ui/GlassSurface";
 import { signIn, signOut } from "./actions";
 import Submit from "./submit";
 
@@ -23,14 +24,14 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
       : `Sign in to ${app.name}`;
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-jade/5 px-5 py-10 text-deep-teal dark:bg-deep-teal dark:text-white">
-      <div className="w-full max-w-sm text-center">
+    <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
+      <GlassSurface className="w-full max-w-sm" contentClassName="p-6 text-center sm:p-8">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcSet="/brand/saveloop-dark.svg" />
           <Image src="/brand/saveloop.svg" alt={app.name} width={381} height={100}
             className="mx-auto h-auto w-48" loading="eager" />
         </picture>
-        <h1 className="mt-10 text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="mt-8 text-3xl font-bold tracking-tight">{title}</h1>
         {pending ? (
           <>
             <p className="mt-4 text-balance leading-relaxed">
@@ -39,12 +40,12 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             <p className="mt-4 text-sm leading-relaxed">
               Send this account ID to the owner, then check this page again.
             </p>
-            <code className="mt-3 block break-all rounded-xl bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
+            <code className="mt-3 block break-all rounded-2xl bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
               {pendingUserId}
             </code>
           </>
         ) : message ? (
-          <p role="alert" className="mt-4 rounded-xl bg-gold/15 p-4 text-sm">{message}</p>
+          <p role="alert" className="mt-4 rounded-2xl bg-gold/15 p-4 text-sm">{message}</p>
         ) : (
           <p className="mt-3 text-balance leading-relaxed">
             {signedIn ? "You're signed in with Google on this device." :
@@ -58,7 +59,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             </Submit>
           </form>
         )}
-      </div>
+      </GlassSurface>
     </main>
   );
 }

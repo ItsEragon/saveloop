@@ -108,7 +108,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045 and ADR-047/048).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048 and ADR-050/051).
 
 ## Project layout
 
@@ -121,6 +121,22 @@ See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
 The welcome page follows the device colour scheme. Tailwind v4 provides white
 and the custom deep-teal, jade, mint and gold colours in globals.css. DM Sans
 is self-hosted via Fontsource so builds and visitors need no font CDN.
+
+Liquid glass surfaces use Liqui's MIT-licensed `@liqui-design/glass` kernel and
+Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
+`src/components/ui/` (`GlassSurface`, `GlassPill`, `GlassTabs`, `glassStyles`).
+`globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
+(`prefers-color-scheme`) and provides `.app-ambient`, a fixed brand-tinted
+radial backdrop centered on the content column so glass has colour and edges to
+refract. The All/Pending/Saved filter is a Base UI tablist whose active lens is a
+Liqui glass capsule travelling on `translate` only (260 ms spring-like ease,
+disabled under reduced motion). Cards, dialogs, auth/privacy cards, secondary
+buttons and the filter use glass; primary save/create/confirm buttons stay solid
+jade/gold and inputs stay solid native controls. Chromium renders live backdrop
+refraction; Safari and Firefox use Liqui's frosted fallback. Radii stay on one
+scale: 24px glass surfaces, 16px fields/inset tiles/alerts and full-pill
+controls. Icon-pack glyphs were evaluated and removed from the filter tabs after
+visual review, so no icon-pack assets are vendored (ADR-051).
 
 ## Database development
 
@@ -311,6 +327,14 @@ Prepared in code:
   `/setup`, pending → `/pending`, anonymous → `/login`; auth disabled → welcome).
   Setup is `/setup`, history is `/history`; old `/app*` URLs redirect. This keeps URLs
   short for a single-dashboard app and avoids the extra `/app` segment.
+- Liquid glass UI: Liqui `@liqui-design/glass` surfaces plus a Base UI filter tablist
+  with a travelling glass lens, mapped to SaveLoop's palette for light/dark and backed
+  by a brand-tinted `.app-ambient` backdrop. Glass covers cards, dialogs, auth/privacy
+  screens, header/Reset secondary actions and the filter; primary buttons and form
+  fields stay solid. Text-only filter labels/counts replaced the short-lived icon-pack
+  glyphs. Chrome checks at 1440/1965, 390 and 320px covered light/dark, no overflow or
+  clipped tab text, 44px header pills, keyboard arrow activation, focus rings,
+  reduced motion, dialogs and unchanged save/undo/history/reset actions.
 - [Reset migration](supabase/migrations/20261228000400_reset_empty_initial_challenge.sql)
   adds `reset_empty_initial_challenge(p_challenge_id, p_expected_revision)`: owner +
   active admission + row lock + revision match + zero entries required; only the
@@ -465,7 +489,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton verified locally and reset migration hosted; re-verify updated mobile UI, `/` routing and reset on live deployment; backup/restore and deletion drills pending)
+- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass verified locally and reset migration hosted; re-verify updated mobile/glass UI, `/` routing and reset on live deployment; backup/restore and deletion drills pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

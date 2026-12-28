@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import { slotAmountMinor, summarizeChallenge } from "@/lib/savings/calculations";
+import GlassTabs from "@/components/ui/GlassTabs";
 import RecordDialog from "./RecordDialog";
 import UndoDialog from "./UndoDialog";
 
@@ -39,9 +40,9 @@ export default function SavingsGrid({ challenge, entries, canSave }) {
   });
 
   const filters = [
-    { id: "all", label: "All", count: challenge.slot_count },
-    { id: "pending", label: "Pending", count: summary.remainingSlots },
-    { id: "saved", label: "Saved", count: summary.completedSlots },
+    { value: "all", label: "All", count: challenge.slot_count },
+    { value: "pending", label: "Pending", count: summary.remainingSlots },
+    { value: "saved", label: "Saved", count: summary.completedSlots },
   ];
 
   function openSlot(entry, slotNumber, amountMinor) {
@@ -62,28 +63,12 @@ export default function SavingsGrid({ challenge, entries, canSave }) {
           <h2 id="slots-heading" className="text-xl font-bold tracking-tight">Choose an amount</h2>
           <p className="mt-1 text-sm opacity-70">Select an unused slot when you have set the amount aside.</p>
         </div>
-        <div
-          role="group"
-          aria-label="Filter slots"
-          className="flex gap-1 rounded-full border border-deep-teal/10 bg-white p-1 dark:border-white/10 dark:bg-white/5"
-        >
-          {filters.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
-              className={`min-h-10 cursor-pointer rounded-full px-3 text-sm font-semibold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:focus-visible:outline-mint ${
-                filter === item.id
-                  ? "bg-deep-teal text-white dark:bg-white dark:text-deep-teal"
-                  : "text-deep-teal/70 hover:bg-jade/10 dark:text-white/70 dark:hover:bg-white/10"
-              }`}
-            >
-              {item.label}
-              <span className="ml-1 text-xs opacity-75">{item.count}</span>
-            </button>
-          ))}
-        </div>
+        <GlassTabs
+          value={filter}
+          onValueChange={setFilter}
+          items={filters}
+          label="Filter slots"
+        />
       </div>
 
       <div role="status" aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold text-jade dark:text-mint">

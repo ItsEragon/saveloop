@@ -12,7 +12,9 @@
     "test:db": "node scripts/check-db.js"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/dm-sans": "^6.0.0",
+    "@liqui-design/glass": "^0.7.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",

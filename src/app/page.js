@@ -16,6 +16,7 @@ import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
+import GlassSurface from "@/components/ui/GlassSurface";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
 const statusLabels = {
@@ -74,9 +75,11 @@ async function Dashboard() {
         </span>
       </section>
 
-      <section
+      <GlassSurface
+        role="region"
         aria-labelledby="summary-heading"
-        className="mt-6 rounded-3xl border border-deep-teal/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-white/5"
+        className="mt-6"
+        contentClassName="p-5 sm:p-6"
       >
         <h2 id="summary-heading" className="sr-only">Progress summary</h2>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -115,20 +118,33 @@ async function Dashboard() {
             </div>
           ))}
         </dl>
-      </section>
+      </GlassSurface>
 
       {callout ? (
-        <p className="mt-5 rounded-2xl border border-deep-teal/10 bg-white px-4 py-3 text-sm leading-relaxed dark:border-white/10 dark:bg-white/5">
+        <GlassSurface
+          blur={1}
+          refraction={50}
+          bezel={14}
+          frost={0.42}
+          className="mt-5"
+          contentClassName="px-4 py-3 text-sm leading-relaxed"
+        >
           {callout}
-        </p>
+        </GlassSurface>
       ) : null}
 
       <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
 
       {summary.completedSlots === 0 ? (
-        <section
+        <GlassSurface
+          role="region"
           aria-labelledby="reset-heading"
-          className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-deep-teal/15 p-4 sm:p-5 dark:border-white/15"
+          blur={2}
+          refraction={60}
+          bezel={16}
+          frost={0.42}
+          className="mt-8"
+          contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div>
             <h2 id="reset-heading" className="text-base font-bold">Need different challenge dates?</h2>
@@ -137,7 +153,7 @@ async function Dashboard() {
             </p>
           </div>
           <ResetChallengeButton challengeId={challenge.id} expectedRevision={challenge.revision} />
-        </section>
+        </GlassSurface>
       ) : null}
 
       <p className="mt-10 text-xs leading-relaxed opacity-60">
@@ -150,7 +166,7 @@ async function Dashboard() {
 export default function Page() {
   if (!isAuthEnabled()) return <WelcomeScreen />;
   return (
-    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+    <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
       <AppHeader active="app" />
       <Suspense fallback={<AppSkeleton width="wide" variant="dashboard" />}>
         <Dashboard />

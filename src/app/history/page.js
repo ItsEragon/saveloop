@@ -9,6 +9,7 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import HistoryList from "@/components/savings/HistoryList";
+import GlassSurface from "@/components/ui/GlassSurface";
 
 async function History() {
   const { client, userId } = await requirePageAccess();
@@ -36,7 +37,7 @@ async function History() {
         </div>
 
         {entries.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-dashed border-deep-teal/15 p-8 text-center dark:border-white/15">
+          <GlassSurface className="mt-6" contentClassName="p-8 text-center">
             <p className="text-sm opacity-70">No savings recorded yet.</p>
             <Link
               href="/"
@@ -44,7 +45,7 @@ async function History() {
             >
               Go to the grid
             </Link>
-          </div>
+          </GlassSurface>
         ) : (
           <div className="mt-4">
             <HistoryList challenge={challenge} entries={entries} />
@@ -57,7 +58,7 @@ async function History() {
 export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
-    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+    <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
       <AppHeader active="history" />
       <Suspense fallback={<AppSkeleton width="medium" variant="history" />}>
         <History />

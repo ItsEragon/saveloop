@@ -2,6 +2,9 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { resetChallengeAction } from "@/app/actions";
+import GlassPill from "@/components/ui/GlassPill";
+import { glassPillItemClass } from "@/components/ui/glassStyles";
+import GlassSurface from "@/components/ui/GlassSurface";
 
 const initialState = { ok: null, status: "idle", message: "" };
 
@@ -19,9 +22,17 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="reset-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-deep-teal/10 bg-white p-0 text-deep-teal shadow-2xl backdrop:bg-deep-teal/60 dark:border-white/15 dark:bg-deep-teal dark:text-white"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/55 dark:text-white"
     >
-      <div className="p-6">
+      <GlassSurface
+        elevated
+        blur={3}
+        refraction={80}
+        bezel={20}
+        frost={0.9}
+        className="w-full"
+        contentClassName="p-6"
+      >
         <p className="text-sm font-semibold text-jade dark:text-mint">Empty challenge</p>
         <h2 id="reset-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
           Reset this challenge?
@@ -31,20 +42,22 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
           currency, dates or time zone. No savings have been recorded. This cannot be undone.
         </p>
         {state.message ? (
-          <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+          <p role="alert" className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
             {state.message}
           </p>
         ) : null}
         <form action={formAction} className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <input type="hidden" name="challengeId" value={challengeId} />
           <input type="hidden" name="expectedRevision" value={expectedRevision} />
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="min-h-12 cursor-pointer rounded-full border border-deep-teal/15 bg-white px-5 text-sm font-semibold text-deep-teal transition hover:border-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:focus-visible:outline-mint"
-          >
-            Keep challenge
-          </button>
+          <GlassPill className="w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              className={`${glassPillItemClass} min-h-12 px-5`}
+            >
+              Keep challenge
+            </button>
+          </GlassPill>
           <button
             type="submit"
             disabled={isPending}
@@ -54,7 +67,7 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
             {isPending ? "Resetting..." : "Reset challenge"}
           </button>
         </form>
-      </div>
+      </GlassSurface>
     </dialog>
   );
 }
@@ -63,13 +76,15 @@ export default function ResetChallengeButton({ challengeId, expectedRevision }) 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="min-h-11 cursor-pointer rounded-full border border-deep-teal/15 bg-white px-4 text-sm font-semibold text-deep-teal transition hover:border-gold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-gold dark:focus-visible:outline-mint"
-      >
-        Reset challenge
-      </button>
+      <GlassPill>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className={`${glassPillItemClass} min-h-11 px-4`}
+        >
+          Reset challenge
+        </button>
+      </GlassPill>
       {open ? (
         <ResetDialog
           key={expectedRevision}

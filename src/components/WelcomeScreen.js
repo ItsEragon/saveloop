@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
+import GlassSurface from "@/components/ui/GlassSurface";
 
 export default function WelcomeScreen() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-white px-6 py-12 text-center text-deep-teal dark:bg-deep-teal dark:text-white">
-      <div className="w-full max-w-sm">
+    <main className="app-ambient grid min-h-dvh place-items-center px-6 py-12 text-center text-deep-teal dark:text-white">
+      <GlassSurface className="w-full max-w-sm" contentClassName="p-8">
         <h1>
           <picture>
             <source
@@ -34,7 +35,7 @@ export default function WelcomeScreen() {
         >
           Privacy &amp; manual tracker
         </Link>
-      </div>
+      </GlassSurface>
     </main>
   );
 }
