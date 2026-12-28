@@ -12,7 +12,9 @@ import {
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
+import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
+import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
 
 const statusLabels = {
@@ -57,9 +59,7 @@ async function Dashboard() {
   }
 
   return (
-    <>
-      <AppHeader active="app" />
-      <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
+    <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
         <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-jade dark:text-mint">Savings challenge</p>
@@ -124,12 +124,25 @@ async function Dashboard() {
 
         <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
 
+        {summary.completedSlots === 0 ? (
+          <section
+            aria-labelledby="reset-heading"
+            className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-deep-teal/15 p-4 sm:p-5 dark:border-white/15"
+          >
+            <div>
+              <h2 id="reset-heading" className="text-base font-bold">Need different challenge dates?</h2>
+              <p className="mt-1 text-sm leading-relaxed opacity-70">
+                No savings recorded yet. You can reset this empty challenge and set it up again.
+              </p>
+            </div>
+            <ResetChallengeButton challengeId={challenge.id} expectedRevision={challenge.revision} />
+          </section>
+        ) : null}
+
         <p className="mt-10 text-xs leading-relaxed opacity-60">
           Signed in as {email ?? "your Google account"} · {challenge.currency} · {challenge.timezone}
         </p>
-      </main>
-      <AppFooter width="wide" />
-    </>
+    </main>
   );
 }
 
@@ -137,9 +150,11 @@ export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
     <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
-      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your access...</p>}>
+      <AppHeader active="app" />
+      <Suspense fallback={<AppSkeleton width="wide" variant="dashboard" />}>
         <Dashboard />
       </Suspense>
+      <AppFooter width="wide" />
     </div>
   );
 }

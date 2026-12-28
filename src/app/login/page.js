@@ -24,8 +24,10 @@ async function Login({ searchParams }) {
 export default function Page({ searchParams }) {
   if (!isAuthEnabled()) redirect("/");
   return (
-    <Suspense fallback={<p role="status">Checking your session...</p>}>
-      <Login searchParams={searchParams} />
-    </Suspense>
+    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your session...</p>}>
+        <Login searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

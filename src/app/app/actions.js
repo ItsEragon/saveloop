@@ -147,6 +147,65 @@ export async function recordEntryAction(previousState, formData) {
   return { ok: false, status: "error", close: false, message: "We could not confirm that saving. Nothing was saved. Try again." };
 }
 
+export async function resetChallengeAction(previousState, formData) {
+  const { client } = await requireActionAccess();
+  const challengeId = formData.get("challengeId");
+  const expectedRevision = parseIntegerField(formData.get("expectedRevision"), { min: 0 });
+  if (!isUuid(challengeId) || expectedRevision === null) {
+    return { ok: false, status: "error", message: "That reset request was not valid. Try again." };
+  }
+
+  let result;
+  try {
+    result = await client.rpc("reset_empty_initial_challenge", {
+      p_challenge_id: challengeId,
+      p_expected_revision: expectedRevision,
+    });
+  } catch {
+    return { ok: false, status: "error", message: "We could not reach SaveLoop. Nothing was changed. Try again." };
+  }
+  if (result.error) {
+    if (result.error.code === "42501") redirect("/pending");
+    return {
+      ok: false,
+      status: "error",
+      message: rpcErrorMessage(result.error, "We could not reset the challenge. Nothing was changed. Try again."),
+    };
+  }
+
+  const status = result.data?.status;
+  if (status === "reset") {
+    revalidateSavings();
+    revalidatePath("/app/setup");
+    redirect("/app/setup");
+  }
+  if (status === "conflict") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "This challenge changed on another device. Refresh the page and try again.",
+    };
+  }
+  if (status === "not_empty") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "This challenge already has saved entries and cannot be reset.",
+    };
+  }
+  if (status === "not_found") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "That challenge could not be found or can no longer be reset. Refresh and try again.",
+    };
+  }
+  return { ok: false, status: "error", message: "We could not reset the challenge. Nothing was changed. Try again." };
+}
+
 export async function undoEntryAction(previousState, formData) {
   const { client } = await requireActionAccess();
   const challengeId = formData.get("challengeId");

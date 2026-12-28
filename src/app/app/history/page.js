@@ -6,6 +6,7 @@ import { requirePageAccess } from "@/lib/auth/session";
 import { loadEntries, loadInitialChallenge } from "@/lib/savings/data";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
+import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import HistoryList from "@/components/savings/HistoryList";
 
@@ -27,9 +28,7 @@ async function History() {
   }
 
   return (
-    <>
-      <AppHeader active="history" />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-16 sm:px-6">
+    <main className="mx-auto w-full max-w-2xl px-4 pb-16 sm:px-6">
         <div className="mt-2">
           <p className="text-sm font-semibold text-jade dark:text-mint">{challenge.name}</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
@@ -51,9 +50,7 @@ async function History() {
             <HistoryList challenge={challenge} entries={entries} />
           </div>
         )}
-      </main>
-      <AppFooter width="medium" />
-    </>
+    </main>
   );
 }
 
@@ -61,9 +58,11 @@ export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
     <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
-      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Loading history...</p>}>
+      <AppHeader active="history" />
+      <Suspense fallback={<AppSkeleton width="medium" variant="history" />}>
         <History />
       </Suspense>
+      <AppFooter width="medium" />
     </div>
   );
 }

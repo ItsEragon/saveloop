@@ -255,7 +255,7 @@ The authenticated app now has three small routes, still guarded to development o
 | Route | Behaviour |
 | --- | --- |
 | `/app/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
-| `/app` | Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/app/setup` when no initial challenge exists. |
+| `/app` | Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/app/setup` when no initial challenge exists. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
 | `/app/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
 
 Server Components read through the cookie-scoped Supabase client, so RLS applies.
@@ -298,14 +298,35 @@ Prepared in code:
   `/auth/callback` path; request host headers are not trusted.
 - `/privacy` provides the manual-tracker/privacy notice; app pages include a footer
   notice and link, and the welcome page links to it. No analytics/trackers exist.
-- Local production-mode verification passed:
+- Mobile form fixes: shared fields use `w-full min-w-0 max-w-full`, selects use
+  `appearance-none` with a consistent custom chevron, and iOS Safari date inputs get
+  an appearance/width guard. Verified identical 231px field widths at 320px and 301px
+  at 390px in Chrome; recheck on the physical iPhone after deployment.
+- Loading polish: app pages render `AppHeader` and `AppFooter` immediately outside
+  Suspense and stream the dynamic content behind a layout-matching skeleton instead of
+  a blank “Checking your access…” screen.
+- [Reset migration](supabase/migrations/20261228000400_reset_empty_initial_challenge.sql)
+  adds `reset_empty_initial_challenge(p_challenge_id, p_expected_revision)`: owner +
+  active admission + row lock + revision match + zero entries required; only the
+  `initial` challenge is eligible. The dashboard shows a **Reset challenge** dialog
+  only when zero entries exist. Once any entry exists, challenge terms remain
+  immutable; multiple/additional challenges remain deferred.
+- Local verification:
   - Flag disabled: `/` and `/privacy` return 200; `/login`, `/pending`, `/app`,
     `/app/setup`, `/app/history` and `/auth/callback` redirect to `/`.
   - Flag enabled with `SAVELOOP_APP_ORIGIN=http://localhost:3000`: `/` and the
     protected routes reach `/login` in Chrome, `/login` shows Google sign-in,
     `/privacy` is public, and `/auth/callback?error=access_denied` returns 303 to
     `http://localhost:3000/login?error=cancelled` with no-store/referrer headers.
-  - `npm test` 28/28, `npm run test:db`, lint and both production builds passed.
+  - `npm test` 28/28, `npm run test:db` on both fresh databases, lint and both
+    production builds passed. Disposable reset SQL tests cover reset success, stale
+    revision conflict, non-empty refusal, cross-tenant not_found, non-initial refusal,
+    unapproved/anonymous denial and definer/search-path/execute metadata.
+  - Chrome on the local test account verified the reset dialog cancel/confirm flow,
+    redirect to `/app/setup`, cleanup with zero leftover rows, and consistent field widths.
+  - Migration `20261228000400` was applied to the development Supabase project;
+    history matches and `reset_empty_initial_challenge` is security definer with
+    `search_path=""` and EXECUTE only for `authenticated`.
 
 #### Vercel environment variables
 
@@ -342,18 +363,38 @@ settings together if a custom domain replaces it.
 
 #### Data safety before inviting friends
 
-- Test the same challenge across your iPhone and Windows PC on the live deployment;
-  confirm reload/cross-device totals and save/undo persistence.
-- Establish and test a manual export/backup/restore procedure (Supabase dashboard or
-  CLI with owner credentials) before relying on the free tier; do not assume automatic
-  recoverable backups until verified.
-- For owner-assisted deletion during private beta, delete the user in Supabase
-  Authentication → Users (or an authorized SQL operation) and verify the cascades
-  through `profiles`, `challenges`, `savings_entries` and `beta_admissions`; private
-  audit events remain. Test with a disposable account before using on a friend.
-- Confirm the `/privacy` notice, feedback/support path and monitoring/error logs are
-  adequate for the invited cohort. Self-service export/deletion and public terms are
-  still for a later release.
+There are **no backup/export/restore controls inside the SaveLoop UI**. During the
+private beta these are owner-only Supabase operations; do not expose database restore
+in the app.
+
+1. **Test cross-device persistence:** use the same approved account on iPhone and
+   Windows, reload both, save and undo an entry, and confirm totals match.
+2. **Backup before any risky change:** create a `backups/` folder (Git-ignored via
+   `.gitignore`). From the repository root, with Supabase CLI logged in and linked, run
+   a dry run first, then a data dump (enter the database password at the prompt; never
+   save it in shell history):
+
+   ```sh
+   npx supabase db dump --remote --data-only --dry-run
+   npx supabase db dump --remote --data-only --file backups/saveloop-data-<date>.sql
+   ```
+
+   This app-table dump is **not a complete Auth restore**: Google/Supabase Auth
+   identities live in `auth.users` and may require the provider backup or dashboard
+   Auth export available on your plan. Check the Supabase dashboard backup/restore
+   features for your current project and plan; do not assume automatic backups exist.
+   Store dumps encrypted/private, never in Git or chat.
+3. **Restore drill:** restore the backup into a separate disposable Supabase project
+   (never over live data) and verify `profiles`, `challenges`, `savings_entries`,
+   `beta_admissions` counts/ownership and that RLS still blocks another user. Only
+   then treat the backup as recoverable. For owner-assisted deletion during private
+   beta, delete the user in Supabase Authentication → Users (or an authorized SQL
+   operation) and verify the FKs cascade through `profiles`, `challenges`,
+   `savings_entries` and `beta_admissions`; private `admission_events` remain. Test
+   with a disposable account before using on a friend.
+4. **Privacy/support:** confirm the `/privacy` notice, feedback/support contact and
+   monitoring/error logs are adequate for the invited cohort. Self-service
+   export/deletion and public terms remain for a later release.
 
 ### Supabase CLI workflow
 
@@ -375,10 +416,11 @@ reference. Link state stays in Git-ignored CLI directories.
    private audit table with RLS and no policies, and SELECT-only access for
    authenticated users. For Phase 1.6 also run
    `npx supabase db query --remote --read-only --file tests/db/inspect-commands.sql`
-   and expect the three command functions to be `security definer` with a
-   `search_path` config and EXECUTE granted only to `authenticated`; `is_admitted`
-   remains security invoker. Never run fixture.sql, schema.sql, rls.sql or
-   commands.sql remotely.
+   and expect the write command functions (including
+   `reset_empty_initial_challenge`) to be `security definer` with a `search_path`
+   config and EXECUTE granted only to `authenticated`; `is_admitted` remains security
+   invoker. Never run fixture.sql, schema.sql, rls.sql, commands.sql or reset.sql
+   remotely.
 
 ### Phase 1.4 hosted verification
 
@@ -414,7 +456,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (auth flag, origin config and privacy page verified locally; Vercel env, OAuth redirects, live deployment, cross-device and data-safety checks pending)
+- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset verified locally and reset migration hosted; re-verify updated mobile UI and reset on live deployment, backup/restore and deletion drills pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

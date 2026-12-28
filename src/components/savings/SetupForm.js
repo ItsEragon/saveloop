@@ -38,7 +38,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
         error={errors.name}
       />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         <SelectField
           id="currency"
           name="currency"

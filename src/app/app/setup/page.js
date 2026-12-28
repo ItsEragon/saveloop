@@ -9,6 +9,7 @@ import { getCurrency } from "@/lib/savings/currency";
 import { getTimeZoneChoices } from "@/lib/savings/timezones";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
+import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import SetupForm from "@/components/savings/SetupForm";
 
@@ -35,9 +36,7 @@ async function Setup() {
   const timeZoneChoices = getTimeZoneChoices(timezone);
 
   return (
-    <>
-      <AppHeader active="setup" />
-      <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-2 sm:px-6">
+    <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-2 sm:px-6">
         <div className="rounded-3xl border border-deep-teal/10 bg-white p-5 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/5">
           <p className="text-sm font-semibold text-jade dark:text-mint">First challenge</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -56,9 +55,7 @@ async function Setup() {
             timeZoneChoices={timeZoneChoices}
           />
         </div>
-      </main>
-      <AppFooter width="narrow" />
-    </>
+    </main>
   );
 }
 
@@ -66,9 +63,11 @@ export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
     <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
-      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your access...</p>}>
+      <AppHeader active="setup" />
+      <Suspense fallback={<AppSkeleton width="narrow" variant="setup" />}>
         <Setup />
       </Suspense>
+      <AppFooter width="narrow" />
     </div>
   );
 }

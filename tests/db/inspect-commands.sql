@@ -11,6 +11,7 @@ where p.pronamespace = 'public'::regnamespace
     'create_initial_challenge',
     'record_savings_entry',
     'undo_savings_entry',
+    'reset_empty_initial_challenge',
     'is_admitted'
   )
 order by p.proname;

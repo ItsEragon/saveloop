@@ -117,9 +117,9 @@ export default function SearchableSelect({
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
-      <div ref={containerRef} className="relative">
+      <div ref={containerRef} className="relative mt-1.5 min-w-0">
         <input type="hidden" name={name} value={value} />
         <input
           ref={inputRef}
@@ -144,7 +144,7 @@ export default function SearchableSelect({
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
-          className={`pointer-events-none absolute right-4 top-[2.35rem] size-4 -translate-y-1/2 transition ${open ? "rotate-180" : ""}`}
+          className={`pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 transition dark:text-white/60 ${open ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"

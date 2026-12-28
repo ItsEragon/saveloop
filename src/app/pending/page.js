@@ -15,8 +15,10 @@ async function Pending() {
 export default function Page() {
   if (!isAuthEnabled()) redirect("/");
   return (
-    <Suspense fallback={<p role="status">Checking your access...</p>}>
-      <Pending />
-    </Suspense>
+    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your access...</p>}>
+        <Pending />
+      </Suspense>
+    </div>
   );
 }

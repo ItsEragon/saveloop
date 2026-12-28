@@ -1,4 +1,4 @@
-export const fieldBaseClass = "mt-1.5 min-h-12 w-full rounded-2xl border border-deep-teal/15 bg-white px-4 text-base text-deep-teal shadow-sm outline-none transition focus:border-jade focus:ring-3 focus:ring-jade/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
+export const fieldBaseClass = "block min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-deep-teal/15 bg-white px-4 text-base text-deep-teal shadow-sm outline-none transition focus:border-jade focus:ring-3 focus:ring-jade/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
 export const fieldErrorClass = "border-red-600 focus:border-red-600 focus:ring-red-600/20 dark:border-red-400 dark:focus:border-red-400";
 
 export function describedBy(id, error, hint) {
@@ -17,15 +17,30 @@ function FieldMessage({ id, error, hint }) {
   return null;
 }
 
+function ChevronIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 dark:text-white/60"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function TextField({ id, label, error, hint, className = "", ...props }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
       <input
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(id, error, hint)}
-        className={`${fieldBaseClass} ${error ? fieldErrorClass : ""} ${className}`}
+        className={`mt-1.5 ${fieldBaseClass} ${error ? fieldErrorClass : ""} ${className}`}
         {...props}
       />
       <FieldMessage id={id} error={error} hint={hint} />
@@ -49,17 +64,20 @@ export function DateField({ id, label, error, hint, className = "", ...props }) 
 
 export function SelectField({ id, label, error, hint, className = "", children, ...props }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
-      <select
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy(id, error, hint)}
-        className={`${fieldBaseClass} ${error ? fieldErrorClass : ""} ${className}`}
-        {...props}
-      >
-        {children}
-      </select>
+      <div className="relative mt-1.5">
+        <select
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy(id, error, hint)}
+          className={`${fieldBaseClass} appearance-none pr-10 ${error ? fieldErrorClass : ""} ${className}`}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronIcon />
+      </div>
       <FieldMessage id={id} error={error} hint={hint} />
     </div>
   );

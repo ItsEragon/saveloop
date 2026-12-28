@@ -16,6 +16,8 @@ select option {
 
 input[type="date"] {
   color-scheme: light;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,5 +27,18 @@ input[type="date"] {
 
   input[type="date"] {
     color-scheme: dark;
+  }
+}
+
+/* iOS Safari otherwise gives date inputs an intrinsic width that overflows. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
   }
 }
