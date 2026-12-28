@@ -10,7 +10,7 @@ const widths = {
 
 export default function AppFooter({ width = "wide" }) {
   return (
-    <footer className={`mx-auto w-full ${widths[width] ?? widths.wide} px-4 pb-10 sm:px-6`}>
+    <footer className={`mx-auto w-full ${widths[width] ?? widths.wide} px-4 pb-10 text-center sm:px-6`}>
       <div className="border-t border-deep-teal/10 pt-5 dark:border-white/10">
         <Link
           href="/"

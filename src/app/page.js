@@ -156,7 +156,7 @@ async function Dashboard() {
         </GlassSurface>
       ) : null}
 
-      <p className="mt-10 text-xs leading-relaxed opacity-60">
+      <p className="mt-10 text-center text-xs leading-relaxed opacity-60">
         Signed in as {email ?? "your Google account"} · {challenge.currency} · {challenge.timezone}
       </p>
     </main>
