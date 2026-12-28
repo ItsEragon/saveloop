@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { app } from "@/config/app";
 import BrandLogo from "@/components/ui/BrandLogo";
@@ -20,25 +19,14 @@ export default function AppFooter({ width = "wide" }) {
         >
           <BrandLogo className="h-6 w-auto" alt="" />
         </Link>
-        <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed opacity-65">
-          <Image
-            src="/brand/saveloop/glass-loop.svg"
-            alt=""
-            width={152}
-            height={188}
-            unoptimized
-            aria-hidden="true"
-            className="mt-px h-5 w-auto shrink-0"
-          />
-          <span>
-            SaveLoop is a private manual tracker. It never connects to your bank or moves money.{" "}
-            <Link
-              href="/privacy"
-              className="rounded font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
-            >
-              Privacy note
-            </Link>
-          </span>
+        <p className="mt-3 text-xs leading-relaxed opacity-65">
+          SaveLoop is a private manual tracker. It never connects to your bank or moves money.{" "}
+          <Link
+            href="/privacy"
+            className="rounded font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+          >
+            Privacy note
+          </Link>
         </p>
       </div>
     </footer>
