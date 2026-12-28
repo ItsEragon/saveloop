@@ -8,3 +8,22 @@
   --color-mint: #42e5af;
   --color-gold: #ffb52b;
 }
+
+select option {
+  background-color: #ffffff;
+  color: var(--color-deep-teal);
+}
+
+input[type="date"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+
+  input[type="date"] {
+    color-scheme: dark;
+  }
+}

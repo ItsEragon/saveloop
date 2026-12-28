@@ -1,21 +1,142 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { sessionState } from "@/lib/auth/session";
-import AuthScreen from "../auth/screen";
+import { requirePageAccess } from "@/lib/auth/session";
+import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
+import {
+  challengeStatusCode,
+  formatPercent,
+  summarizeChallenge,
+} from "@/lib/savings/calculations";
+import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
+import AppHeader from "@/components/savings/AppHeader";
+import LoadError from "@/components/savings/LoadError";
+import SavingsGrid from "@/components/savings/SavingsGrid";
 
-async function Account() {
-  const { state } = await sessionState();
-  if (state === "anonymous") redirect("/login");
-  if (state === "pending") redirect("/pending");
-  if (state === "signed-in") return <AuthScreen signedIn />;
-  redirect(`/login?error=${state}`);
+const statusLabels = {
+  active: "Active",
+  upcoming: "Upcoming",
+  "past-due": "Past due",
+  completed: "Completed",
+  archived: "Archived",
+};
+
+async function Dashboard() {
+  const { client, userId, email } = await requirePageAccess();
+  let challenge;
+  let entries;
+  try {
+    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
+  } catch {
+    return <LoadError retryHref="/app" />;
+  }
+  if (!challenge) redirect("/app/setup");
+
+  const summary = summarizeChallenge(challenge, entries);
+  const today = localDateInTimeZone(challenge.timezone);
+  const statusCode = challengeStatusCode(challenge, today, summary.completedSlots);
+  const locale = localeForCurrency(challenge.currency);
+  const canSave = !challenge.archived_at
+    && today >= challenge.start_date
+    && summary.completedSlots < challenge.slot_count;
+  const statusLabel = statusCode === "upcoming"
+    ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
+    : statusLabels[statusCode];
+
+  let callout = null;
+  if (statusCode === "upcoming") {
+    callout = `Saving opens on ${formatSavedDate(challenge.start_date, locale)}. You can browse the slots now.`;
+  } else if (statusCode === "past-due") {
+    callout = "The planned end date has passed. You can still complete the remaining slots.";
+  } else if (statusCode === "completed") {
+    callout = "Every slot is saved. Undo an entry if you need to correct it.";
+  } else if (statusCode === "archived") {
+    callout = "This challenge is archived, so it is read-only.";
+  }
+
+  return (
+    <>
+      <AppHeader active="app" />
+      <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
+        <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-jade dark:text-mint">Savings challenge</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
+            <p className="mt-2 text-sm opacity-70">
+              {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
+            </p>
+          </div>
+          <span className="inline-flex min-h-9 items-center rounded-full border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+            {statusLabel}
+          </span>
+        </section>
+
+        <section
+          aria-labelledby="summary-heading"
+          className="mt-6 rounded-3xl border border-deep-teal/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-white/5"
+        >
+          <h2 id="summary-heading" className="sr-only">Progress summary</h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm opacity-70">Saved so far</p>
+              <p className="mt-1 text-4xl font-bold tracking-tight">
+                {formatMoney(summary.totalSavedMinor, challenge.currency)}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm opacity-70">Target</p>
+              <p className="mt-1 text-xl font-semibold">{formatMoney(summary.targetMinor, challenge.currency)}</p>
+            </div>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Savings progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(summary.percent)}
+            aria-valuetext={formatPercent(summary.percent)}
+            className="mt-5 h-3 overflow-hidden rounded-full bg-deep-teal/10 dark:bg-white/10"
+          >
+            <div className="h-full rounded-full bg-jade dark:bg-mint" style={{ width: `${summary.percent}%` }} />
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              ["Progress", formatPercent(summary.percent)],
+              ["Slots completed", `${summary.completedSlots} / ${challenge.slot_count}`],
+              ["Slots left", String(summary.remainingSlots)],
+              ["Amount left", formatMoney(summary.remainingMinor, challenge.currency)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs font-medium opacity-65">{label}</dt>
+                <dd className="mt-1 text-base font-bold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {callout ? (
+          <p className="mt-5 rounded-2xl border border-deep-teal/10 bg-white px-4 py-3 text-sm leading-relaxed dark:border-white/10 dark:bg-white/5">
+            {callout}
+          </p>
+        ) : null}
+
+        <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
+
+        <p className="mt-10 text-xs leading-relaxed opacity-60">
+          Signed in as {email ?? "your Google account"} · {challenge.currency} · {challenge.timezone}
+        </p>
+      </main>
+    </>
+  );
 }
 
 export default function Page() {
   if (process.env.NODE_ENV !== "development") redirect("/");
   return (
-    <Suspense fallback={<p role="status">Checking your access...</p>}>
-      <Account />
-    </Suspense>
+    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+      <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your access...</p>}>
+        <Dashboard />
+      </Suspense>
+    </div>
   );
 }

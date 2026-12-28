@@ -1,35 +1,77 @@
 import { io } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { createClient as createWritableClient } from "@/lib/supabase/server";
 import { admissionState } from "./policy";
 
-export async function sessionState() {
+async function readAccess(client) {
+  const { data, error } = await client.auth.getUser();
+  if (error) {
+    return {
+      state: error.name === "AuthSessionMissingError" || error.status === 401 ||
+        error.status === 403 ? "anonymous" : "unavailable",
+    };
+  }
+  if (!data.user) return { state: "anonymous" };
+
+  const admission = await client.rpc("is_admitted");
+  return {
+    state: admissionState(admission),
+    userId: data.user.id,
+    email: data.user.email ?? null,
+  };
+}
+
+async function createReadClient() {
+  const { url, key } = getSupabaseConfig();
+  const store = await cookies();
+  return createServerClient(url, key, {
+    // Proxy persists refreshed cookies before Server Components render.
+    cookies: { getAll: () => store.getAll(), setAll() {} },
+  });
+}
+
+export async function getAuthContext() {
   // Supabase checks expiry against the clock. Never prerender a session.
   await io();
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return { state: "setup" };
   }
-
-  const store = await cookies();
   try {
-    const { url, key } = getSupabaseConfig();
-    const client = createServerClient(url, key, {
-      // Proxy persists refreshed cookies before Server Components render.
-      cookies: { getAll: () => store.getAll(), setAll() {} },
-    });
-    const { data, error } = await client.auth.getUser();
-    if (error) {
-      return {
-        state: error.name === "AuthSessionMissingError" || error.status === 401 ||
-          error.status === 403 ? "anonymous" : "unavailable",
-      };
-    }
-    if (!data.user) return { state: "anonymous" };
-
-    const admission = await client.rpc("is_admitted");
-    return { state: admissionState(admission), userId: data.user.id };
+    const client = await createReadClient();
+    const access = await readAccess(client);
+    return { ...access, client };
   } catch {
     return { state: "unavailable" };
   }
+}
+
+export async function sessionState() {
+  const { state, userId, email } = await getAuthContext();
+  return { state, userId, email };
+}
+
+export async function requirePageAccess() {
+  const context = await getAuthContext();
+  if (context.state === "anonymous") redirect("/login");
+  if (context.state === "pending") redirect("/pending");
+  if (context.state !== "signed-in") redirect(`/login?error=${context.state}`);
+  return context;
+}
+
+export async function requireActionAccess() {
+  let client;
+  let access;
+  try {
+    client = await createWritableClient();
+    access = await readAccess(client);
+  } catch {
+    redirect("/login?error=unavailable");
+  }
+  if (access.state === "anonymous") redirect("/login");
+  if (access.state === "pending") redirect("/pending");
+  if (access.state !== "signed-in") redirect(`/login?error=${access.state}`);
+  return { ...access, client };
 }

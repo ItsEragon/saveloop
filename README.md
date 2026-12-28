@@ -204,7 +204,7 @@ its access. All temporary challenges, entries and profiles were removed
 afterwards (zero remained). The test accounts remain approved and the private
 audit table retains the approval, revocation and re-approval events.
 
-### Phase 1.6 atomic commands (local verification)
+### Phase 1.6 atomic commands
 
 The [command migration](supabase/migrations/20261228000300_atomic_savings_commands.sql)
 adds three narrow write RPCs while direct `INSERT`, `UPDATE` and `DELETE` grants stay
@@ -241,6 +241,45 @@ denial, and revoked-account denial with no state change. Restoring admission all
 commands again. All temporary challenges, entries and profiles were removed
 afterwards (0 remained); the two test accounts remain approved and the audit table
 retains the test revocation/re-approval events.
+
+### Phase 2 core MVP UI (local development)
+
+The authenticated app now has three small routes, still guarded to development only:
+
+| Route | Behaviour |
+| --- | --- |
+| `/app/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
+| `/app` | Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/app/setup` when no initial challenge exists. |
+| `/app/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
+
+Server Components read through the cookie-scoped Supabase client, so RLS applies.
+Server Actions in `src/app/app/actions.js` re-check session and admission on every
+request, validate hidden form fields, call the Phase 1.6 RPCs and revalidate `/app`
+plus `/app/history`; no UI state reports a save until the database response arrives
+and the refreshed server data renders. The client only handles grid filters, dialogs,
+form state and pending labels.
+
+Reusable form components in `src/components/ui/fields.js` wrap native inputs,
+selects and date inputs with consistent labels, hints, error linkage and dark-mode
+styling. A reusable searchable combobox (`SearchableSelect`) is used for the timezone
+field: options show `Zone (GMT offset)`, filter by city, region, offset or aliases
+such as `In` → `Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and
+click-outside. Currency formatting uses deterministic locales per supported currency
+to avoid server/client hydration mismatches, and date-only values are formatted in UTC.
+Dark-mode form controls use `color-scheme` so the native date icon and picker adapt.
+
+Verified locally on 2026-12-28 with 26 offline tests, two fresh disposable PostgreSQL
+databases (schema, RLS, commands and the concurrent same-slot race), lint and a
+production build. A real Chrome run on the development Supabase project using the
+second test account covered: setup defaults and preview, inline validation error,
+searchable timezone selection (Dubai by city, Kolkata by `In`), challenge creation,
+365 pending slots, Escape-cancel dialog, All/Pending/Saved filters, record slot 37
+and slot 1 (`$38` total, 2/365), cancel/confirm undo leaving the other entry intact,
+reload persistence, mobile 5-column and desktop 10-column layouts in light/dark,
+keyboard dialog focus/close, history reload and undo, and empty-state return to the
+grid. Temporary challenge/profile/entry rows were removed afterwards (0 remained);
+the temporary browser window was kept open for further testing. Production still
+serves the welcome page until Phase 3 deployment.
 
 ### Supabase CLI workflow
 
@@ -300,6 +339,8 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.4 Schema migrations and indexes (verified locally and on development Supabase)
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
+- [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
+- [ ] 3 MVP polish and deployment (upcoming)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
