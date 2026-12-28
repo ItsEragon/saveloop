@@ -21,9 +21,9 @@ async function Setup() {
     challenge = await loadInitialChallenge(client, userId);
     if (!challenge) profile = await loadProfile(client, userId);
   } catch {
-    return <LoadError retryHref="/app/setup" />;
+    return <LoadError retryHref="/setup" />;
   }
-  if (challenge) redirect("/app");
+  if (challenge) redirect("/");
 
   const timezone = profile?.timezone || initialChallenge.defaultTimezone;
   const currency = getCurrency(profile?.preferred_currency)

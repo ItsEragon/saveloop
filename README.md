@@ -46,7 +46,7 @@ Google's redirect URI will be the callback supplied by Supabase, typically
    same browser and hostname throughout. Supabase pairs a temporary verifier cookie
    with a single-use code (PKCE). Restart sign-in if it expires.
 3. A first-time Google account creates a Supabase Auth user but is not authorized
-   yet. `/app` redirects it to `/pending`, which shows its Supabase user ID and a
+   yet. `/` redirects it to `/pending`, which shows its Supabase user ID and a
    sign-out button. No private tables are readable by that account.
 4. The owner approves or revokes that user ID in the Supabase SQL Editor:
 
@@ -68,15 +68,15 @@ Google's redirect URI will be the callback supplied by Supabase, typically
 
    Copy the UUID from `/pending` or from **Authentication -> Users**. UUIDs are
    identifiers, not secrets; never share passwords or tokens in chat.
-5. After approval, refreshing `/pending` opens `/app` without another Google
+5. After approval, refreshing `/pending` opens `/` without another Google
    sign-in. Reload keeps the session, and signing out returns to login. Opening
-   `/app` while signed out requires authentication.
-6. Revocation hides all application rows immediately through RLS. The next `/app`
+   `/` while signed out requires authentication.
+6. Revocation hides all application rows immediately through RLS. The next `/`
    request returns the account to `/pending`; its Supabase Auth session remains
    valid until sign-out or expiry.
 
 If sign-out feels slow, compare the development terminal's `[auth]` duration
-with the total `POST /app` time. The former measures the server's Supabase
+with the total POST time for the current page. The former measures the server's Supabase
 sign-out step. The latter includes Next.js preparing the login page.
 Keep the session check behind `await io()` inside Suspense so Supabase checks
 expiry at request time, outside prerendering.
@@ -254,14 +254,15 @@ The authenticated app now has three small routes, still guarded to development o
 
 | Route | Behaviour |
 | --- | --- |
-| `/app/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
-| `/app` | Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/app/setup` when no initial challenge exists. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
-| `/app/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
+| `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
+| `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/setup` when no initial challenge exists; anonymous visitors redirect to `/login`; pending accounts redirect to `/pending`. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
+| `/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
 
-Server Components read through the cookie-scoped Supabase client, so RLS applies.
-Server Actions in `src/app/app/actions.js` re-check session and admission on every
-request, validate hidden form fields, call the Phase 1.6 RPCs and revalidate `/app`
-plus `/app/history`; no UI state reports a save until the database response arrives
+Old `/app`, `/app/setup` and `/app/history` URLs redirect to `/`, `/setup` and
+`/history`. Server Components read through the cookie-scoped Supabase client, so RLS
+applies. Server Actions in `src/app/actions.js` re-check session and admission on every
+request, validate hidden form fields, call the Phase 1.6 RPCs and revalidate `/`
+plus `/history`; no UI state reports a save until the database response arrives
 and the refreshed server data renders. The client only handles grid filters, dialogs,
 form state and pending labels.
 
@@ -304,7 +305,12 @@ Prepared in code:
   at 390px in Chrome; recheck on the physical iPhone after deployment.
 - Loading polish: app pages render `AppHeader` and `AppFooter` immediately outside
   Suspense and stream the dynamic content behind a layout-matching skeleton instead of
-  a blank “Checking your access…” screen.
+  a blank “Checking your access…” screen. `/login` and `/pending` use a branded
+  `AuthSkeleton` instead of plain centered “Checking your session…” text.
+- Route collapse: authenticated home is `/` (signed in → dashboard, no challenge →
+  `/setup`, pending → `/pending`, anonymous → `/login`; auth disabled → welcome).
+  Setup is `/setup`, history is `/history`; old `/app*` URLs redirect. This keeps URLs
+  short for a single-dashboard app and avoids the extra `/app` segment.
 - [Reset migration](supabase/migrations/20261228000400_reset_empty_initial_challenge.sql)
   adds `reset_empty_initial_challenge(p_challenge_id, p_expected_revision)`: owner +
   active admission + row lock + revision match + zero entries required; only the
@@ -312,8 +318,8 @@ Prepared in code:
   only when zero entries exist. Once any entry exists, challenge terms remain
   immutable; multiple/additional challenges remain deferred.
 - Local verification:
-  - Flag disabled: `/` and `/privacy` return 200; `/login`, `/pending`, `/app`,
-    `/app/setup`, `/app/history` and `/auth/callback` redirect to `/`.
+  - Flag disabled: `/` and `/privacy` return 200; `/login`, `/pending`, `/setup`,
+    `/history` and `/auth/callback` redirect to `/`.
   - Flag enabled with `SAVELOOP_APP_ORIGIN=http://localhost:3000`: `/` and the
     protected routes reach `/login` in Chrome, `/login` shows Google sign-in,
     `/privacy` is public, and `/auth/callback?error=access_denied` returns 303 to
@@ -323,7 +329,9 @@ Prepared in code:
     revision conflict, non-empty refusal, cross-tenant not_found, non-initial refusal,
     unapproved/anonymous denial and definer/search-path/execute metadata.
   - Chrome on the local test account verified the reset dialog cancel/confirm flow,
-    redirect to `/app/setup`, cleanup with zero leftover rows, and consistent field widths.
+    redirect to `/setup`, cleanup with zero leftover rows, consistent field widths,
+    old `/app*` redirects, dashboard at `/`, `/history` links, Privacy → Back returning
+    directly to `/`, and anonymous `/login` without bare checking text.
   - Migration `20261228000400` was applied to the development Supabase project;
     history matches and `reset_empty_initial_challenge` is security definer with
     `search_path=""` and EXECUTE only for `authenticated`.
@@ -357,7 +365,8 @@ settings together if a custom domain replaces it.
    (`https://<project-ref>.supabase.co/auth/v1/callback`). While the consent screen
    is in Testing, test accounts must remain listed.
 3. Redeploy Vercel after saving env vars. Open the live URL and verify `/` redirects
-   to `/login`, Google sign-in reaches `/pending` or `/app`, and `/privacy` loads.
+   to `/login` while signed out, Google sign-in reaches `/pending` or `/`, and
+   `/privacy` loads.
    The two approved test accounts should work; any new account needs owner approval
    in `beta_admissions` as before.
 
@@ -456,7 +465,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset verified locally and reset migration hosted; re-verify updated mobile UI and reset on live deployment, backup/restore and deletion drills pending)
+- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton verified locally and reset migration hosted; re-verify updated mobile UI, `/` routing and reset on live deployment; backup/restore and deletion drills pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

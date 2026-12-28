@@ -9,7 +9,7 @@ export default function AppHeader({ active }) {
   return (
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
       <Link
-        href="/app"
+        href="/"
         aria-label={`${app.name} home`}
         className="rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
       >
@@ -28,14 +28,14 @@ export default function AppHeader({ active }) {
       <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
         {active === "setup" ? null : isHistory ? (
           <Link
-            href="/app"
+            href="/"
             className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-deep-teal underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:text-white dark:focus-visible:outline-mint"
           >
             Dashboard
           </Link>
         ) : (
           <Link
-            href="/app/history"
+            href="/history"
             className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-deep-teal underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:text-white dark:focus-visible:outline-mint"
           >
             History

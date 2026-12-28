@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { createChallengeAction } from "@/app/app/actions";
+import { createChallengeAction } from "@/app/actions";
 import {
   SUPPORTED_CURRENCIES,
   formatMoney,

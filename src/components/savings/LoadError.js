@@ -1,4 +1,4 @@
-export default function LoadError({ retryHref = "/app" }) {
+export default function LoadError({ retryHref = "/" }) {
   return (
     <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center px-5 text-center">
       <p role="alert" className="rounded-2xl bg-white p-5 text-sm leading-relaxed text-deep-teal shadow-sm dark:bg-white/5 dark:text-white">

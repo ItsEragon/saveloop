@@ -5,6 +5,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export async function proxy(request) {
   if (!isAuthEnabled()) {
+    if (request.nextUrl.pathname === "/") return NextResponse.next();
     return NextResponse.redirect(new URL("/", request.url));
   }
 
@@ -46,4 +47,4 @@ export async function proxy(request) {
   return refreshed;
 }
 
-export const config = { matcher: ["/login", "/pending", "/app/:path*", "/auth/callback"] };
+export const config = { matcher: ["/", "/login", "/pending", "/setup", "/history", "/auth/callback"] };

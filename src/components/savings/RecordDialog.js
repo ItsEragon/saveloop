@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { recordEntryAction } from "@/app/app/actions";
+import { recordEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 
 const initialState = { ok: null, status: "idle", close: false, message: "" };

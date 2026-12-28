@@ -1,47 +1,161 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Image from "next/image";
-import Link from "next/link";
-import { app } from "@/config/app";
 import { isAuthEnabled } from "@/lib/auth/config";
+import { requirePageAccess } from "@/lib/auth/session";
+import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
+import {
+  challengeStatusCode,
+  formatPercent,
+  summarizeChallenge,
+} from "@/lib/savings/calculations";
+import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
+import AppHeader from "@/components/savings/AppHeader";
+import AppFooter from "@/components/savings/AppFooter";
+import AppSkeleton from "@/components/savings/AppSkeleton";
+import LoadError from "@/components/savings/LoadError";
+import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
+import SavingsGrid from "@/components/savings/SavingsGrid";
+import WelcomeScreen from "@/components/WelcomeScreen";
 
-export default function Home() {
-  if (
-    isAuthEnabled() &&
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  ) redirect("/login");
+const statusLabels = {
+  active: "Active",
+  upcoming: "Upcoming",
+  "past-due": "Past due",
+  completed: "Completed",
+  archived: "Archived",
+};
+
+async function Dashboard() {
+  const { client, userId, email } = await requirePageAccess();
+  let challenge;
+  let entries;
+  try {
+    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
+  } catch {
+    return <LoadError retryHref="/" />;
+  }
+  if (!challenge) redirect("/setup");
+
+  const summary = summarizeChallenge(challenge, entries);
+  const today = localDateInTimeZone(challenge.timezone);
+  const statusCode = challengeStatusCode(challenge, today, summary.completedSlots);
+  const locale = localeForCurrency(challenge.currency);
+  const canSave = !challenge.archived_at
+    && today >= challenge.start_date
+    && summary.completedSlots < challenge.slot_count;
+  const statusLabel = statusCode === "upcoming"
+    ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
+    : statusLabels[statusCode];
+
+  let callout = null;
+  if (statusCode === "upcoming") {
+    callout = `Saving opens on ${formatSavedDate(challenge.start_date, locale)}. You can browse the slots now.`;
+  } else if (statusCode === "past-due") {
+    callout = "The planned end date has passed. You can still complete the remaining slots.";
+  } else if (statusCode === "completed") {
+    callout = "Every slot is saved. Undo an entry if you need to correct it.";
+  } else if (statusCode === "archived") {
+    callout = "This challenge is archived, so it is read-only.";
+  }
+
   return (
-    <main className="grid min-h-dvh place-items-center bg-white px-6 py-12 text-center text-deep-teal dark:bg-deep-teal dark:text-white">
-      <div className="w-full max-w-sm">
-        <h1>
-          <picture>
-            <source
-              media="(prefers-color-scheme: dark)"
-              srcSet="/brand/saveloop-dark.svg"
-            />
-            <Image
-              src="/brand/saveloop.svg"
-              alt={app.name}
-              width={381}
-              height={100}
-              loading="eager"
-              className="mx-auto h-auto w-full max-w-xs"
-            />
-          </picture>
-        </h1>
-        <p className="mt-7 text-lg leading-relaxed text-balance">
-          Pick any amount from your challenge. Set it aside, then mark it saved.
-        </p>
-        <p className="mt-8 text-sm font-semibold text-jade dark:text-mint">
-          Coming soon
-        </p>
-        <Link
-          href="/privacy"
-          className="mt-6 inline-block rounded text-sm font-medium underline decoration-jade/40 underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+    <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
+      <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-jade dark:text-mint">Savings challenge</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
+          <p className="mt-2 text-sm opacity-70">
+            {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
+          </p>
+        </div>
+        <span className="inline-flex min-h-9 items-center rounded-full border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+          {statusLabel}
+        </span>
+      </section>
+
+      <section
+        aria-labelledby="summary-heading"
+        className="mt-6 rounded-3xl border border-deep-teal/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-white/5"
+      >
+        <h2 id="summary-heading" className="sr-only">Progress summary</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm opacity-70">Saved so far</p>
+            <p className="mt-1 text-4xl font-bold tracking-tight">
+              {formatMoney(summary.totalSavedMinor, challenge.currency)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-sm opacity-70">Target</p>
+            <p className="mt-1 text-xl font-semibold">{formatMoney(summary.targetMinor, challenge.currency)}</p>
+          </div>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Savings progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(summary.percent)}
+          aria-valuetext={formatPercent(summary.percent)}
+          className="mt-5 h-3 overflow-hidden rounded-full bg-deep-teal/10 dark:bg-white/10"
         >
-          Privacy &amp; manual tracker
-        </Link>
-      </div>
+          <div className="h-full rounded-full bg-jade dark:bg-mint" style={{ width: `${summary.percent}%` }} />
+        </div>
+        <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            ["Progress", formatPercent(summary.percent)],
+            ["Slots completed", `${summary.completedSlots} / ${challenge.slot_count}`],
+            ["Slots left", String(summary.remainingSlots)],
+            ["Amount left", formatMoney(summary.remainingMinor, challenge.currency)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs font-medium opacity-65">{label}</dt>
+              <dd className="mt-1 text-base font-bold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {callout ? (
+        <p className="mt-5 rounded-2xl border border-deep-teal/10 bg-white px-4 py-3 text-sm leading-relaxed dark:border-white/10 dark:bg-white/5">
+          {callout}
+        </p>
+      ) : null}
+
+      <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
+
+      {summary.completedSlots === 0 ? (
+        <section
+          aria-labelledby="reset-heading"
+          className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-deep-teal/15 p-4 sm:p-5 dark:border-white/15"
+        >
+          <div>
+            <h2 id="reset-heading" className="text-base font-bold">Need different challenge dates?</h2>
+            <p className="mt-1 text-sm leading-relaxed opacity-70">
+              No savings recorded yet. You can reset this empty challenge and set it up again.
+            </p>
+          </div>
+          <ResetChallengeButton challengeId={challenge.id} expectedRevision={challenge.revision} />
+        </section>
+      ) : null}
+
+      <p className="mt-10 text-xs leading-relaxed opacity-60">
+        Signed in as {email ?? "your Google account"} · {challenge.currency} · {challenge.timezone}
+      </p>
     </main>
+  );
+}
+
+export default function Page() {
+  if (!isAuthEnabled()) return <WelcomeScreen />;
+  return (
+    <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
+      <AppHeader active="app" />
+      <Suspense fallback={<AppSkeleton width="wide" variant="dashboard" />}>
+        <Dashboard />
+      </Suspense>
+      <AppFooter width="wide" />
+    </div>
   );
 }

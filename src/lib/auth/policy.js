@@ -10,5 +10,5 @@ export async function finishSignIn(params, auth) {
 
   const { data, error } = await auth.exchangeCodeForSession(codes[0]);
   if (error || !data.session) return "/login?error=callback";
-  return "/app";
+  return "/";
 }

@@ -16,15 +16,15 @@ async function History() {
   try {
     challenge = await loadInitialChallenge(client, userId);
   } catch {
-    return <LoadError retryHref="/app/history" />;
+    return <LoadError retryHref="/history" />;
   }
-  if (!challenge) redirect("/app/setup");
+  if (!challenge) redirect("/setup");
 
   let entries;
   try {
     entries = await loadEntries(client, challenge.id, challenge.slot_count);
   } catch {
-    return <LoadError retryHref="/app/history" />;
+    return <LoadError retryHref="/history" />;
   }
 
   return (
@@ -39,7 +39,7 @@ async function History() {
           <div className="mt-6 rounded-3xl border border-dashed border-deep-teal/15 p-8 text-center dark:border-white/15">
             <p className="text-sm opacity-70">No savings recorded yet.</p>
             <Link
-              href="/app"
+              href="/"
               className="mt-4 inline-flex min-h-11 items-center rounded-full bg-jade px-5 text-sm font-semibold text-white transition hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
             >
               Go to the grid

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { resetChallengeAction } from "@/app/app/actions";
+import { resetChallengeAction } from "@/app/actions";
 
 const initialState = { ok: null, status: "idle", message: "" };
 

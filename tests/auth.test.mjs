@@ -58,7 +58,7 @@ test("single-use callback ignores external next and handles replay", async () =>
       return { data: { user: {}, session: {} } };
     },
   };
-  assert.equal(await finishSignIn(params, auth), "/app");
+  assert.equal(await finishSignIn(params, auth), "/");
   assert.equal(await finishSignIn(params, auth), "/login?error=callback");
 });
 
@@ -74,6 +74,6 @@ test("callback leaves admission to the database and does not sign out", async ()
       return { error: null };
     },
   });
-  assert.equal(path, "/app");
+  assert.equal(path, "/");
   assert.equal(signedOut, false);
 });

@@ -11,8 +11,8 @@ import {
 } from "@/lib/validation/challenge";
 
 function revalidateSavings() {
-  revalidatePath("/app");
-  revalidatePath("/app/history");
+  revalidatePath("/");
+  revalidatePath("/history");
 }
 
 function rpcErrorMessage(error, fallback) {
@@ -82,7 +82,7 @@ export async function createChallengeAction(previousState, formData) {
   }
 
   revalidateSavings();
-  redirect("/app");
+  redirect("/");
 }
 
 export async function recordEntryAction(previousState, formData) {
@@ -176,8 +176,8 @@ export async function resetChallengeAction(previousState, formData) {
   const status = result.data?.status;
   if (status === "reset") {
     revalidateSavings();
-    revalidatePath("/app/setup");
-    redirect("/app/setup");
+    revalidatePath("/setup");
+    redirect("/setup");
   }
   if (status === "conflict") {
     revalidateSavings();

@@ -7,6 +7,13 @@ const nextConfig = {
   experimental: { agentUpgrade: false },
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/app/setup", destination: "/setup", permanent: false },
+      { source: "/app/history", destination: "/history", permanent: false },
+      { source: "/app", destination: "/", permanent: false },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
