@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { initialChallenge } from "@/config/savings";
+import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
 import { loadInitialChallenge, loadProfile } from "@/lib/savings/data";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import { getCurrency } from "@/lib/savings/currency";
 import { getTimeZoneChoices } from "@/lib/savings/timezones";
 import AppHeader from "@/components/savings/AppHeader";
+import AppFooter from "@/components/savings/AppFooter";
 import LoadError from "@/components/savings/LoadError";
 import SetupForm from "@/components/savings/SetupForm";
 
@@ -55,12 +57,13 @@ async function Setup() {
           />
         </div>
       </main>
+      <AppFooter width="narrow" />
     </>
   );
 }
 
 export default function Page() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
+  if (!isAuthEnabled()) redirect("/");
   return (
     <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
       <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Checking your access...</p>}>

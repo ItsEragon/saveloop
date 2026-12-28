@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { finishSignIn, localOrigin } from "@/lib/auth/policy";
+import { getAppOrigin, isAuthEnabled } from "@/lib/auth/config";
+import { finishSignIn } from "@/lib/auth/policy";
 
 export async function GET(request) {
-  if (process.env.NODE_ENV !== "development") {
-    return new Response(null, { status: 404 });
+  const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
+  if (!isAuthEnabled()) {
+    return new Response(null, { status: 404, headers });
+  }
+  const origin = getAppOrigin();
+  if (!origin) {
+    return new Response(null, { status: 500, headers });
   }
   let path;
   try {
@@ -14,8 +20,5 @@ export async function GET(request) {
     path = "/login?error=unavailable";
   }
   // Never build a destination from the request host or a next parameter.
-  return NextResponse.redirect(new URL(path, localOrigin), {
-    status: 303,
-    headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" },
-  });
+  return NextResponse.redirect(new URL(path, origin), { status: 303, headers });
 }

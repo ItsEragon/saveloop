@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createClient as createWritableClient } from "@/lib/supabase/server";
+import { isAuthEnabled } from "./config";
 import { admissionState } from "./policy";
 
 async function readAccess(client) {
@@ -62,6 +63,7 @@ export async function requirePageAccess() {
 }
 
 export async function requireActionAccess() {
+  if (!isAuthEnabled()) redirect("/");
   let client;
   let access;
   try {

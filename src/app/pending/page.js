@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { isAuthEnabled } from "@/lib/auth/config";
 import { sessionState } from "@/lib/auth/session";
 import AuthScreen from "../auth/screen";
 
@@ -12,7 +13,7 @@ async function Pending() {
 }
 
 export default function Page() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
+  if (!isAuthEnabled()) redirect("/");
   return (
     <Suspense fallback={<p role="status">Checking your access...</p>}>
       <Pending />

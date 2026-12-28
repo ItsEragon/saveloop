@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { app } from "@/config/app";
+import { isAuthEnabled } from "@/lib/auth/config";
 
 export default function Home() {
   if (
-    process.env.NODE_ENV === "development" &&
+    isAuthEnabled() &&
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   ) redirect("/login");
@@ -33,6 +35,12 @@ export default function Home() {
         <p className="mt-8 text-sm font-semibold text-jade dark:text-mint">
           Coming soon
         </p>
+        <Link
+          href="/privacy"
+          className="mt-6 inline-block rounded text-sm font-medium underline decoration-jade/40 underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+        >
+          Privacy &amp; manual tracker
+        </Link>
       </div>
     </main>
   );

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isAuthEnabled } from "@/lib/auth/config";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
 export async function proxy(request) {
-  if (process.env.NODE_ENV !== "development") {
+  if (!isAuthEnabled()) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 

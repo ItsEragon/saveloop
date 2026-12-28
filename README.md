@@ -14,7 +14,10 @@ npm run dev
 ```
 
 Open http://localhost:3000. The welcome page works without Supabase credentials.
-On Windows, use npm.cmd if PowerShell blocks npm.ps1.
+Set `SAVELOOP_AUTH_ENABLED=true` and `SAVELOOP_APP_ORIGIN=http://localhost:3000` in
+`.env.local` to enable sign-in and the authenticated app; with the flag unset or
+false, `/` serves the welcome page and app routes redirect there. `.env.example`
+shows the placeholders. On Windows, use npm.cmd if PowerShell blocks npm.ps1.
 
 Run `npm test` for offline application tests, `npm run test:db` for the disposable PostgreSQL tests,
 `npm run lint` for ESLint and `npm run build` for a production build. Run `npm start` after building.
@@ -85,9 +88,12 @@ tests with simulated Auth and admission responses cover pending, approved,
 revoked, unavailable and signed-out routes. No email allowlist is used; approval
 is stored in PostgreSQL (ADR-045).
 
-Production builds keep the public welcome page. The local check only restricts
-the application screen. Supabase can still create Auth users; only database
-admission and RLS authorize access to application records.
+Authenticated routes are controlled by the explicit `SAVELOOP_AUTH_ENABLED=true`
+flag, not `NODE_ENV`. Without it (or without `SAVELOOP_APP_ORIGIN`), production
+serves the welcome page and protected routes redirect to `/`. Supabase can still
+create Auth users; only database admission and RLS authorize application records.
+OAuth redirects use the configured `SAVELOOP_APP_ORIGIN`; request host headers are
+never used to build redirect destinations (ADR-048).
 
 ## Architecture
 
@@ -102,7 +108,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021 and ADR-045).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045 and ADR-047/048).
 
 ## Project layout
 
@@ -281,6 +287,74 @@ grid. Temporary challenge/profile/entry rows were removed afterwards (0 remained
 the temporary browser window was kept open for further testing. Production still
 serves the welcome page until Phase 3 deployment.
 
+### Phase 3 deployment and MVP polish
+
+Prepared in code:
+
+- `SAVELOOP_AUTH_ENABLED` and `SAVELOOP_APP_ORIGIN` replace all `NODE_ENV` checks in
+  pages, proxy, actions and the OAuth callback. Both are server-only env vars.
+- `signIn` and the callback build redirect destinations from `SAVELOOP_APP_ORIGIN`,
+  rejecting missing/non-HTTPS origins (loopback HTTP allowed) and keeping the fixed
+  `/auth/callback` path; request host headers are not trusted.
+- `/privacy` provides the manual-tracker/privacy notice; app pages include a footer
+  notice and link, and the welcome page links to it. No analytics/trackers exist.
+- Local production-mode verification passed:
+  - Flag disabled: `/` and `/privacy` return 200; `/login`, `/pending`, `/app`,
+    `/app/setup`, `/app/history` and `/auth/callback` redirect to `/`.
+  - Flag enabled with `SAVELOOP_APP_ORIGIN=http://localhost:3000`: `/` and the
+    protected routes reach `/login` in Chrome, `/login` shows Google sign-in,
+    `/privacy` is public, and `/auth/callback?error=access_denied` returns 303 to
+    `http://localhost:3000/login?error=cancelled` with no-store/referrer headers.
+  - `npm test` 28/28, `npm run test:db`, lint and both production builds passed.
+
+#### Vercel environment variables
+
+Add these in Vercel → Project Settings → Environment Variables for **Production**
+(and Preview if desired), then trigger a new deployment because `NEXT_PUBLIC_*`
+values are embedded at build time:
+
+| Variable | Production value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | development Supabase project URL (`https://<ref>.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (`sb_publishable_...`) |
+| `SAVELOOP_AUTH_ENABLED` | `true` |
+| `SAVELOOP_APP_ORIGIN` | `https://saveloop-green.vercel.app` |
+
+Never add a secret/service-role key, database password, or `SAVELOOP_DEV_EMAILS`.
+The temporary Vercel domain is intentional; update `SAVELOOP_APP_ORIGIN` and OAuth
+settings together if a custom domain replaces it.
+
+#### Supabase and Google OAuth for the live origin
+
+1. Supabase → Authentication → URL Configuration: add
+   `https://saveloop-green.vercel.app/auth/callback` as a redirect URL and keep
+   `http://localhost:3000/auth/callback` for local development. Site URL may be
+   changed to the live origin or left local; the app sends an explicit callback.
+2. Google Cloud → Auth Platform → Clients → the SaveLoop web client: add
+   `https://saveloop-green.vercel.app` to **Authorized JavaScript origins**. The
+   authorized redirect URI remains the Supabase callback
+   (`https://<project-ref>.supabase.co/auth/v1/callback`). While the consent screen
+   is in Testing, test accounts must remain listed.
+3. Redeploy Vercel after saving env vars. Open the live URL and verify `/` redirects
+   to `/login`, Google sign-in reaches `/pending` or `/app`, and `/privacy` loads.
+   The two approved test accounts should work; any new account needs owner approval
+   in `beta_admissions` as before.
+
+#### Data safety before inviting friends
+
+- Test the same challenge across your iPhone and Windows PC on the live deployment;
+  confirm reload/cross-device totals and save/undo persistence.
+- Establish and test a manual export/backup/restore procedure (Supabase dashboard or
+  CLI with owner credentials) before relying on the free tier; do not assume automatic
+  recoverable backups until verified.
+- For owner-assisted deletion during private beta, delete the user in Supabase
+  Authentication → Users (or an authorized SQL operation) and verify the cascades
+  through `profiles`, `challenges`, `savings_entries` and `beta_admissions`; private
+  audit events remain. Test with a disposable account before using on a friend.
+- Confirm the `/privacy` notice, feedback/support path and monitoring/error logs are
+  adequate for the invited cohort. Self-service export/deletion and public terms are
+  still for a later release.
+
 ### Supabase CLI workflow
 
 Use the pinned CLI from the repository root. Run `npx supabase login` in your own
@@ -340,7 +414,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (upcoming)
+- [ ] 3 MVP polish and deployment (auth flag, origin config and privacy page verified locally; Vercel env, OAuth redirects, live deployment, cross-device and data-safety checks pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

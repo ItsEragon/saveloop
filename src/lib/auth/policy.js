@@ -1,5 +1,3 @@
-export const localOrigin = "http://localhost:3000";
-
 export function admissionState(result) {
   if (result?.error || typeof result?.data !== "boolean") return "unavailable";
   return result.data ? "signed-in" : "pending";

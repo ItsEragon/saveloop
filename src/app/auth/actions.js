@@ -2,17 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { localOrigin } from "@/lib/auth/policy";
+import { getAppOrigin, isAuthEnabled } from "@/lib/auth/config";
 
 export async function signIn() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
+  if (!isAuthEnabled()) redirect("/");
+  const origin = getAppOrigin();
+  if (!origin) redirect("/login?error=setup");
   let destination = "/login?error=unavailable";
   try {
     const client = await createClient();
     const { data, error } = await client.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: localOrigin + "/auth/callback",
+        redirectTo: origin + "/auth/callback",
         queryParams: { prompt: "select_account" },
       },
     });
@@ -24,7 +26,7 @@ export async function signIn() {
 }
 
 export async function signOut() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
+  if (!isAuthEnabled()) redirect("/");
   let failed;
   const start = performance.now();
   try {

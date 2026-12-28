@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
 import { loadEntries, loadInitialChallenge } from "@/lib/savings/data";
 import AppHeader from "@/components/savings/AppHeader";
+import AppFooter from "@/components/savings/AppFooter";
 import LoadError from "@/components/savings/LoadError";
 import HistoryList from "@/components/savings/HistoryList";
 
@@ -50,12 +52,13 @@ async function History() {
           </div>
         )}
       </main>
+      <AppFooter width="medium" />
     </>
   );
 }
 
 export default function Page() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
+  if (!isAuthEnabled()) redirect("/");
   return (
     <div className="min-h-dvh bg-jade/5 text-deep-teal dark:bg-deep-teal dark:text-white">
       <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Loading history...</p>}>

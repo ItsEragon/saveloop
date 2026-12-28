@@ -7,7 +7,7 @@ const messages = {
   cancelled: "Google sign-in was cancelled or declined. You can try again.",
   callback: "This sign-in link is invalid or has expired. Start again here.",
   unavailable: "We couldn't check your access. Check your connection and try again.",
-  setup: "Check the Supabase settings in .env.local.",
+  setup: "Check the app configuration: Supabase URL/key, SAVELOOP_APP_ORIGIN and SAVELOOP_AUTH_ENABLED.",
   revocation: "You're signed out here, but we couldn't confirm session revocation with Supabase.",
   logout: "We couldn't confirm sign-out. Please retry before leaving this device.",
 };
