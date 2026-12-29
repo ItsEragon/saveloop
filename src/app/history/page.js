@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { loadActiveChallengeWithEntries } from "@/lib/savings/data";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
@@ -18,7 +18,7 @@ async function History() {
   let challenge;
   let entries;
   try {
-    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
+    ({ challenge, entries } = await loadActiveChallengeWithEntries(client, userId));
   } catch {
     return <LoadError retryHref="/history" />;
   }

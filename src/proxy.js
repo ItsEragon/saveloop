@@ -54,6 +54,8 @@ export const config = {
     "/pending",
     "/setup",
     "/history",
+    "/challenges",
+    "/challenges/:path*",
     "/reports",
     "/reports/:path*",
     "/settings",

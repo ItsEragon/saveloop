@@ -9,6 +9,10 @@ from pg_proc p
 where p.pronamespace = 'public'::regnamespace
   and p.proname in (
     'create_initial_challenge',
+    'create_challenge',
+    'set_active_challenge',
+    'extend_challenge',
+    'delete_empty_challenge',
     'record_savings_entry',
     'undo_savings_entry',
     'reset_empty_initial_challenge',

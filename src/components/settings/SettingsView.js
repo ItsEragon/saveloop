@@ -79,8 +79,8 @@ export default function SettingsView({
           Download your data
         </h2>
         <p className="mt-2 text-sm leading-relaxed opacity-75">
-          Save a JSON backup of your profile, challenge and entries. Restoring keeps each entry&apos;s
-          original saving date.
+          Save a JSON backup of your profile, all challenges and entries. Restoring keeps each
+          entry&apos;s original saving date.
         </p>
         {challenge ? (
           <div className="mt-4">
@@ -110,11 +110,11 @@ export default function SettingsView({
           </h2>
           <p className="mt-2 text-sm leading-relaxed opacity-75">
             Restore a SaveLoop JSON backup into this account. Restore only works when your account has no
-            challenge, and existing data is never overwritten.
+            challenges, and existing data is never overwritten.
           </p>
           {challenge ? (
             <p className="mt-4 rounded-inset bg-jade/5 p-4 text-sm leading-relaxed opacity-80 dark:bg-white/5">
-              Your account already has a challenge. Restore only works on an empty account.
+              Your account already has challenges. Restore only works on an empty account.
             </p>
           ) : (
             <RestoreBackupForm />

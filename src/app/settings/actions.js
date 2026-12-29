@@ -22,6 +22,7 @@ function rpcFailureMessage(error, fallback) {
 
 function revalidateAccount() {
   revalidatePath("/");
+  revalidatePath("/challenges");
   revalidatePath("/history");
   revalidatePath("/reports");
   revalidatePath("/settings");

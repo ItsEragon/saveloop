@@ -116,13 +116,15 @@ export function summarizeMilestones({ challenge, entries }) {
     target_100: earnedDateForTarget(sorted, totalTarget, 100),
   };
 
-  return DEFINITIONS.map((definition) => {
-    const earnedOn = earnedById[definition.id];
-    return {
-      ...definition,
-      version: MILESTONE_VERSION,
-      achieved: Boolean(earnedOn),
-      earnedOn,
-    };
-  });
+  return DEFINITIONS
+    .filter((definition) => definition.id !== "top_slots" || challenge.slot_count >= 365)
+    .map((definition) => {
+      const earnedOn = earnedById[definition.id];
+      return {
+        ...definition,
+        version: MILESTONE_VERSION,
+        achieved: Boolean(earnedOn),
+        earnedOn,
+      };
+    });
 }

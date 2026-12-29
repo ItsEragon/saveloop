@@ -437,15 +437,16 @@ not offer standalone PWA installation; Safari is the iPhone install path.
 self-service controls:
 
 - **Download backup**: `/settings/export` downloads a versioned JSON document
-  (`saveloop-backup` v1) containing the profile preferences, the initial challenge
-  metadata and all entries with their original `saved_on`/`created_at` timestamps.
+  (`saveloop-backup` v2) containing the profile preferences, every challenge and all
+  entries with their original `saved_on`/`created_at` timestamps plus the active
+  challenge selection. Legacy v1 single-challenge backups remain accepted on restore.
 - **Restore**: upload that JSON on `/settings` or via the setup link when the signed-in
-  account has no challenge. Restore only works into an empty account and never merges
+  account has no challenges. Restore only works into an empty account and never merges
   or overwrites existing data. `restore_savings_backup(jsonb)` validates the
-  format/template/slots/amounts/timestamps and atomically creates the profile,
-  challenge and entries through a restore-only trigger mode; direct table writes stay
-  revoked. Historical saving dates and timestamps are preserved so reports, streaks
-  and milestones stay accurate.
+  format/templates/slots/amounts/timestamps and atomically creates the profile,
+  challenges, active selection and entries through a restore-only trigger mode; direct
+  table writes stay revoked. Historical saving dates and timestamps are preserved so
+  reports, streaks and milestones stay accurate.
 - **Delete account**: `request_account_deletion()` schedules deletion 30 days later
   and signs the browser out with a login notice. Signing in during the grace period
   still shows all progress, with a scheduled-deletion notice on Dashboard, Setup and
@@ -474,6 +475,56 @@ History and Settings wide-layout alignment at 320/390/768/1024/1280/1440px in
 light/dark. Signed-in
 browser click-through for backup download/upload, schedule deletion and Keep my
 account remains manual.
+
+### Phase 6 multi-challenge templates and extension
+
+Migration `20261229000300_templates_and_multi_challenge.sql` (applied to Mumbai) adds
+fixed challenge templates and multiple challenges:
+
+- **Templates:** 30, 60, 90 and 365 days (`starter_30`, `builder_60`, `stretch_90`,
+  `standard`). A template has the same number of slots as days, amounts 1..N in
+  currency units, and `end_date = start_date + slots - 1`. Existing 365-slot rows stay
+  `standard`. Templates are defined in `src/config/challenges.js` and mirrored by DB
+  constraints.
+- **Setup / new challenge:** `/setup` and `/challenges/new` show a 4-option Duration
+  picker (30 / 60 / 90 / 365 days) with no duration preselected; the Preview card shows
+  the target and dates once a duration is chosen. The Name field starts empty and fills
+  with the default ("30-Day Savings", "60-Day Savings", "90-Day Savings", "365-Day
+  Savings") unless the user edits it.
+- **Challenges page:** the avatar menu now links to `/challenges`, grouping In progress,
+  Upcoming, Past due, Completed and Archived cards with progress, active marker,
+  Set active, Extend, Open dashboard and Delete (empty challenges only) actions.
+  `profiles.active_challenge_id` stores the single dashboard-active challenge
+  (backfilled for existing challenges); Dashboard, History, Reports and CSV all follow
+  it.
+- **Starting rules:** `create_challenge` blocks a new challenge while any open
+  (not completed/past-due) challenge's end date is on/after the new start date. You can
+  schedule a future challenge in advance starting after the open challenge ends.
+  Completed-early and past-due challenges do not block a new start. If the previously
+  active challenge is completed/past-due, the new challenge becomes active; otherwise
+  the current active challenge stays until changed manually.
+- **Extension:** `extend_challenge(challenge_id, expected_revision)` moves a challenge
+  up the ladder (30→60→90→365) anytime through its last day (`today <= end_date`),
+  adds new slots while keeping every existing saved entry/date, updates `end_date`,
+  and renames only default template names (custom names are kept). It returns
+  `expired` after the last day, `not_extendable` at 365, `conflict` on stale revision.
+  Dashboard exposes the extension button while eligible and offers **Start another
+  challenge** on completed/past-due callouts.
+- **Empty cleanup:** `delete_empty_challenge` removes any owned zero-entry challenge
+  and falls back the active selection to the latest remaining challenge (or setup).
+- **Milestones:** the top-65-slots milestone is hidden for templates under 365 slots;
+  target percentages and other milestones remain.
+- **Verification:** 3 new/changed backup + template tests (83 total), lint and build
+  pass; disposable PostgreSQL suites (`tests/db/templates.sql`) cover template terms,
+  creation blocking, completed/past-due starts, extension (default/custom names,
+  conflict, expired, custom), set-active ownership, empty deletion/fallback,
+  unapproved/anonymous denial, v2 multi-challenge restore and v1 compatibility.
+  Hosted Mumbai migration/metadata and rolled-back create/extend/delete/restore v2
+  checks passed. Temporary previews (removed) verified template picker switching and
+  preview targets, all challenge card groups/actions, extend/delete dialogs, avatar
+  menu Challenges entry and widths 320/390/768/1024/1280/1440px in light/dark with no
+  overflow. Signed-in live click-through of creating/extending challenges remains
+  manual.
 
 ### Phase 3 deployment and MVP polish
 
@@ -719,7 +770,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; slice 2 migrations applied to Mumbai with pg_cron cleanup and profile-name RPC, 80 tests; signed-in browser click-through for name save/greeting, backup download/upload and deletion grace, notifications, offline writes and public beta onboarding pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000300` applied to Mumbai with pg_cron cleanup and profile-name RPC, 83 tests; signed-in browser click-through for the new multi-challenge/template UI and backup v2, notifications, offline writes and public beta onboarding pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

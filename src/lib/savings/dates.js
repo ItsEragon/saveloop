@@ -27,6 +27,11 @@ export function addDaysToDateString(dateString, days) {
   return formatUtcDate(new Date(Date.UTC(year, month - 1, day + days)));
 }
 
+export function endDateForSlots(startDate, slotCount) {
+  if (!Number.isInteger(slotCount) || slotCount < 1) return null;
+  return addDaysToDateString(startDate, slotCount - 1);
+}
+
 export function endDateForStart(startDate) {
   return addDaysToDateString(startDate, 364);
 }

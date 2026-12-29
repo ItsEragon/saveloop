@@ -46,6 +46,29 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
     );
   }
 
+  if (variant === "challenges") {
+    return (
+      <main aria-busy="true" className={`mx-auto w-full ${widthClass} px-4 pb-16 pt-2 sm:px-6`}>
+        <p role="status" className="sr-only">Loading challenges...</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <Bar className="h-4 w-24" />
+            <Bar className="mt-3 h-9 w-56 max-w-full" />
+            <Bar className="mt-3 h-4 w-80 max-w-full" />
+          </div>
+          <Bar className="h-11 w-48 rounded-pill" />
+        </div>
+        {[0, 1].map((item) => (
+          <div
+            key={item}
+            aria-hidden="true"
+            className="mt-5 h-44 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5"
+          />
+        ))}
+      </main>
+    );
+  }
+
   if (variant === "settings") {
     return (
       <main aria-busy="true" className={`mx-auto w-full ${widthClass} px-4 pb-16 pt-2 sm:px-6`}>

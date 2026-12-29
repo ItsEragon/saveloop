@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { loadActiveChallengeWithEntries } from "@/lib/savings/data";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import {
   parseChartRange,
@@ -20,7 +20,7 @@ async function Reports({ searchParams }) {
   let challenge;
   let entries;
   try {
-    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
+    ({ challenge, entries } = await loadActiveChallengeWithEntries(client, userId));
   } catch {
     return <LoadError retryHref="/reports" />;
   }

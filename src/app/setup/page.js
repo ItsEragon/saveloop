@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { initialChallenge } from "@/config/savings";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadInitialChallenge, loadProfile } from "@/lib/savings/data";
+import { loadChallenges, loadProfile } from "@/lib/savings/data";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import { formatAccountDate, loadAccountDeletionStatus } from "@/lib/savings/account";
 import { getCurrency, localeForCurrency } from "@/lib/savings/currency";
@@ -21,21 +21,21 @@ import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 async function Setup() {
   const { client, userId } = await requirePageAccess();
-  let challenge;
   let profile = null;
   let deletion = { scheduled: false, purgeAfter: null };
+  let challenges = [];
   try {
-    challenge = await loadInitialChallenge(client, userId);
-    if (!challenge) {
-      [profile, deletion] = await Promise.all([
-        loadProfile(client, userId),
-        loadAccountDeletionStatus(client),
-      ]);
-    }
+    [profile, deletion, challenges] = await Promise.all([
+      loadProfile(client, userId),
+      loadAccountDeletionStatus(client),
+      loadChallenges(client, userId),
+    ]);
   } catch {
     return <LoadError retryHref="/setup" />;
   }
-  if (challenge) redirect("/");
+  if (challenges.length > 0) {
+    redirect(profile?.active_challenge_id ? "/" : "/challenges");
+  }
 
   const timezone = profile?.timezone || initialChallenge.defaultTimezone;
   const currency = getCurrency(profile?.preferred_currency)
@@ -73,11 +73,13 @@ async function Setup() {
             Set up your savings challenge
           </h1>
           <p className="mt-3 text-base leading-relaxed opacity-75">
-            Pick 365 amounts in your currency. Save in any order, at your pace.
+            Choose a duration, then pick amounts in your currency. Save in any order, at your pace.
           </p>
           <SetupForm
+            mode="initial"
             defaults={{
-              name: initialChallenge.defaultName,
+              name: "",
+              templateKey: "",
               currency,
               timezone,
               startDate: today,

@@ -47,6 +47,13 @@ export default function AccountMenuClient({ displayName, email, initial }) {
                 <Menu.Separator className="my-1 h-px bg-deep-teal/10 dark:bg-white/10" />
                 <Menu.LinkItem
                   closeOnClick
+                  render={<Link href="/challenges" scroll={false} />}
+                  className={itemClass}
+                >
+                  Challenges
+                </Menu.LinkItem>
+                <Menu.LinkItem
+                  closeOnClick
                   render={<Link href="/settings" scroll={false} />}
                   className={itemClass}
                 >

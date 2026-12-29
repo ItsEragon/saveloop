@@ -1,6 +1,6 @@
 import { isAuthEnabled } from "@/lib/auth/config";
 import { getAuthContext } from "@/lib/auth/session";
-import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { loadActiveChallengeWithEntries } from "@/lib/savings/data";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import {
   buildPeriodCsv,
@@ -30,7 +30,7 @@ export async function GET(request) {
   if (context.state !== "signed-in") return textResponse("Unavailable", 503);
 
   try {
-    const { challenge, entries } = await loadInitialChallengeWithEntries(
+    const { challenge, entries } = await loadActiveChallengeWithEntries(
       context.client,
       context.userId,
     );

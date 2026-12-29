@@ -107,7 +107,8 @@ test("top-slots milestone requires every slot from 301 to 365", () => {
     challenge: { ...standardChallenge, slot_count: 300 },
     entries: allTopSlots,
   });
-  assert.equal(milestone(tooSmall, "top_slots").achieved, false);
+  assert.equal(milestone(tooSmall, "top_slots"), undefined);
+  assert.equal(tooSmall.length, 7);
 });
 
 test("target milestones use exact integer threshold arithmetic", () => {

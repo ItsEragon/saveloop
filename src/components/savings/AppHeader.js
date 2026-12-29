@@ -14,7 +14,7 @@ const sections = [
 ];
 
 export default function AppHeader({ active }) {
-  const links = active === "setup" || active === "settings"
+  const links = active === "setup" || active === "settings" || active === "challenges"
     ? []
     : sections.filter((section) => section.key !== active);
   const linkClass = glassPillButtonClass;

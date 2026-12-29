@@ -30,9 +30,9 @@ export default function PrivacyPage() {
 
           <h2 className="mt-7 text-lg font-bold">What is stored</h2>
           <p className="mt-2 text-sm leading-relaxed opacity-80">
-            Your Google email and Supabase user ID, optional display name and preferences, challenge
-            settings and the savings entries you confirm. Authentication cookies keep you signed in on
-            this device.
+            Your Google email and Supabase user ID, optional display name and preferences, challenges
+            and the savings entries you confirm. Authentication cookies keep you signed in on this
+            device.
           </p>
 
           <h2 className="mt-6 text-lg font-bold">How it is used</h2>

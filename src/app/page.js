@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
+import { nextChallengeTemplate } from "@/config/challenges";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadInitialChallengeWithEntries, loadProfile } from "@/lib/savings/data";
+import { loadActiveChallengeWithEntries, loadProfile } from "@/lib/savings/data";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import {
   challengeStatusCode,
@@ -15,10 +17,13 @@ import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
+import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
+import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
 const statusLabels = {
@@ -37,7 +42,7 @@ async function Dashboard() {
   let profile;
   try {
     const [loaded, deletionStatus, profileRow] = await Promise.all([
-      loadInitialChallengeWithEntries(client, userId),
+      loadActiveChallengeWithEntries(client, userId),
       loadAccountDeletionStatus(client),
       loadProfile(client, userId),
     ]);
@@ -61,6 +66,8 @@ async function Dashboard() {
   const canSave = !challenge.archived_at
     && today >= challenge.start_date
     && summary.completedSlots < challenge.slot_count;
+  const nextTemplate = nextChallengeTemplate(challenge.template_key);
+  const canExtend = Boolean(nextTemplate) && !challenge.archived_at && today <= challenge.end_date;
   const statusLabel = statusCode === "upcoming"
     ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
     : statusLabels[statusCode];
@@ -88,9 +95,17 @@ async function Dashboard() {
             {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
           </p>
         </div>
-        <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
-          {statusLabel}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+            {statusLabel}
+          </span>
+          {canExtend ? (
+            <ExtendChallengeButton
+              challenge={challenge}
+              nextTemplate={nextTemplate}
+            />
+          ) : null}
+        </div>
       </section>
 
       {deletion.scheduled ? (
@@ -173,9 +188,16 @@ async function Dashboard() {
           bezel={14}
           frost={0.42}
           className="mt-5"
-          contentClassName="px-4 py-3 text-sm leading-relaxed"
+          contentClassName="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm leading-relaxed"
         >
-          {callout}
+          <span className="min-w-0 flex-1 basis-64">{callout}</span>
+          {statusCode === "completed" || statusCode === "past-due" ? (
+            <GlassPill>
+              <Link href="/challenges/new" className={glassPillButtonClass}>
+                Start another challenge
+              </Link>
+            </GlassPill>
+          ) : null}
         </GlassSurface>
       ) : null}
 
@@ -193,12 +215,16 @@ async function Dashboard() {
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div>
-            <h2 id="reset-heading" className="text-base font-bold">Need different challenge dates?</h2>
+            <h2 id="reset-heading" className="text-base font-bold">Done with this empty challenge?</h2>
             <p className="mt-1 text-sm leading-relaxed opacity-70">
-              No savings recorded yet. You can reset this empty challenge and set it up again.
+              No savings recorded yet. You can delete this empty challenge and start another.
             </p>
           </div>
-          <ResetChallengeButton challengeId={challenge.id} expectedRevision={challenge.revision} />
+          <ResetChallengeButton
+            challengeId={challenge.id}
+            expectedRevision={challenge.revision}
+            triggerLabel="Delete empty challenge"
+          />
         </GlassSurface>
       ) : null}
 

@@ -155,8 +155,9 @@ begin
   end loop;
   assert has_function_privilege('authenticated', 'public.is_admitted()', 'EXECUTE');
   assert not has_function_privilege('anon', 'public.is_admitted()', 'EXECUTE');
-  assert (select count(*) = 7 from pg_indexes where schemaname='public'
+  assert (select count(*) = 8 from pg_indexes where schemaname='public'
     and tablename in ('profiles','challenges','savings_entries'));
+  assert exists(select from pg_indexes where indexname='profiles_active_challenge');
   assert exists(select from pg_indexes where indexname='challenges_owner_history'
     and indexdef like '%(user_id, created_at DESC, id DESC)');
   assert exists(select from pg_indexes where indexname='savings_entries_history'

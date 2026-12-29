@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
 import { getAccountName, loadAccountDeletionStatus } from "@/lib/savings/account";
-import { loadInitialChallenge, loadProfile } from "@/lib/savings/data";
+import { loadChallenges, loadProfile } from "@/lib/savings/data";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import AppSkeleton from "@/components/savings/AppSkeleton";
@@ -12,18 +12,21 @@ import SettingsView from "@/components/settings/SettingsView";
 
 async function Settings() {
   const { client, userId, email, userMetadata } = await requirePageAccess();
-  let challenge;
   let profile;
   let deletion;
+  let challenges;
   try {
-    [challenge, profile, deletion] = await Promise.all([
-      loadInitialChallenge(client, userId),
+    [profile, deletion, challenges] = await Promise.all([
       loadProfile(client, userId),
       loadAccountDeletionStatus(client),
+      loadChallenges(client, userId),
     ]);
   } catch {
     return <LoadError retryHref="/settings" />;
   }
+  const challenge = challenges.find((item) => item.id === profile?.active_challenge_id)
+    ?? challenges[0]
+    ?? null;
 
   return (
     <SettingsView
