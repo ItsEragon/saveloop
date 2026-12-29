@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { app } from "@/config/app";
-import AppFooter from "@/components/savings/AppFooter";
 import BrandLogo from "@/components/ui/BrandLogo";
 import CopyIdButton from "@/components/ui/CopyIdButton";
 import GlassSurface from "@/components/ui/GlassSurface";
+import PublicFooterLinks from "@/components/ui/PublicFooterLinks";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 import { signIn, signOut } from "./actions";
 import Submit from "./submit";
@@ -33,12 +33,11 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
       : `Sign in to ${app.name}`;
 
   return (
-    <div className="app-ambient flex min-h-dvh flex-col text-deep-teal dark:text-white">
-      <main className="grid flex-1 place-items-center px-5 py-10">
-        <GlassSurface
-          className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}
-          contentClassName="p-6 text-center sm:p-8"
-        >
+    <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
+      <GlassSurface
+        className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}
+        contentClassName="p-6 text-center sm:p-8"
+      >
         <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mt-8 text-3xl font-bold tracking-tight">{title}</h1>
 
@@ -115,9 +114,9 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             </p>
           </>
         ) : null}
-        </GlassSurface>
-      </main>
-      <AppFooter width="wide" />
-    </div>
+
+        <PublicFooterLinks className="mt-5" />
+      </GlassSurface>
+    </main>
   );
 }

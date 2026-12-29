@@ -41,7 +41,7 @@ const statusLabels = {
 };
 
 async function Dashboard() {
-  const { client, userId, email, userMetadata } = await requirePageAccess();
+  const { client, userId, userMetadata } = await requirePageAccess();
   let challenge;
   let entries;
   let deletion;
@@ -249,9 +249,6 @@ async function Dashboard() {
         </GlassSurface>
       ) : null}
 
-      <p className="mt-10 text-center text-xs leading-relaxed opacity-60">
-        Signed in as {email ?? "your Google account"} · {challenge.currency} · {challenge.timezone}
-      </p>
     </main>
   );
 }

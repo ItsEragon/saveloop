@@ -28,7 +28,7 @@ export default function AppHeader({ active }) {
           className="shrink-0 rounded-compact focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
         >
           <BrandLogo
-            className="h-5 w-auto min-[360px]:h-6 min-[380px]:h-7 sm:h-8"
+            className="h-7 w-auto min-[360px]:h-8 sm:h-9"
             alt=""
           />
         </Link>

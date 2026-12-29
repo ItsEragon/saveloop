@@ -21,7 +21,8 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   const authScreen = readFileSync("src/app/auth/screen.js", "utf8");
   assert.match(authScreen, /Pick a challenge/);
   assert.match(authScreen, /<TemplateBadge /);
-  assert.match(authScreen, /<AppFooter /);
+  assert.match(authScreen, /<PublicFooterLinks /);
+  assert.doesNotMatch(authScreen, /AppFooter/);
   assert.match(authScreen, /<CopyIdButton /);
   assert.match(authScreen, /never\s+connected to your bank/);
 
