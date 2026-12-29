@@ -6,7 +6,7 @@ const LOGOS = {
     light: "/brand/saveloop/logo-on-light.svg",
     dark: "/brand/saveloop/logo-on-dark.svg",
     width: 579,
-    height: 116,
+    height: 122,
   },
   stacked: {
     light: "/brand/saveloop/stacked-on-light.svg",
