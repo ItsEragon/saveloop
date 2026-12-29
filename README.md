@@ -382,7 +382,7 @@ radius tokens and input field styling. Verified with 11 additional tests (71 tot
 lint/build and responsive checks at 320/390/640/768/1024/1280/1440px in light/dark
 including exact-fit, no-fit, invalid and large-budget planner states.
 
-### Phase 6 PWA slice 1 (local): installable shell and offline fallback
+### Phase 6 PWA slice 1: installable shell and offline fallback
 
 The manifest now includes a stable `id: "/"`, language/direction and the existing
 192/512 any + maskable icons. `layout.js` adds `appleWebApp` metadata, `viewportFit:
@@ -400,8 +400,11 @@ and controlling, cache entries contained only static assets (no `/login`, `/`,
 `/privacy`, `/reports`, `/history` or API paths), online navigation still hit the
 app, and stopping the server made `/reports` render the offline page with cached
 logos. The offline page itself was also checked at 320/390/768/1024/1280/1440px in
-light/dark (card fits, 48px retry target, logo loads, no overflow). Physical-device
-install prompt and iPhone home-screen verification remain manual.
+light/dark (card fits, 48px retry target, logo loads, no overflow). On the deployed
+HTTPS origin the owner installed SaveLoop on a physical iPhone 16 from Safari
+(Share → Add to Home Screen), launched it standalone from the Home Screen and
+confirmed the branded offline fallback appears in Airplane Mode. Chrome on iOS does
+not offer standalone PWA installation; Safari is the iPhone install path.
 
 ### Phase 3 deployment and MVP polish
 
@@ -413,6 +416,26 @@ origin, and Supabase Site URL + Redirect URLs include
 `https://saveloop.tecknoking.com/auth/callback` alongside the localhost callback.
 The earlier Ireland project was deleted after the fresh project was verified
 (ADR-053). `saveloop-green.vercel.app` remains as a fallback alias.
+
+Hosted RLS gate status on Mumbai (2026-12-29): local and remote migration histories
+match (`20261228000100`–`20261228000400`). Read-only catalog inspection showed RLS
+enabled on all four public tables with one SELECT policy each, the private audit
+table with RLS and no policies, no anon table access, no direct authenticated table
+writes, and the four command RPCs as `security definer` with `search_path=""` and
+EXECUTE granted only to `authenticated` (`is_admitted` remains security invoker).
+Anonymous Data API reads of all four public tables and the `is_admitted` RPC
+returned HTTP 401 with SQLSTATE 42501.
+
+Two-account isolation then passed with two approved Google accounts (owner plus a
+second test account), each signed in and owning a profile, challenge and entries.
+Hosted database role/claims simulation as `authenticated` in rolled-back
+transactions confirmed that each user sees only their own admission, profile,
+challenge and entries; explicit requests for the other user's IDs, challenge and
+entries return zero rows; direct `INSERT`, `UPDATE` and `DELETE` attempts are denied;
+and cross-tenant `record_savings_entry`, `undo_savings_entry` and
+`reset_empty_initial_challenge` return `not_found`. The rolled-back checks left both
+accounts' data unchanged. Remaining Phase 3 launch gates: backup → disposable-project
+restore drill, account deletion cascade drill and authenticated iPhone flow.
 
 Prepared in code:
 
@@ -621,10 +644,10 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; backup/restore and deletion drills plus physical iPhone check pending)
+- [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks passed; backup/restore and deletion drills plus authenticated iPhone flow pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback (slice 1 implemented locally with 2 PWA tests; notifications, offline writes, public beta onboarding/export/deletion and physical-device install checks pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; 2 PWA tests; notifications, offline writes, public beta onboarding/export/deletion pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
