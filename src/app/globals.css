@@ -64,16 +64,6 @@
   mix-blend-mode: soft-light;
 }
 
-select option {
-  background-color: #ffffff;
-  color: var(--color-deep-teal);
-}
-
-/* Rotate the custom chevron while the native select's dropdown is open (modern browsers). */
-select:open + svg {
-  rotate: 180deg;
-}
-
 input[type="date"] {
   color-scheme: light;
   min-width: 0;

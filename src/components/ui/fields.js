@@ -17,21 +17,6 @@ function FieldMessage({ id, error, hint }) {
   return null;
 }
 
-function ChevronIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-deep-teal/60 transition-transform duration-150 dark:text-white/60"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function TextField({ id, label, error, hint, className = "", ...props }) {
   return (
     <div className="min-w-0">
@@ -59,26 +44,5 @@ export function DateField({ id, label, error, hint, className = "", ...props }) 
       className={className}
       {...props}
     />
-  );
-}
-
-export function SelectField({ id, label, error, hint, className = "", children, ...props }) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
-      <div className="relative mt-1.5">
-        <select
-          id={id}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy(id, error, hint)}
-          className={`${fieldBaseClass} appearance-none pr-10 ${error ? fieldErrorClass : ""} ${className}`}
-          {...props}
-        >
-          {children}
-        </select>
-        <ChevronIcon />
-      </div>
-      <FieldMessage id={id} error={error} hint={hint} />
-    </div>
   );
 }

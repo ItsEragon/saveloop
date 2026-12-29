@@ -297,14 +297,16 @@ logs report RPC, auth/admission and query durations. Page auth and admission che
 parallel, and dashboard/history load challenge plus entries in one embedded query
 (ADR-052). The client only handles grid filters, dialogs, form state and pending labels.
 
-Reusable form components in `src/components/ui/fields.js` wrap native inputs,
-selects and date inputs with consistent labels, hints, error linkage and dark-mode
-styling. A reusable searchable combobox (`SearchableSelect`) is used for the timezone
-field: options show `Zone (GMT offset)`, filter by city, region, offset or aliases
-such as `In` → `Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and
-click-outside. Currency formatting uses deterministic locales per supported currency
-to avoid server/client hydration mismatches, and date-only values are formatted in UTC.
-Dark-mode form controls use `color-scheme` so the native date icon and picker adapt.
+Reusable form components in `src/components/ui/fields.js` wrap native text and date
+inputs with consistent labels, hints, error linkage and dark-mode styling. The
+Currency and Time zone fields both use the reusable searchable combobox
+(`SearchableSelect`) so dropdown surfaces, highlights and chevrons match in light
+and dark mode. Currency options show the code and formatted unit; timezone options
+show `Zone (GMT offset)`, filter by city, region, offset or aliases such as `In` →
+`Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and click-outside.
+Currency formatting uses deterministic locales per supported currency to avoid
+server/client hydration mismatches, and date-only values are formatted in UTC.
+Native date inputs use `color-scheme` so the calendar icon and picker adapt.
 
 Verified locally on 2026-12-28 with 26 offline tests, two fresh disposable PostgreSQL
 databases (schema, RLS, commands and the concurrent same-slot race), lint and a

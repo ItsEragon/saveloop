@@ -9,10 +9,15 @@ import {
 } from "@/lib/savings/currency";
 import { totalTargetMinor } from "@/lib/savings/calculations";
 import { endDateForStart, formatSavedDate } from "@/lib/savings/dates";
-import { DateField, SelectField, TextField } from "@/components/ui/fields";
+import { DateField, TextField } from "@/components/ui/fields";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 
 const initialState = { ok: false, status: "idle", fieldErrors: {}, message: "", values: {} };
+
+const currencyChoices = SUPPORTED_CURRENCIES.map((option) => ({
+  value: option.code,
+  label: `${option.code} (${formatMoney(100, option.code)})`,
+}));
 
 export default function SetupForm({ defaults, timeZoneChoices }) {
   const [name, setName] = useState(defaults.name);
@@ -39,20 +44,15 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
       />
 
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-        <SelectField
+        <SearchableSelect
           id="currency"
           name="currency"
           label="Currency"
           value={currency}
-          onChange={(event) => setCurrency(event.target.value)}
+          onChange={setCurrency}
+          options={currencyChoices}
           error={errors.currency}
-        >
-          {SUPPORTED_CURRENCIES.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.code} ({formatMoney(100, option.code)})
-            </option>
-          ))}
-        </SelectField>
+        />
         <DateField
           id="startDate"
           name="startDate"
