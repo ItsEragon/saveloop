@@ -34,7 +34,7 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
           currency, dates or time zone. No savings have been recorded. This cannot be undone.
         </p>
         {state.message ? (
-          <p role="alert" className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+          <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
             {state.message}
           </p>
         ) : null}

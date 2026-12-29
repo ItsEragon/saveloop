@@ -110,7 +110,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–055).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–059).
 
 ## Project layout
 
@@ -142,10 +142,13 @@ are red-tinted liquid glass pills driven by Apple's dynamic `systemRed` token
 white-label contrast; positive primaries (Create challenge, Mark as saved,
 Continue with Google) stay solid jade/white and form inputs stay solid native
 controls. Chromium renders live backdrop refraction; Safari and Firefox
-use Liqui's frosted fallback. Radii stay on one scale: 24px glass surfaces,
-16px fields/inset tiles/alerts and full-pill controls. Icon-pack glyphs were
-evaluated and removed from the filter tabs after visual review, so no icon-pack
-assets are vendored (ADR-051).
+use Liqui's frosted fallback. Corner radii use theme tokens instead of raw
+`rounded-*` utilities: `rounded-surface` (24px glass surfaces), `rounded-inset`
+(16px fields/inset tiles/alerts/tooltips), `rounded-compact` (12px nested option rows
+and compact controls), `rounded-pill` (full pills/circles); Liqui's numeric radius
+props read the matching `radii` constants in `src/config/radius.js` (ADR-059).
+Icon-pack glyphs were evaluated and removed from the filter tabs after visual review,
+so no icon-pack assets are vendored (ADR-051).
 
 ## Database development
 
@@ -275,19 +278,20 @@ retains the test revocation/re-approval events.
 
 ### Phase 2 core MVP UI (local development)
 
-The authenticated app now has three small routes, still guarded to development only:
+The authenticated app now has four main routes:
 
 | Route | Behaviour |
 | --- | --- |
 | `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date (defaults to today in the selected time zone, refreshes across midnight while open; past dates are disabled and rejected server-side) and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
 | `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/setup` when no initial challenge exists; anonymous visitors redirect to `/login`; pending accounts redirect to `/pending`. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
 | `/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
+| `/reports` | Insights derived from canonical entries: custom glass progress chart with `7D / 15D / 1M / 3M / 6M / All` range, linear pace comparison, calendar period report (`Day / Week / Month / Quarter / Year`) with previous/next navigation, and authenticated CSV export at `/reports/export`. |
 
 Old `/app`, `/app/setup` and `/app/history` URLs redirect to `/`, `/setup` and
 `/history`. Server Components read through the cookie-scoped Supabase client, so RLS
 applies. Create/reset Server Actions in `src/app/actions.js` validate hidden form
 fields, check session and admission, call the Phase 1.6 RPCs and revalidate `/`
-plus `/history`; record/undo call `createActionClient()` and rely on the
+plus `/history` and `/reports`; record/undo call `createActionClient()` and rely on the
 security-definer savings RPCs for session, admission and ownership checks (42501/401
 redirects to `/pending`, which sends anonymous sessions to `/login`). No UI state
 reports a save until the database response arrives. Record/undo revalidation is scheduled
@@ -326,6 +330,28 @@ keyboard dialog focus/close, history reload and undo, and empty-state return to 
 grid. Temporary challenge/profile/entry rows were removed afterwards (0 remained);
 the temporary browser window was kept open for further testing. Production still
 serves the welcome page until Phase 3 deployment.
+
+### Phase 4 insights (local implementation, testing deferred)
+
+`/reports` is served from the existing bounded challenge+entries query with no schema
+change, projection or cache. Pure helpers in `src/lib/savings/reports.js` derive
+day/week (Monday–Sunday)/month/quarter/year periods in challenge-local date strings,
+period totals, entry counts, unique saving days, averages, linear pace and required
+daily savings. The custom SVG `ProgressChart` sits in the existing glass surface:
+`All` shows cumulative savings against a dashed linear pace line; shorter ranges show
+cumulative savings inside the window with a clear window total. Touch, mouse and
+keyboard inspection share one tooltip; line/area draw-in respects reduced motion.
+Report range, calendar period and the home slot filter all share `GlassTabs` (Base UI
+Tabs + the travelling Liqui glass indicator): range and period use link mode for
+URL-driven navigation, counts stay optional, and labels share equal-width slots. Every
+tab group uses the same full-slot pill glass lens with 3px track padding, so the lens
+corners stay concentric with the outer pill and match the home dashboard filter.
+Calendar period navigation is URL-driven (`period`, `anchor`, `range`) so refresh and
+back navigation keep state. `/reports/export` returns the selected period's canonical
+entries as CSV with RLS-scoped auth and `private, no-store`; amounts are exact decimal
+strings, not floating-point math. Verified with lint and production build plus a
+synthetic visual pass at desktop, 390px and 320px in light/dark; dedicated reporting
+unit tests and full browser/iPhone interaction checks are deferred by owner request.
 
 ### Phase 3 deployment and MVP polish
 
@@ -545,6 +571,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; backup/restore and deletion drills plus physical iPhone check pending)
+- [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented locally; reporting tests and browser/iPhone verification pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

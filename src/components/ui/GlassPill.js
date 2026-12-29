@@ -1,6 +1,7 @@
 "use client";
 
 import { LiquiGlass } from "@liqui-design/glass";
+import { radii } from "@/config/radius";
 
 // iOS-style destructive glass driven by the dynamic systemRed token: bright Apple red
 // on the lit side, a deeper stop underneath so the white label keeps WCAG contrast.
@@ -16,7 +17,7 @@ export default function GlassPill({
   const danger = tone === "danger";
   return (
     <LiquiGlass
-      radius={999}
+      radius={radii.pill}
       blur={danger ? 2 : 1}
       refraction={danger ? 55 : 45}
       bezel={danger ? 14 : 12}

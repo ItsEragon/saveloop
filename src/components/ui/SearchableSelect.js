@@ -156,7 +156,7 @@ export default function SearchableSelect({
           aria-hidden="true"
           onMouseDown={(event) => event.preventDefault()}
           onClick={toggleList}
-          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-deep-teal/60 outline-none transition-colors hover:text-deep-teal dark:text-white/60 dark:hover:text-white"
+          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-compact text-deep-teal/60 outline-none transition-colors hover:text-deep-teal dark:text-white/60 dark:hover:text-white"
         >
           <svg
             aria-hidden="true"
@@ -174,7 +174,7 @@ export default function SearchableSelect({
             id={`${id}-listbox`}
             role="listbox"
             aria-label={label}
-            className="app-scrollbar popover-enter absolute left-0 right-0 z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            className="app-scrollbar popover-enter absolute left-0 right-0 z-30 mt-2 max-h-72 overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
           >
             {filtered.length === 0 ? (
               <li role="presentation" className="px-3 py-3 text-sm opacity-70">
@@ -190,7 +190,7 @@ export default function SearchableSelect({
                   onMouseDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(option)}
-                  className={`cursor-pointer rounded-xl px-3 py-2 text-sm transition-colors duration-100 ${
+                  className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
                     index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
                   } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
                 >

@@ -18,7 +18,7 @@ export default function WelcomeScreen() {
         </p>
         <Link
           href="/privacy"
-          className="mt-6 inline-block rounded text-sm font-medium underline decoration-jade/40 underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+          className="mt-6 inline-block rounded-compact text-sm font-medium underline decoration-jade/40 underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
         >
           Privacy &amp; manual tracker
         </Link>

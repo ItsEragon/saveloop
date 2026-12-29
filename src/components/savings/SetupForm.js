@@ -122,7 +122,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
         hint="Search by city, region or GMT offset. Used for saving dates and reports."
       />
 
-      <div className="rounded-2xl bg-jade/5 p-4 dark:bg-white/5">
+      <div className="rounded-inset bg-jade/5 p-4 dark:bg-white/5">
         <p className="text-sm font-semibold text-jade dark:text-mint">Challenge preview</p>
         <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatMoney(targetMinor, currency)}</p>
         <p className="mt-1 text-sm leading-relaxed opacity-75">
@@ -136,7 +136,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
       </div>
 
       {state?.status === "error" && state.message ? (
-        <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+        <p role="alert" className="rounded-inset bg-red-50 p-4 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
         </p>
       ) : null}
@@ -145,7 +145,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
         type="submit"
         disabled={isPending}
         aria-busy={isPending}
-        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-full bg-jade px-5 font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
       >
         {isPending ? "Creating challenge..." : "Create challenge"}
       </button>

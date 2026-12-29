@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <Link
           href="/"
           aria-label={`${app.name} home`}
-          className="inline-block rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
+          className="inline-block rounded-compact focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
         >
           <BrandLogo className="h-7 w-auto sm:h-8" alt="" />
         </Link>

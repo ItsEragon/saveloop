@@ -36,7 +36,7 @@ export default function HistoryList({ challenge, entries }) {
                 type="button"
                 onClick={() => openUndo(entry)}
                 aria-label={`Undo saved slot ${entry.slot_number}, ${formatMoney(entry.amount_minor, challenge.currency)}`}
-                className="min-h-11 cursor-pointer rounded-full border border-deep-teal/15 bg-white/80 px-4 text-sm font-semibold text-deep-teal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition duration-150 ease-[var(--ease-ios)] hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="min-h-11 cursor-pointer rounded-pill border border-deep-teal/15 bg-white/80 px-4 text-sm font-semibold text-deep-teal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition duration-150 ease-[var(--ease-ios)] hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 Undo
               </button>

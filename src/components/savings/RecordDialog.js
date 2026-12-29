@@ -54,7 +54,7 @@ export default function RecordDialog({
           SaveLoop doesn&apos;t move money.
         </p>
         {!state.close && state.message ? (
-          <p role="alert" className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+          <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
             {state.message}
           </p>
         ) : null}
@@ -75,7 +75,7 @@ export default function RecordDialog({
             type="submit"
             disabled={isPending}
             aria-busy={isPending}
-            className="min-h-12 cursor-pointer rounded-full bg-jade px-5 text-sm font-semibold text-white transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+            className="min-h-12 cursor-pointer rounded-pill bg-jade px-5 text-sm font-semibold text-white transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
           >
             {isPending ? "Saving..." : "Mark as saved"}
           </button>

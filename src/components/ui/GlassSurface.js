@@ -1,12 +1,13 @@
 "use client";
 
 import { LiquiGlass } from "@liqui-design/glass";
+import { radii } from "@/config/radius";
 
 export default function GlassSurface({
   children,
   className = "",
   contentClassName = "",
-  radius = 24,
+  radius = radii.surface,
   blur = 2,
   refraction = 70,
   bezel = 18,

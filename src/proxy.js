@@ -47,4 +47,15 @@ export async function proxy(request) {
   return refreshed;
 }
 
-export const config = { matcher: ["/", "/login", "/pending", "/setup", "/history", "/auth/callback"] };
+export const config = {
+  matcher: [
+    "/",
+    "/login",
+    "/pending",
+    "/setup",
+    "/history",
+    "/reports",
+    "/reports/:path*",
+    "/auth/callback",
+  ],
+};

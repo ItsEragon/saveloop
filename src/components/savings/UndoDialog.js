@@ -54,7 +54,7 @@ export default function UndoDialog({
           This removes the saved entry for Slot {slotNumber} from your total. You can mark it saved again later.
         </p>
         {!state.close && state.message ? (
-          <p role="alert" className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+          <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
             {state.message}
           </p>
         ) : null}

@@ -15,7 +15,7 @@ import { describedBy, fieldErrorClass } from "./fields";
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const triggerClass =
-  "flex min-h-12 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-deep-teal/15 bg-white px-4 text-left text-base text-deep-teal shadow-sm outline-none transition duration-150 ease-[var(--ease-ios)] focus:border-jade focus:ring-3 focus:ring-jade/20 motion-safe:active:scale-[0.99] dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
+  "flex min-h-12 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-inset border border-deep-teal/15 bg-white px-4 text-left text-base text-deep-teal shadow-sm outline-none transition duration-150 ease-[var(--ease-ios)] focus:border-jade focus:ring-3 focus:ring-jade/20 motion-safe:active:scale-[0.99] dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
 
 function CalendarIcon() {
   return (
@@ -223,7 +223,7 @@ export default function DatePicker({
             id={`${id}-calendar`}
             role="dialog"
             aria-label={`Choose ${label.toLowerCase()}`}
-            className="popover-enter absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            className="popover-enter absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-inset border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
           >
             <div className="flex items-center justify-between px-1 pb-2">
               <button
@@ -231,7 +231,7 @@ export default function DatePicker({
                 aria-label="Previous month"
                 disabled={!canGoPrevious}
                 onClick={() => changeMonth(-1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="previous" />
               </button>
@@ -243,7 +243,7 @@ export default function DatePicker({
                 aria-label="Next month"
                 disabled={!canGoNext}
                 onClick={() => changeMonth(1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="next" />
               </button>
@@ -285,7 +285,7 @@ export default function DatePicker({
                     tabIndex={cell.date === visibleFocusDate ? 0 : -1}
                     onClick={() => chooseDate(cell.date)}
                     onKeyDown={(event) => handleDayKeyDown(event, cell.date)}
-                    className={`flex size-9 items-center justify-center rounded-full text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
+                    className={`flex size-9 items-center justify-center rounded-pill text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
                       selected
                         ? "bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
                         : `hover:bg-jade/10 dark:hover:bg-white/10 ${

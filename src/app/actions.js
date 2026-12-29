@@ -14,6 +14,7 @@ import {
 function revalidateSavings() {
   revalidatePath("/");
   revalidatePath("/history");
+  revalidatePath("/reports");
 }
 
 // Keep cache invalidation out of the action response so the save/undo dialog closes immediately.
@@ -21,6 +22,7 @@ function revalidateSavingsAfterResponse() {
   after(() => {
     revalidatePath("/");
     revalidatePath("/history");
+    revalidatePath("/reports");
   });
 }
 

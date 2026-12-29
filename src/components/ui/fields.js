@@ -1,4 +1,4 @@
-export const fieldBaseClass = "block min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-deep-teal/15 bg-white px-4 text-base text-deep-teal shadow-sm outline-none transition focus:border-jade focus:ring-3 focus:ring-jade/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
+export const fieldBaseClass = "block min-h-12 w-full min-w-0 max-w-full rounded-inset border border-deep-teal/15 bg-white px-4 text-base text-deep-teal shadow-sm outline-none transition focus:border-jade focus:ring-3 focus:ring-jade/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
 export const fieldErrorClass = "border-red-600 focus:border-red-600 focus:ring-red-600/20 dark:border-red-400 dark:focus:border-red-400";
 
 export function describedBy(id, error, hint) {

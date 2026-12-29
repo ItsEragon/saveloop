@@ -70,7 +70,7 @@ async function Dashboard() {
             {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
           </p>
         </div>
-        <span className="inline-flex min-h-9 items-center rounded-full border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+        <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
           {statusLabel}
         </span>
       </section>
@@ -101,10 +101,10 @@ async function Dashboard() {
           aria-valuemax={100}
           aria-valuenow={Math.round(summary.percent)}
           aria-valuetext={formatPercent(summary.percent)}
-          className="mt-5 h-3 overflow-hidden rounded-full bg-deep-teal/10 dark:bg-white/10"
+          className="mt-5 h-3 overflow-hidden rounded-pill bg-deep-teal/10 dark:bg-white/10"
         >
           <div
-            className="h-full w-full origin-left rounded-full bg-jade transition-transform duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
+            className="h-full w-full origin-left rounded-pill bg-jade transition-transform duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
             style={{ transform: `scaleX(${summary.percent / 100})` }}
           />
         </div>

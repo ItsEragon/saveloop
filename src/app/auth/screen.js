@@ -36,12 +36,12 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             <p className="mt-4 text-sm leading-relaxed">
               Send this account ID to the owner, then check this page again.
             </p>
-            <code className="mt-3 block break-all rounded-2xl bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
+            <code className="mt-3 block break-all rounded-inset bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
               {pendingUserId}
             </code>
           </>
         ) : message ? (
-          <p role="alert" className="mt-4 rounded-2xl bg-gold/15 p-4 text-sm">{message}</p>
+          <p role="alert" className="mt-4 rounded-inset bg-gold/15 p-4 text-sm">{message}</p>
         ) : (
           <p className="mt-3 text-balance leading-relaxed">
             {signedIn ? "You're signed in with Google on this device." :
