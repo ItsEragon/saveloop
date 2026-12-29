@@ -2,7 +2,9 @@
 
 SaveLoop tracks money people manually set aside. It never holds or transfers funds.
 
-The [Vercel deployment](https://saveloop-green.vercel.app/) uses a temporary domain.
+The [live deployment](https://saveloop.tecknoking.com/) runs on Vercel with the
+Supabase project in Mumbai (`ap-south-1`); the older `saveloop-green.vercel.app`
+alias remains as a fallback.
 
 ## Local development
 
@@ -26,7 +28,7 @@ Run `npm test` for offline application tests, `npm run test:db` for the disposab
 
 1. In the [Supabase dashboard](https://supabase.com/dashboard), use a Free
    organization and a dedicated development project. For a new project choose
-   `saveloop-dev` and Mumbai if available. Save the generated database password
+   `saveloop-dev` in Mumbai (`ap-south-1`). Save the generated database password
    in a password manager. Copy `.env.example` to `.env.local` only if missing.
 2. Open Connect. Set `NEXT_PUBLIC_SUPABASE_URL` to the HTTPS project URL and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its sb_publishable_ key.
@@ -108,7 +110,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048 and ADR-050/051).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052/053).
 
 ## Project layout
 
@@ -319,6 +321,15 @@ serves the welcome page until Phase 3 deployment.
 
 ### Phase 3 deployment and MVP polish
 
+Live deployment (2026-12-29): `https://saveloop.tecknoking.com` on Vercel
+Production (Functions in Mumbai, `bom1`) with Supabase `saveloop-dev` in Mumbai
+(`ap-south-1`). The custom subdomain uses a Hostinger CNAME (`saveloop` →
+`4f2e53e15d7608f8.vercel-dns-017.com`), `SAVELOOP_APP_ORIGIN` is the custom
+origin, and Supabase Site URL + Redirect URLs include
+`https://saveloop.tecknoking.com/auth/callback` alongside the localhost callback.
+The earlier Ireland project was deleted after the fresh project was verified
+(ADR-053). `saveloop-green.vercel.app` remains as a fallback alias.
+
 Prepared in code:
 
 - `SAVELOOP_AUTH_ENABLED` and `SAVELOOP_APP_ORIGIN` replace all `NODE_ENV` checks in
@@ -352,6 +363,15 @@ Prepared in code:
   light/dark, no overflow or clipped tab text, 44px header pills, keyboard arrow
   activation, focus rings, reduced motion, danger-button hover contrast, dialogs and
   unchanged save/undo/history/reset actions.
+- Branding and install assets: Glass Loop logos (`BrandLogo` light/dark
+  horizontal + stacked variants), header/auth/loading/privacy/footer placement,
+  favicon/Apple touch icon metadata, and a minimal PWA manifest
+  (`src/app/manifest.js`) using the Mumbai project assets under
+  `/brand/saveloop/`. No service worker or offline features added.
+- Save-path performance: record/undo RPCs are the only foreground Supabase call;
+  revalidation runs in `after()` and dialogs call `router.refresh()` after closing,
+  with `[timing]` logs for RPC/auth/query duration. Owner logs on local dev showed
+  warm save RPCs of 73–178 ms and dialog POSTs of 87–191 ms (ADR-052).
 - [Reset migration](supabase/migrations/20261228000400_reset_empty_initial_challenge.sql)
   adds `reset_empty_initial_challenge(p_challenge_id, p_expected_revision)`: owner +
   active admission + row lock + revision match + zero entries required; only the
@@ -388,21 +408,24 @@ values are embedded at build time:
 | `NEXT_PUBLIC_SUPABASE_URL` | development Supabase project URL (`https://<ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (`sb_publishable_...`) |
 | `SAVELOOP_AUTH_ENABLED` | `true` |
-| `SAVELOOP_APP_ORIGIN` | `https://saveloop-green.vercel.app` |
+| `SAVELOOP_APP_ORIGIN` | `https://saveloop.tecknoking.com` |
 
 Never add a secret/service-role key, database password, or `SAVELOOP_DEV_EMAILS`.
-The temporary Vercel domain is intentional; update `SAVELOOP_APP_ORIGIN` and OAuth
-settings together if a custom domain replaces it.
+When changing the production domain, update `SAVELOOP_APP_ORIGIN`, Supabase URL
+Configuration and Google OAuth together, then redeploy.
 
 #### Supabase and Google OAuth for the live origin
 
-1. Supabase → Authentication → URL Configuration: add
-   `https://saveloop-green.vercel.app/auth/callback` as a redirect URL and keep
-   `http://localhost:3000/auth/callback` for local development. Site URL may be
-   changed to the live origin or left local; the app sends an explicit callback.
+1. Supabase → Authentication → URL Configuration: Site URL is
+   `https://saveloop.tecknoking.com`; add
+   `https://saveloop.tecknoking.com/auth/callback` as a redirect URL and keep
+   `http://localhost:3000/auth/callback` for local development. The old
+   `https://saveloop-green.vercel.app/auth/callback` entry can be removed once the
+   alias is retired.
 2. Google Cloud → Auth Platform → Clients → the SaveLoop web client: add
-   `https://saveloop-green.vercel.app` to **Authorized JavaScript origins**. The
-   authorized redirect URI remains the Supabase callback
+   `https://saveloop.tecknoking.com` (and keep `https://saveloop-green.vercel.app`
+   while the alias is in use) to **Authorized JavaScript origins**. The authorized
+   redirect URI remains the Supabase callback
    (`https://<project-ref>.supabase.co/auth/v1/callback`). While the consent screen
    is in Testing, test accounts must remain listed.
 3. Redeploy Vercel after saving env vars. Open the live URL and verify `/` redirects
@@ -506,7 +529,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (live Vercel deployed; auth flag/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass verified locally and reset migration hosted; re-verify updated mobile/glass UI, `/` routing and reset on live deployment; backup/restore and deletion drills pending)
+- [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; backup/restore and deletion drills plus physical iPhone check pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
