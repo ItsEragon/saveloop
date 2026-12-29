@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
+import { resolveHeatmapMonth } from "@/lib/savings/activity";
 import {
   CHART_RANGES,
   REPORT_PERIODS,
@@ -15,11 +15,15 @@ import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import GlassTabs from "@/components/ui/GlassTabs";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import ActivityCard from "@/components/reports/ActivityCard";
+import GlassArrowLink from "@/components/reports/GlassArrowLink";
 import ProgressChart from "@/components/reports/ProgressChart";
+import Stat from "@/components/reports/Stat";
 
-function reportsHref({ period, anchor, range = "all" }) {
+function reportsHref({ period, anchor, range = "all", month }) {
   const params = new URLSearchParams({ period, anchor });
   if (range !== "all") params.set("range", range);
+  if (month) params.set("month", month);
   return `/reports?${params.toString()}`;
 }
 
@@ -28,41 +32,15 @@ function exportHref({ period, anchor }) {
   return `/reports/export?${params.toString()}`;
 }
 
-function PeriodChevron({ direction }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path
-        d={direction === "previous" ? "m9.5 3.5-4.5 4.5 4.5 4.5" : "m6.5 3.5 4.5 4.5-4.5 4.5"}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Stat({ label, value, sub }) {
-  return (
-    <div className="min-w-0 rounded-inset bg-deep-teal/[0.045] p-4 dark:bg-white/[0.055]">
-      <dt className="text-xs font-medium opacity-65">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tracking-tight break-words tabular-nums">{value}</dd>
-      {sub ? <dd className="mt-1 text-xs leading-relaxed opacity-60">{sub}</dd> : null}
-    </div>
-  );
-}
-
-export default function ReportsView({ challenge, entries, today, period, anchor, range }) {
+export default function ReportsView({ challenge, entries, today, period, anchor, range, month }) {
   const locale = localeForCurrency(challenge.currency);
   const series = buildProgressSeries({ challenge, entries, today, range });
   const pace = summarizePace({ challenge, entries, today });
   const summary = summarizeReportPeriod({ challenge, entries, period, anchor, today });
   const navigation = periodNavigation({ challenge, period, anchor });
+  const calendar = resolveHeatmapMonth({ challenge, today, month });
+  const hrefFor = (overrides = {}) =>
+    reportsHref({ period, anchor, range, month: calendar.month, ...overrides });
 
   const rangeTitle = chartRangeLabel(range);
   const windowRangeText = series.start === series.end
@@ -145,7 +123,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             items={CHART_RANGES.map((item) => ({
               value: item.value,
               label: item.label,
-              href: reportsHref({ period, anchor, range: item.value }),
+              href: hrefFor({ range: item.value }),
             }))}
             label="Chart range"
             fluid
@@ -200,7 +178,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             items={REPORT_PERIODS.map((item) => ({
               value: item.value,
               label: item.label,
-              href: reportsHref({ period: item.value, anchor, range }),
+              href: hrefFor({ period: item.value }),
             }))}
             label="Report period"
             fluid
@@ -213,48 +191,16 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               </a>
             </GlassPill>
             <div className="flex items-center gap-2">
-            {navigation.previous ? (
-              <GlassPill className="shrink-0">
-                <Link
-                  href={reportsHref({ period, anchor: navigation.previous, range })}
-                  scroll={false}
-                  aria-label={`Previous ${period}`}
-                  className="flex size-11 cursor-pointer items-center justify-center text-deep-teal outline-none transition-colors hover:text-jade dark:text-white dark:hover:text-mint"
-                >
-                  <PeriodChevron direction="previous" />
-                </Link>
-              </GlassPill>
-            ) : (
-              <span
-                role="link"
-                aria-disabled="true"
-                aria-label={`Previous ${period}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-pill border border-deep-teal/10 text-deep-teal opacity-35 dark:border-white/10 dark:text-white"
-              >
-                <PeriodChevron direction="previous" />
-              </span>
-            )}
-            {navigation.next ? (
-              <GlassPill className="shrink-0">
-                <Link
-                  href={reportsHref({ period, anchor: navigation.next, range })}
-                  scroll={false}
-                  aria-label={`Next ${period}`}
-                  className="flex size-11 cursor-pointer items-center justify-center text-deep-teal outline-none transition-colors hover:text-jade dark:text-white dark:hover:text-mint"
-                >
-                  <PeriodChevron direction="next" />
-                </Link>
-              </GlassPill>
-            ) : (
-              <span
-                role="link"
-                aria-disabled="true"
-                aria-label={`Next ${period}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-pill border border-deep-teal/10 text-deep-teal opacity-35 dark:border-white/10 dark:text-white"
-              >
-                <PeriodChevron direction="next" />
-              </span>
-            )}
+              <GlassArrowLink
+                href={navigation.previous ? hrefFor({ anchor: navigation.previous }) : null}
+                label={`Previous ${period}`}
+                direction="previous"
+              />
+              <GlassArrowLink
+                href={navigation.next ? hrefFor({ anchor: navigation.next }) : null}
+                label={`Next ${period}`}
+                direction="next"
+              />
             </div>
           </div>
         </div>
@@ -283,6 +229,16 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             : ""}
         </p>
       </GlassSurface>
+
+      <ActivityCard
+        challenge={challenge}
+        entries={entries}
+        today={today}
+        month={calendar.month}
+        previousHref={calendar.previous ? hrefFor({ month: calendar.previous }) : null}
+        nextHref={calendar.next ? hrefFor({ month: calendar.next }) : null}
+        locale={locale}
+      />
     </main>
   );
 }

@@ -44,6 +44,7 @@ async function Reports({ searchParams }) {
       period={period}
       anchor={anchor}
       range={range}
+      month={typeof params.month === "string" ? params.month : undefined}
     />
   );
 }
