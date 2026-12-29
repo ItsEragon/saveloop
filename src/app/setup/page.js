@@ -31,7 +31,6 @@ async function Setup() {
     ? profile.preferred_currency
     : initialChallenge.defaultCurrency;
   const today = localDateInTimeZone(timezone);
-  const defaultStartDate = today;
   const timeZoneChoices = getTimeZoneChoices(timezone);
 
   return (
@@ -49,7 +48,8 @@ async function Setup() {
               name: initialChallenge.defaultName,
               currency,
               timezone,
-              startDate: defaultStartDate,
+              startDate: today,
+              today,
             }}
             timeZoneChoices={timeZoneChoices}
           />

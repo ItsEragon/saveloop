@@ -41,10 +41,10 @@ export default function UndoDialog({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="undo-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
+      className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
       <GlassSurface elevated className="w-full" contentClassName="p-6">
-        <p className="text-sm font-semibold text-jade dark:text-mint">
+        <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
           Slot {slotNumber} · {formatMoney(amountMinor, currency)}
         </p>
         <h2 id="undo-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">

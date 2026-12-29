@@ -15,7 +15,7 @@ import { describedBy, fieldErrorClass } from "./fields";
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const triggerClass =
-  "flex min-h-12 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-deep-teal/15 bg-white px-4 text-left text-base text-deep-teal shadow-sm outline-none transition focus:border-jade focus:ring-3 focus:ring-jade/20 dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
+  "flex min-h-12 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-deep-teal/15 bg-white px-4 text-left text-base text-deep-teal shadow-sm outline-none transition duration-150 ease-[var(--ease-ios)] focus:border-jade focus:ring-3 focus:ring-jade/20 motion-safe:active:scale-[0.99] dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
 
 function CalendarIcon() {
   return (
@@ -65,17 +65,22 @@ export default function DatePicker({
 }) {
   const [open, setOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState(() => monthKeyForDate(value) ?? monthKeyForDate(minDate));
+  const [monthDirection, setMonthDirection] = useState(null);
   const [focusDate, setFocusDate] = useState(value ?? minDate);
   const [focusRequest, setFocusRequest] = useState(0);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const focusDateRef = useRef(focusDate);
+  const touchStartRef = useRef(null);
+  const suppressClickRef = useRef(false);
 
-  const cells = useMemo(() => buildMonthGrid(viewMonth), [viewMonth]);
   const minMonth = monthKeyForDate(minDate);
-  const canGoPrevious = Boolean(viewMonth && minMonth && viewMonth > minMonth);
-  const canGoNext = Boolean(addMonthsToMonthKey(viewMonth, 1));
+  const visibleMonth = viewMonth && minMonth && viewMonth < minMonth ? minMonth : viewMonth;
+  const visibleFocusDate = focusDate < minDate ? minDate : focusDate;
+  const cells = useMemo(() => buildMonthGrid(visibleMonth), [visibleMonth]);
+  const canGoPrevious = Boolean(visibleMonth && minMonth && visibleMonth > minMonth);
+  const canGoNext = Boolean(addMonthsToMonthKey(visibleMonth, 1));
 
   function setFocus(date, focusNow) {
     focusDateRef.current = date;
@@ -85,9 +90,16 @@ export default function DatePicker({
 
   function openCalendar() {
     const initial = value && value >= minDate ? value : minDate;
+    setMonthDirection(null);
     setViewMonth(monthKeyForDate(initial));
     setFocus(initial, true);
     setOpen(true);
+  }
+
+  function moveToMonth(nextMonth) {
+    if (!nextMonth || nextMonth === visibleMonth) return;
+    setMonthDirection(nextMonth > visibleMonth ? "next" : "prev");
+    setViewMonth(nextMonth);
   }
 
   function closeCalendar(restoreFocus = false) {
@@ -97,21 +109,47 @@ export default function DatePicker({
 
   function focusDay(date) {
     if (!date || date < minDate) return;
-    setViewMonth(monthKeyForDate(date));
+    moveToMonth(monthKeyForDate(date));
     setFocus(date, true);
   }
 
   function changeMonth(delta) {
-    const nextMonth = addMonthsToMonthKey(viewMonth, delta);
+    const nextMonth = addMonthsToMonthKey(visibleMonth, delta);
     if (!nextMonth || nextMonth < minMonth) return;
-    setViewMonth(nextMonth);
+    moveToMonth(nextMonth);
     const firstSelectableDay = buildMonthGrid(nextMonth).find(
       (cell) => cell.inMonth && cell.date >= minDate,
     )?.date;
     if (firstSelectableDay) setFocus(firstSelectableDay, false);
   }
 
+  function handleTouchStart(event) {
+    suppressClickRef.current = false;
+    const touch = event.touches[0];
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  function handleTouchEnd(event) {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 400);
+      changeMonth(dx < 0 ? 1 : -1);
+    }
+  }
+
   function chooseDate(date) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     if (date < minDate) return;
     onChange(date);
     setOpen(false);
@@ -185,7 +223,7 @@ export default function DatePicker({
             id={`${id}-calendar`}
             role="dialog"
             aria-label={`Choose ${label.toLowerCase()}`}
-            className="absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            className="popover-enter absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
           >
             <div className="flex items-center justify-between px-1 pb-2">
               <button
@@ -193,19 +231,19 @@ export default function DatePicker({
                 aria-label="Previous month"
                 disabled={!canGoPrevious}
                 onClick={() => changeMonth(-1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition-colors hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="previous" />
               </button>
               <p aria-live="polite" className="text-sm font-semibold">
-                {formatMonthLabel(viewMonth, locale)}
+                {formatMonthLabel(visibleMonth, locale)}
               </p>
               <button
                 type="button"
                 aria-label="Next month"
                 disabled={!canGoNext}
                 onClick={() => changeMonth(1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition-colors hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="next" />
               </button>
@@ -213,14 +251,25 @@ export default function DatePicker({
 
             <div
               aria-hidden="true"
-              className="grid grid-cols-7 gap-0.5 px-0.5 pb-1 text-center text-[11px] font-semibold tracking-wide uppercase opacity-55"
+              className="grid grid-cols-7 gap-0.5 px-0.5 pb-1 text-center text-[11px] font-semibold opacity-55"
             >
               {WEEKDAYS.map((day) => (
                 <span key={day} className="py-1">{day}</span>
               ))}
             </div>
 
-            <div className="grid grid-cols-7 gap-0.5">
+            <div
+              key={visibleMonth}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className={`grid grid-cols-7 gap-0.5 ${
+                monthDirection === "next"
+                  ? "calendar-slide-next"
+                  : monthDirection === "prev"
+                    ? "calendar-slide-prev"
+                    : ""
+              }`}
+            >
               {cells.map((cell) => {
                 const disabled = cell.date < minDate;
                 const selected = cell.date === value;
@@ -233,10 +282,10 @@ export default function DatePicker({
                     disabled={disabled}
                     aria-label={formatFullDate(cell.date, locale)}
                     aria-pressed={selected}
-                    tabIndex={cell.date === focusDate ? 0 : -1}
+                    tabIndex={cell.date === visibleFocusDate ? 0 : -1}
                     onClick={() => chooseDate(cell.date)}
                     onKeyDown={(event) => handleDayKeyDown(event, cell.date)}
-                    className={`flex size-9 items-center justify-center rounded-full text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-jade disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
+                    className={`flex size-9 items-center justify-center rounded-full text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
                       selected
                         ? "bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
                         : `hover:bg-jade/10 dark:hover:bg-white/10 ${

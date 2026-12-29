@@ -31,6 +31,7 @@
   --lq-scrim: rgba(16, 46, 50, 0.45);
   --scrollbar-thumb: rgba(16, 46, 50, 0.28);
   --scrollbar-thumb-hover: rgba(0, 135, 101, 0.6);
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Quiet single-hue studio light + fine grain: premium backdrop with enough tone for glass to refract. */
@@ -94,6 +95,123 @@
   .app-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+@keyframes calendar-slide-next {
+  from {
+    opacity: 0.35;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes calendar-slide-prev {
+  from {
+    opacity: 0.35;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.calendar-slide-next {
+  animation: calendar-slide-next 180ms var(--ease-ios);
+}
+
+.calendar-slide-prev {
+  animation: calendar-slide-prev 180ms var(--ease-ios);
+}
+
+.popover-enter {
+  animation: popover-in 180ms var(--ease-ios);
+  transform-origin: top center;
+}
+
+.notice-in {
+  display: inline-block;
+  animation: notice-in 200ms var(--ease-ios);
+}
+
+/* Native dialog enter/exit using discrete transitions; instant fallback in older browsers. */
+.glass-dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition:
+    opacity 180ms ease-out,
+    transform 240ms var(--ease-ios),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+.glass-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .glass-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.glass-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.glass-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .glass-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-slide-next,
+  .calendar-slide-prev,
+  .popover-enter,
+  .notice-in {
+    animation: none;
+  }
+
+  .glass-dialog,
+  .glass-dialog::backdrop {
+    transition: none;
   }
 }
 

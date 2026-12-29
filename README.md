@@ -132,7 +132,7 @@ Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
 (`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
 studio-light gradient with fine grain so glass has tone and edges to refract.
 The All/Pending/Saved filter is a Base UI tablist whose active lens is a Liqui
-glass capsule travelling on `translate` only (260 ms spring-like ease, disabled
+glass capsule travelling on `translate` only (260 ms shared ease-out, disabled
 under reduced motion). Cards, dialogs (same glass recipe, showing the dimmed
 page through), auth/privacy screens, secondary/back buttons (header actions,
 Reset trigger, dialog cancel, Go to the grid, Try again, Back to SaveLoop) and
@@ -279,7 +279,7 @@ The authenticated app now has three small routes, still guarded to development o
 
 | Route | Behaviour |
 | --- | --- |
-| `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date (defaults to today in the selected time zone; past dates are disabled and rejected server-side) and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
+| `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date (defaults to today in the selected time zone, refreshes across midnight while open; past dates are disabled and rejected server-side) and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
 | `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/setup` when no initial challenge exists; anonymous visitors redirect to `/login`; pending accounts redirect to `/pending`. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
 | `/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
 
@@ -305,11 +305,14 @@ and dark mode. Currency options show the code and formatted unit; timezone optio
 show `Zone (GMT offset)`, filter by city, region, offset or aliases such as `In` →
 `Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and click-outside.
 Start date uses a themed `DatePicker` calendar with past days disabled (minimum is
-today in the selected time zone, recalculated when the time zone changes), keyboard
-navigation, and a hidden `YYYY-MM-DD` input; `validateChallengeSetup` rejects a past
-start date server-side. Currency formatting uses deterministic locales per supported
-currency to avoid server/client hydration mismatches, and date-only values are
-formatted in UTC.
+today in the selected time zone), keyboard navigation, and a hidden `YYYY-MM-DD` input.
+`SetupForm` re-checks the local date every 30 seconds and when the tab regains focus or
+visibility, so the picker, disabled days, default start date and "Runs …" preview roll
+over at midnight in the selected time zone. The default follows today until the user
+picks a date; a chosen date is kept unless today passes it. Changing Time zone runs the
+same check immediately. `validateChallengeSetup` rejects a past start date server-side.
+Currency formatting uses deterministic locales per supported currency to avoid
+server/client hydration mismatches, and date-only values are formatted in UTC.
 
 Verified locally on 2026-12-28 with 26 offline tests, two fresh disposable PostgreSQL
 databases (schema, RLS, commands and the concurrent same-slot race), lint and a
@@ -350,6 +353,11 @@ Prepared in code:
   highlights. Start date defaults to today in the chosen time zone, disables past
   days and is validated server-side. Verified field widths at 320px/390px and the
   picker/dropdown interactions locally; recheck on the physical iPhone after deployment.
+- Motion polish: shared `--ease-ios` curve, native dialog open/close via `dialog` +
+  `@starting-style`, popover fade-rise, calendar month slide, notice fade and subtle
+  press-scale feedback on controls. The progress bar animates `transform: scaleX`
+  instead of width, `prefers-reduced-motion` disables the motion, and money/count
+  figures use `tabular-nums` with slot numbers at an 11px minimum.
 - Loading polish: app pages render `AppHeader` and `AppFooter` immediately outside
   Suspense and stream the dynamic content behind a layout-matching skeleton instead of
   a blank “Checking your access…” screen. `/login` and `/pending` use a branded

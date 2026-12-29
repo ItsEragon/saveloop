@@ -23,7 +23,7 @@ export default function GlassPill({
       frost={danger ? 0.84 : 0.55}
       specular={danger ? 0.9 : undefined}
       dispersion={0}
-      className={`inline-flex max-w-full has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${danger ? DANGER_TINT : ""} ${className}`}
+      className={`inline-flex max-w-full transition-transform duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade motion-safe:has-[:active]:scale-[0.97] dark:has-[:focus-visible]:outline-mint ${danger ? DANGER_TINT : ""} ${className}`}
       contentClassName={
         contentClassName ??
         (danger

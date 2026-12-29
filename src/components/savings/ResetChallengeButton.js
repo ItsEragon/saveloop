@@ -22,7 +22,7 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="reset-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
+      className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
       <GlassSurface elevated className="w-full" contentClassName="p-6">
         <p className="text-sm font-semibold text-jade dark:text-mint">Empty challenge</p>

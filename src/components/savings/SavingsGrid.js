@@ -72,7 +72,7 @@ export default function SavingsGrid({ challenge, entries, canSave }) {
       </div>
 
       <div role="status" aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold text-jade dark:text-mint">
-        {notice}
+        {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
 
       {visibleSlots.length === 0 ? (
@@ -99,17 +99,17 @@ export default function SavingsGrid({ challenge, entries, canSave }) {
                 disabled={disabled}
                 aria-label={label}
                 onClick={() => openSlot(entry, slotNumber, amountMinor)}
-                className={`flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-2 text-center transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-not-allowed dark:focus-visible:outline-mint ${
+                className={`flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border px-1 py-2 text-center transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.96] disabled:cursor-not-allowed dark:focus-visible:outline-mint ${
                   entry
                     ? "border-jade bg-jade text-white hover:bg-deep-teal dark:border-mint dark:bg-mint dark:text-deep-teal dark:hover:bg-white"
                     : "border-deep-teal/15 bg-white text-deep-teal hover:border-jade hover:bg-jade/5 disabled:border-deep-teal/10 disabled:bg-white/60 disabled:text-deep-teal/45 disabled:hover:border-deep-teal/10 disabled:hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-mint dark:hover:bg-white/10 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-white/5"
                 }`}
               >
-                <span className="flex items-center gap-1 text-[10px] font-semibold leading-none opacity-85">
+                <span className="flex items-center gap-1 text-[11px] font-semibold leading-none tabular-nums opacity-85">
                   {entry ? <CheckIcon /> : null}
                   <span>{slotNumber}</span>
                 </span>
-                <span className="mt-1 text-[11px] font-bold leading-tight sm:text-xs">
+                <span className="mt-1 text-[11px] font-bold leading-tight tabular-nums sm:text-xs">
                   {formatMoney(amountMinor, challenge.currency)}
                 </span>
               </button>

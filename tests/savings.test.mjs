@@ -12,6 +12,7 @@ import {
   formatSavedDate,
   isValidDateString,
   localDateInTimeZone,
+  resolveStartDate,
 } from "../src/lib/savings/dates.js";
 import {
   challengeStatusCode,
@@ -116,6 +117,13 @@ test("challenge-local date respects midnight boundaries", () => {
     "2028-02-29",
   );
   assert.equal(formatSavedDate("2027-01-01", "en-IN"), "1 Jan 2027");
+});
+
+test("start date follows today until the user picks a date", () => {
+  assert.equal(resolveStartDate("2026-12-29", "2026-12-30", true), "2026-12-30");
+  assert.equal(resolveStartDate("2026-12-29", "2026-12-28", true), "2026-12-28");
+  assert.equal(resolveStartDate("2027-01-05", "2026-12-30", false), "2027-01-05");
+  assert.equal(resolveStartDate("2026-12-29", "2026-12-30", false), "2026-12-30");
 });
 
 test("challenge status distinguishes upcoming, active, past-due, completed and archived", () => {

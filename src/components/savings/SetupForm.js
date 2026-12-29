@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createChallengeAction } from "@/app/actions";
 import {
   SUPPORTED_CURRENCIES,
@@ -8,7 +8,12 @@ import {
   localeForCurrency,
 } from "@/lib/savings/currency";
 import { totalTargetMinor } from "@/lib/savings/calculations";
-import { localDateInTimeZone, endDateForStart, formatSavedDate } from "@/lib/savings/dates";
+import {
+  resolveStartDate,
+  localDateInTimeZone,
+  endDateForStart,
+  formatSavedDate,
+} from "@/lib/savings/dates";
 import { TextField } from "@/components/ui/fields";
 import DatePicker from "@/components/ui/DatePicker";
 import SearchableSelect from "@/components/ui/SearchableSelect";
@@ -30,13 +35,45 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
   const targetMinor = totalTargetMinor(100, 100, 365);
   const endDate = endDateForStart(startDate);
   const locale = localeForCurrency(currency);
-  const [minDate, setMinDate] = useState(defaults.startDate);
+  const [today, setToday] = useState(defaults.today);
+  const followsTodayRef = useRef(true);
+
+  useEffect(() => {
+    function syncToday() {
+      const nextToday = localDateInTimeZone(timezone);
+      if (nextToday === today) return;
+      setToday(nextToday);
+      setStartDate((current) =>
+        resolveStartDate(current, nextToday, followsTodayRef.current),
+      );
+    }
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") syncToday();
+    }
+    const intervalId = window.setInterval(syncToday, 30000);
+    window.addEventListener("focus", syncToday);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", syncToday);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [timezone, today]);
 
   function handleTimezoneChange(nextTimezone) {
     setTimezone(nextTimezone);
-    const nextMinDate = localDateInTimeZone(nextTimezone);
-    setMinDate(nextMinDate);
-    setStartDate((current) => (current < nextMinDate ? nextMinDate : current));
+    const nextToday = localDateInTimeZone(nextTimezone);
+    if (nextToday !== today) {
+      setToday(nextToday);
+      setStartDate((current) =>
+        resolveStartDate(current, nextToday, followsTodayRef.current),
+      );
+    }
+  }
+
+  function handleStartDateChange(nextDate) {
+    followsTodayRef.current = false;
+    setStartDate(nextDate);
   }
 
   return (
@@ -67,9 +104,9 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
           name="startDate"
           label="Start date"
           value={startDate}
-          minDate={minDate}
+          minDate={today}
           locale={locale}
-          onChange={setStartDate}
+          onChange={handleStartDateChange}
           error={errors.startDate}
         />
       </div>
@@ -87,7 +124,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
 
       <div className="rounded-2xl bg-jade/5 p-4 dark:bg-white/5">
         <p className="text-sm font-semibold text-jade dark:text-mint">Challenge preview</p>
-        <p className="mt-1 text-2xl font-bold tracking-tight">{formatMoney(targetMinor, currency)}</p>
+        <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatMoney(targetMinor, currency)}</p>
         <p className="mt-1 text-sm leading-relaxed opacity-75">
           365 slots from {formatMoney(100, currency)} to {formatMoney(36500, currency)}. Save in any order.
         </p>
@@ -108,7 +145,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
         type="submit"
         disabled={isPending}
         aria-busy={isPending}
-        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-full bg-jade px-5 font-semibold text-white shadow-sm transition hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-full bg-jade px-5 font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
       >
         {isPending ? "Creating challenge..." : "Create challenge"}
       </button>

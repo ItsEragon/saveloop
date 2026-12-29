@@ -31,6 +31,11 @@ export function endDateForStart(startDate) {
   return addDaysToDateString(startDate, 364);
 }
 
+export function resolveStartDate(currentStartDate, today, followsToday) {
+  if (followsToday || currentStartDate < today) return today;
+  return currentStartDate;
+}
+
 export function localDateInTimeZone(timeZone, date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,

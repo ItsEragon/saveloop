@@ -40,16 +40,16 @@ export default function RecordDialog({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="record-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
+      className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
       <GlassSurface elevated className="w-full" contentClassName="p-6">
-        <p className="text-sm font-semibold text-jade dark:text-mint">
+        <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
           Slot {slotNumber} · {formatMoney(amountMinor, currency)}
         </p>
         <h2 id="record-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
           Mark as saved?
         </h2>
-        <p className="mt-3 text-sm leading-relaxed opacity-75">
+        <p className="mt-3 text-sm leading-relaxed tabular-nums opacity-75">
           This records that you set aside {formatMoney(amountMinor, currency)} elsewhere.
           SaveLoop doesn&apos;t move money.
         </p>
@@ -75,7 +75,7 @@ export default function RecordDialog({
             type="submit"
             disabled={isPending}
             aria-busy={isPending}
-            className="min-h-12 cursor-pointer rounded-full bg-jade px-5 text-sm font-semibold text-white transition hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+            className="min-h-12 cursor-pointer rounded-full bg-jade px-5 text-sm font-semibold text-white transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
           >
             {isPending ? "Saving..." : "Mark as saved"}
           </button>

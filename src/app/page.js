@@ -85,13 +85,13 @@ async function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm opacity-70">Saved so far</p>
-            <p className="mt-1 text-4xl font-bold tracking-tight">
+            <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
               {formatMoney(summary.totalSavedMinor, challenge.currency)}
             </p>
           </div>
           <div className="text-right">
             <p className="text-sm opacity-70">Target</p>
-            <p className="mt-1 text-xl font-semibold">{formatMoney(summary.targetMinor, challenge.currency)}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{formatMoney(summary.targetMinor, challenge.currency)}</p>
           </div>
         </div>
         <div
@@ -103,7 +103,10 @@ async function Dashboard() {
           aria-valuetext={formatPercent(summary.percent)}
           className="mt-5 h-3 overflow-hidden rounded-full bg-deep-teal/10 dark:bg-white/10"
         >
-          <div className="h-full rounded-full bg-jade dark:bg-mint" style={{ width: `${summary.percent}%` }} />
+          <div
+            className="h-full w-full origin-left rounded-full bg-jade transition-transform duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
+            style={{ transform: `scaleX(${summary.percent / 100})` }}
+          />
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
@@ -114,7 +117,7 @@ async function Dashboard() {
           ].map(([label, value]) => (
             <div key={label} className="text-center">
               <dt className="text-xs font-medium opacity-65">{label}</dt>
-              <dd className="mt-1 text-base font-bold">{value}</dd>
+              <dd className="mt-1 text-base font-bold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>

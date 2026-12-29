@@ -20,14 +20,14 @@ export default function HistoryList({ challenge, entries }) {
   return (
     <>
       <div role="status" aria-live="polite" className="mt-2 min-h-6 text-sm font-semibold text-jade dark:text-mint">
-        {notice}
+        {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
       <GlassSurface contentClassName="px-4 sm:px-6">
         <ul className="divide-y divide-deep-teal/10 dark:divide-white/10">
           {entries.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div>
-                <p className="text-lg font-bold tracking-tight">{formatMoney(entry.amount_minor, challenge.currency)}</p>
+                <p className="text-lg font-bold tracking-tight tabular-nums">{formatMoney(entry.amount_minor, challenge.currency)}</p>
                 <p className="mt-0.5 text-sm opacity-70">
                   Slot {entry.slot_number} · Saved {formatSavedDate(entry.saved_on, locale)}
                 </p>
@@ -36,7 +36,7 @@ export default function HistoryList({ challenge, entries }) {
                 type="button"
                 onClick={() => openUndo(entry)}
                 aria-label={`Undo saved slot ${entry.slot_number}, ${formatMoney(entry.amount_minor, challenge.currency)}`}
-                className="min-h-11 cursor-pointer rounded-full border border-deep-teal/15 bg-white/80 px-4 text-sm font-semibold text-deep-teal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="min-h-11 cursor-pointer rounded-full border border-deep-teal/15 bg-white/80 px-4 text-sm font-semibold text-deep-teal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition duration-150 ease-[var(--ease-ios)] hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 Undo
               </button>
