@@ -25,12 +25,12 @@ export default function GlassPill({
       specular={danger ? 0.9 : undefined}
       dispersion={0}
       className={`inline-flex max-w-full transition-transform duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade motion-safe:has-[:active]:scale-[0.97] dark:has-[:focus-visible]:outline-mint ${danger ? DANGER_TINT : ""} ${className}`}
-      contentClassName={
+      contentClassName={`flex min-w-0 flex-auto items-center ${
         contentClassName ??
         (danger
           ? "transition-colors hover:bg-black/10 dark:hover:bg-white/10"
           : "transition-colors hover:bg-white/25 dark:hover:bg-white/10")
-      }
+      }`}
       {...props}
     >
       {children}

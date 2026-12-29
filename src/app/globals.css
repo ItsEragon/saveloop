@@ -8,11 +8,11 @@
   --color-jade: #008765;
   --color-mint: #42e5af;
   --color-gold: #ffb52b;
-  /* Keep in sync with src/config/radius.js (Liqui glass needs numeric props). */
+  /* Radius scale shared with src/config/radius.js; CSS pills are unbounded, Liqui uses numeric 999. */
   --radius-compact: 0.75rem;
   --radius-inset: 1rem;
   --radius-surface: 1.5rem;
-  --radius-pill: 9999px;
+  --radius-pill: calc(infinity * 1px);
 }
 
 /* Liqui's --lq-* tokens mapped to SaveLoop's palette for light mode. */

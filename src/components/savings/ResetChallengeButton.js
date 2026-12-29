@@ -2,8 +2,9 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { resetChallengeAction } from "@/app/actions";
+import DialogActions from "@/components/ui/DialogActions";
 import GlassPill from "@/components/ui/GlassPill";
-import { glassDangerItemClass, glassPillItemClass } from "@/components/ui/glassStyles";
+import { dialogDangerButtonClass, dialogGlassButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 const initialState = { ok: null, status: "idle", message: "" };
@@ -24,7 +25,7 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
       aria-labelledby="reset-dialog-title"
       className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
-      <GlassSurface elevated className="w-full" contentClassName="p-6">
+      <GlassSurface elevated className="w-full" contentClassName="p-5 sm:p-6">
         <p className="text-sm font-semibold text-jade dark:text-mint">Empty challenge</p>
         <h2 id="reset-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
           Reset this challenge?
@@ -38,14 +39,14 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
             {state.message}
           </p>
         ) : null}
-        <form action={formAction} className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <DialogActions action={formAction}>
           <input type="hidden" name="challengeId" value={challengeId} />
           <input type="hidden" name="expectedRevision" value={expectedRevision} />
           <GlassPill className="w-full sm:w-auto">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className={`${glassPillItemClass} min-h-12 px-5`}
+              className={dialogGlassButtonClass}
             >
               Keep challenge
             </button>
@@ -55,12 +56,12 @@ function ResetDialog({ challengeId, expectedRevision, onClose }) {
               type="submit"
               disabled={isPending}
               aria-busy={isPending}
-              className={`${glassDangerItemClass} min-h-12`}
+              className={dialogDangerButtonClass}
             >
               {isPending ? "Resetting..." : "Reset challenge"}
             </button>
           </GlassPill>
-        </form>
+        </DialogActions>
       </GlassSurface>
     </dialog>
   );
@@ -74,7 +75,7 @@ export default function ResetChallengeButton({ challengeId, expectedRevision }) 
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`${glassPillItemClass} min-h-11 px-4`}
+          className={glassPillButtonClass}
         >
           Reset challenge
         </button>

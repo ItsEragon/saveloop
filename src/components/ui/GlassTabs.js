@@ -20,6 +20,7 @@ export default function GlassTabs({
   items,
   label = "Filter",
   fluid = false,
+  linkScroll = false,
   className = "",
 }) {
   const isLinkMode = items.some((item) => item.href);
@@ -42,14 +43,14 @@ export default function GlassTabs({
       >
         {items.map((item) => {
           const content = (
-            <>
+            <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
               <span>{item.label}</span>
               {item.count !== undefined && item.count !== null ? (
                 <span className="text-[11px] font-semibold tabular-nums opacity-70 sm:text-xs">
                   {item.count}
                 </span>
               ) : null}
-            </>
+            </span>
           );
 
           return item.href ? (
@@ -57,7 +58,7 @@ export default function GlassTabs({
               key={item.value}
               value={item.value}
               nativeButton={false}
-              render={<Link href={item.href} scroll={false} />}
+              render={<Link href={item.href} scroll={linkScroll} />}
               className={tabClass}
             >
               {content}

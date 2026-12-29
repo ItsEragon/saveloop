@@ -1,5 +1,5 @@
 import GlassPill from "@/components/ui/GlassPill";
-import { glassPillItemClass } from "@/components/ui/glassStyles";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export default function LoadError({ retryHref = "/" }) {
@@ -11,7 +11,7 @@ export default function LoadError({ retryHref = "/" }) {
         </p>
       </GlassSurface>
       <GlassPill className="mt-5">
-        <a href={retryHref} className={`${glassPillItemClass} min-h-11 px-5`}>
+        <a href={retryHref} className={glassPillButtonClass}>
           Try again
         </a>
       </GlassPill>

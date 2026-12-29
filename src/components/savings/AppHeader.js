@@ -3,18 +3,19 @@ import { app } from "@/config/app";
 import { signOut } from "@/app/auth/actions";
 import BrandLogo from "@/components/ui/BrandLogo";
 import GlassPill from "@/components/ui/GlassPill";
-import { glassPillItemClass } from "@/components/ui/glassStyles";
+import GlassTabs from "@/components/ui/GlassTabs";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import SignOutButton from "@/components/ui/SignOutButton";
 
 const sections = [
   { key: "app", href: "/", label: "Dashboard" },
-  { key: "history", href: "/history", label: "History" },
   { key: "reports", href: "/reports", label: "Reports" },
+  { key: "history", href: "/history", label: "History" },
 ];
 
 export default function AppHeader({ active }) {
   const links = active === "setup" ? [] : sections.filter((section) => section.key !== active);
-  const linkClass = `${glassPillItemClass} min-h-11 px-3 sm:px-4`;
+  const linkClass = glassPillButtonClass;
 
   return (
     <header className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
@@ -47,15 +48,18 @@ export default function AppHeader({ active }) {
         </div>
       </div>
       {links.length ? (
-        <nav aria-label="Sections" className="mt-3 flex items-center gap-2 sm:hidden">
-          {links.map((section) => (
-            <GlassPill key={section.key} className="flex-1">
-              <Link href={section.href} className={`${linkClass} w-full`}>
-                {section.label}
-              </Link>
-            </GlassPill>
-          ))}
-        </nav>
+        <div className="mt-3 sm:hidden">
+          <GlassTabs
+            value={sections.some((section) => section.key === active) ? active : "app"}
+            items={sections.map((section) => ({
+              value: section.key,
+              label: section.label,
+              href: section.href,
+            }))}
+            label="Sections"
+            linkScroll
+          />
+        </div>
       ) : null}
     </header>
   );

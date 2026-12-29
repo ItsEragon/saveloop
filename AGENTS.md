@@ -106,6 +106,7 @@ Use framework-native routes; group route segments as appropriate. Keep calculati
 - Use locale-aware money formatting. Currency-neutral branding now; no assumptions about every user having INR or 2027 start date.
 - Prefer existing design tokens/components. Use responsive Tailwind and semantic controls; avoid replacing accessible controls with nonsemantic elements.
 - Avoid optimistic success unless it is visibly pending and rollback is handled. Simpler MVP: wait for confirmed database response, refetch and show status.
+- **Fixed UI acceptance rule (mandatory for every UI change):** test the new or changed UI at phone (320px and 390px), tablet (~768px), laptop (~1024–1280px) and desktop (~1440px+) widths before handoff or commit, in light and dark where the theme applies. Check alignment, text fit/wrapping, no horizontal overflow, consistent radius/spacing/tabs, keyboard focus, and full hit areas (the entire visible button/pill must be clickable, not only its label). Report the widths actually verified. Do not wait for the owner to remind you; do not call a UI change done until this pass is complete.
 
 ## 8. Testing and quality
 
@@ -117,7 +118,7 @@ Minimum test coverage or explicit manual checks:
 - Authenticated account isolation through actual RLS/API requests, not only UI.
 - Concurrent duplicate save, failed request, retry, expired session, two-device refresh.
 - Correct challenge-local date around midnight, dates before start and after end, completion and undo.
-- Mobile viewport and keyboard accessibility.
+- Responsive UI checks at 320px, 390px, ~768px, ~1024–1280px and 1440px+ plus keyboard accessibility for every UI change.
 - For reporting: unique saving days, streak breaks, month/year/quarter boundaries, partial periods, zero days remaining and undo recalculation.
 
 Do not run tests against production data. If external credentials or cloud resources are missing, test pure logic and local behaviour; document which integration tests remain unverified. No silent failure suppression or removing tests to force green builds.

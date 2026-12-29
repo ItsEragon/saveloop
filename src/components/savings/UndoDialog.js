@@ -4,8 +4,9 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { undoEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
+import DialogActions from "@/components/ui/DialogActions";
 import GlassPill from "@/components/ui/GlassPill";
-import { glassDangerItemClass, glassPillItemClass } from "@/components/ui/glassStyles";
+import { dialogDangerButtonClass, dialogGlassButtonClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 const initialState = { ok: null, status: "idle", close: false, message: "" };
@@ -43,7 +44,7 @@ export default function UndoDialog({
       aria-labelledby="undo-dialog-title"
       className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
     >
-      <GlassSurface elevated className="w-full" contentClassName="p-6">
+      <GlassSurface elevated className="w-full" contentClassName="p-5 sm:p-6">
         <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
           Slot {slotNumber} · {formatMoney(amountMinor, currency)}
         </p>
@@ -58,7 +59,7 @@ export default function UndoDialog({
             {state.message}
           </p>
         ) : null}
-        <form action={formAction} className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <DialogActions action={formAction}>
           <input type="hidden" name="challengeId" value={challengeId} />
           <input type="hidden" name="entryId" value={entryId} />
           <input type="hidden" name="expectedRevision" value={expectedRevision} />
@@ -66,7 +67,7 @@ export default function UndoDialog({
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className={`${glassPillItemClass} min-h-12 px-5`}
+              className={dialogGlassButtonClass}
             >
               Keep it saved
             </button>
@@ -76,12 +77,12 @@ export default function UndoDialog({
               type="submit"
               disabled={isPending}
               aria-busy={isPending}
-              className={`${glassDangerItemClass} min-h-12`}
+              className={dialogDangerButtonClass}
             >
               {isPending ? "Undoing..." : "Undo saving"}
             </button>
           </GlassPill>
-        </form>
+        </DialogActions>
       </GlassSurface>
     </dialog>
   );

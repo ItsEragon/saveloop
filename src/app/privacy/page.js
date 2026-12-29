@@ -2,7 +2,7 @@ import Link from "next/link";
 import { app } from "@/config/app";
 import BrandLogo from "@/components/ui/BrandLogo";
 import GlassPill from "@/components/ui/GlassPill";
-import { glassPillItemClass } from "@/components/ui/glassStyles";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export const metadata = { title: `Privacy — ${app.name}` };
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         </GlassSurface>
 
         <GlassPill className="mt-6">
-          <Link href="/" className={`${glassPillItemClass} min-h-11 px-5`}>
+          <Link href="/" className={glassPillButtonClass}>
             Back to {app.name}
           </Link>
         </GlassPill>

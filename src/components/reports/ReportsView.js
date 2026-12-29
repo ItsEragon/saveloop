@@ -14,7 +14,7 @@ import {
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import GlassTabs from "@/components/ui/GlassTabs";
-import { glassPillItemClass } from "@/components/ui/glassStyles";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import ProgressChart from "@/components/reports/ProgressChart";
 
 function reportsHref({ period, anchor, range = "all" }) {
@@ -130,7 +130,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         className="mt-6"
         contentClassName="p-5 sm:p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-jade dark:text-mint">Progress</p>
             <h2 id="progress-heading" className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
@@ -149,6 +149,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             }))}
             label="Chart range"
             fluid
+            className="w-full md:w-[300px]"
           />
         </div>
 
@@ -185,22 +186,15 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         className="mt-5"
         contentClassName="p-5 sm:p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-jade dark:text-mint">Period report</p>
-            <h2 id="period-heading" className="mt-1 text-2xl font-bold tracking-tight">
-              {periodLabel(period, anchor, locale)}
-            </h2>
-            <p className="mt-1 text-sm opacity-70">{coverageLabel}</p>
-          </div>
-          <GlassPill>
-            <a href={exportHref({ period, anchor })} download className={`${glassPillItemClass} min-h-11 px-4`}>
-              Export CSV
-            </a>
-          </GlassPill>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-jade dark:text-mint">Period report</p>
+          <h2 id="period-heading" className="mt-1 text-2xl font-bold tracking-tight">
+            {periodLabel(period, anchor, locale)}
+          </h2>
+          <p className="mt-1 text-sm opacity-70">{coverageLabel}</p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <GlassTabs
             value={period}
             items={REPORT_PERIODS.map((item) => ({
@@ -210,9 +204,15 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             }))}
             label="Report period"
             fluid
-            className="w-full sm:w-[360px]"
+            className="w-full md:w-[360px]"
           />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-end">
+            <GlassPill>
+              <a href={exportHref({ period, anchor })} download className={glassPillButtonClass}>
+                Export CSV
+              </a>
+            </GlassPill>
+            <div className="flex items-center gap-2">
             {navigation.previous ? (
               <GlassPill className="shrink-0">
                 <Link
@@ -255,6 +255,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
                 <PeriodChevron direction="next" />
               </span>
             )}
+            </div>
           </div>
         </div>
 

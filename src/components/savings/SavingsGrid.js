@@ -40,9 +40,9 @@ export default function SavingsGrid({ challenge, entries, canSave }) {
   });
 
   const filters = [
-    { value: "all", label: "All", count: challenge.slot_count },
     { value: "pending", label: "Pending", count: summary.remainingSlots },
     { value: "saved", label: "Saved", count: summary.completedSlots },
+    { value: "all", label: "All", count: challenge.slot_count },
   ];
 
   function openSlot(entry, slotNumber, amountMinor) {

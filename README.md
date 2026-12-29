@@ -131,7 +131,7 @@ Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
 `globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
 (`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
 studio-light gradient with fine grain so glass has tone and edges to refract.
-The All/Pending/Saved filter is a Base UI tablist whose active lens is a Liqui
+The Pending/Saved/All filter (All selected by default) is a Base UI tablist whose active lens is a Liqui
 glass capsule travelling on `translate` only (260 ms shared ease-out, disabled
 under reduced motion). Cards, dialogs (same glass recipe, showing the dimmed
 page through), auth/privacy screens, secondary/back buttons (header actions,
@@ -349,9 +349,11 @@ corners stay concentric with the outer pill and match the home dashboard filter.
 Calendar period navigation is URL-driven (`period`, `anchor`, `range`) so refresh and
 back navigation keep state. `/reports/export` returns the selected period's canonical
 entries as CSV with RLS-scoped auth and `private, no-store`; amounts are exact decimal
-strings, not floating-point math. Verified with lint and production build plus a
-synthetic visual pass at desktop, 390px and 320px in light/dark; dedicated reporting
-unit tests and full browser/iPhone interaction checks are deferred by owner request.
+strings, not floating-point math. Verified with lint, 53 Node tests (16 new reporting
+tests covering period boundaries, partial periods, averages, pace, chart series, undo
+recalculation and CSV parity) and a production build, plus a synthetic visual pass at
+desktop, 390px and 320px in light/dark. Signed-in browser click-through and physical
+iPhone interaction checks remain.
 
 ### Phase 3 deployment and MVP polish
 
@@ -379,6 +381,7 @@ Prepared in code:
   highlights. Start date defaults to today in the chosen time zone, disables past
   days and is validated server-side. Verified field widths at 320px/390px and the
   picker/dropdown interactions locally; recheck on the physical iPhone after deployment.
+- Glass control layout fixes: `GlassPill` inner content now stretches with stretched pills, so dialog buttons are centered and the entire visible pill is clickable. Mobile section navigation uses the shared full-width `GlassTabs` bar (matching the home filter lens) beneath the logo/sign-out row; tab labels and counts share a text baseline. Report `Export CSV` sits with the period prev/next arrows (stacked below `md`, inline at `md+`); Record/Undo/Reset dialogs share `DialogActions` with side-by-side equal-width buttons on mobile and right-aligned actions on wider screens; History Undo buttons are explicitly flex-centered. All standalone glass-pill actions (Sign out, desktop section links, Reset trigger, Export CSV, Try again, Go to the grid, Privacy back) share `glassPillButtonClass`: 44px min-height, 20px horizontal padding and 14px labels. The glass pill radius was restored to Liqui's original numeric `999` and the CSS pill token to `calc(infinity * 1px)` so the home lens is pixel-identical to the previous version. Verified at 320/390/640/768/1024/1280/1440px in light/dark; the mandatory responsive UI rule is recorded in `AGENTS.md`.
 - Motion polish: shared `--ease-ios` curve, native dialog open/close via `dialog` +
   `@starting-style`, popover fade-rise, calendar month slide, notice fade and subtle
   press-scale feedback on controls. The progress bar animates `transform: scaleX`
@@ -571,7 +574,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; backup/restore and deletion drills plus physical iPhone check pending)
-- [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented locally; reporting tests and browser/iPhone verification pending)
+- [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through and physical iPhone verification pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
