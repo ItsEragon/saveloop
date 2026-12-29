@@ -1,10 +1,13 @@
-import { app } from "@/config/app";
+import { app } from "../config/app.js";
 
 export default function manifest() {
   return {
+    id: "/",
     name: app.name,
     short_name: app.name,
     description: app.description,
+    lang: "en",
+    dir: "ltr",
     start_url: "/",
     scope: "/",
     display: "standalone",

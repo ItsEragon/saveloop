@@ -1,10 +1,16 @@
 import { app } from "@/config/app";
+import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 export const metadata = {
   title: app.name,
   description: app.description,
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: app.name,
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [
       { url: "/brand/saveloop/favicon.svg", type: "image/svg+xml" },
@@ -23,10 +29,23 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef3f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#061315" },
+  ],
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ServiceWorkerRegistrar />
+        {children}
+      </body>
     </html>
   );
 }
