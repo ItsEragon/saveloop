@@ -110,7 +110,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–060).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–061).
 
 ## Project layout
 
@@ -355,7 +355,7 @@ recalculation and CSV parity) and a production build, plus a synthetic visual pa
 desktop, 390px and 320px in light/dark. Signed-in browser click-through and physical
 iPhone interaction checks remain.
 
-### Phase 5 gamification slice 1 (local): streaks and saving calendar
+### Phase 5 gamification (local): streaks, milestones and budget planner
 
 `src/lib/savings/activity.js` derives streaks and the calendar heatmap directly
 from canonical entries. A saving day is any challenge-local date with at least one
@@ -369,6 +369,18 @@ navigation (`month=YYYY-MM`), exact accessible cell labels, a single-accent
 five-level scale, shared glass circle arrows and a two-column desktop/tablet layout.
 Verified with 7 new activity tests (60 total), lint/build and responsive checks at
 320/390/640/768/1024/1280/1440px in light/dark.
+
+Phase 5 slice 2 adds live-derived milestones and a budget planner. `milestones.js`
+defines eight versioned milestones (first saving, 10 entries, 7-day streak, slots
+301–365, and 25/50/75/100% of target); earned dates are derived chronologically from
+canonical entries, undo revokes them naturally, and no popup or persistence table is
+added yet. `suggestions.js` parses budget input exactly to minor units and greedily
+suggests distinct pending slots in descending amount order without auto-saving; the
+Next saving card shows up to 12 chips plus a “+N more slots” total and calm empty/error
+states. Both cards live on `/reports` using the shared glass surface, inset tiles,
+radius tokens and input field styling. Verified with 11 additional tests (71 total),
+lint/build and responsive checks at 320/390/640/768/1024/1280/1440px in light/dark
+including exact-fit, no-fit, invalid and large-budget planner states.
 
 ### Phase 3 deployment and MVP polish
 
@@ -590,7 +602,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; backup/restore and deletion drills plus physical iPhone check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
-- [ ] 5 Gamification: streaks and saving calendar (slice 1 implemented locally with 7 tests; milestones and budget suggestions remain; physical iPhone verification pending)
+- [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 
