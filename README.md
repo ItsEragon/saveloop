@@ -526,6 +526,34 @@ fixed challenge templates and multiple challenges:
   overflow. Signed-in live click-through of creating/extending challenges remains
   manual.
 
+### Phase 6 trust pages, Telegram support and enriched login
+
+- Public `/support`: FAQ plus a **Chat on Telegram** button pointing to
+  `https://t.me/itseragon` (`target="_blank"`, `rel="noopener noreferrer"`). Copy
+  explains Telegram is a separate service, SaveLoop does not store those chats, and
+  users should not send passwords or bank details. No feedback table, RPC, email
+  provider or migration was added.
+- Public `/terms`: plain-language beta terms (manual tracker/no financial advice,
+  account and acceptable use, data/export/deletion/inactivity, support via Telegram,
+  availability/as-is note). Owner review still recommended; not formal legal advice.
+- `/privacy` now covers Telegram support and links Privacy · Terms · Support.
+  One shared `AppFooter` (logo, tagline, 44px trust links and
+  `© <current year> SaveLoop · Made with ♥ for calmer saving.`) is used at the same
+  `max-w-5xl` width on every page — app pages, `/privacy`, `/terms`, `/support`,
+  `/login`/pending and the auth-disabled welcome screen. `PublicFooterLinks` is the
+  shared trust-link row inside that footer only; the login/welcome cards no longer
+  carry separate footer links. The same `AppHeader` (logo + avatar account menu) is
+  used on every app page and on `/privacy`, `/terms` and `/support` (`active="public"`),
+  so signed-in users get the account menu on legal/support pages too.
+- `/login` signed-out view is enriched with a short **How it works** list (choose a
+  duration, pick amounts at your pace, see progress), a manual-tracker/private note,
+  and trust links; pending/error/signed-in states remain compact. The pending screen
+  now points to Support to send the account ID.
+- Verification: 2 new public-page tests (85 total), lint and build pass. Temporary
+  previews/checks at 320/390/768/1024/1280/1440px in light/dark confirmed no overflow,
+  Telegram link attributes, 48px CTA, 44px trust links, FAQ count and login welcome
+  content. Temporary preview route removed.
+
 ### Phase 3 deployment and MVP polish
 
 Live deployment (2026-12-29): `https://saveloop.tecknoking.com` on Vercel
@@ -770,7 +798,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000300` applied to Mumbai with pg_cron cleanup and profile-name RPC, 83 tests; signed-in browser click-through for the new multi-challenge/template UI and backup v2, notifications, offline writes and public beta onboarding pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000400` applied to Mumbai with pg_cron cleanup; 85 tests; signed-in browser click-through for the multi-challenge/template UI and backup v2, owner terms review, rate-limit/monitoring/cost review, notifications and offline writes pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

@@ -103,7 +103,7 @@ export default function Page() {
       <Suspense fallback={<AppSkeleton width="narrow" variant="setup" />}>
         <NewChallenge />
       </Suspense>
-      <AppFooter width="narrow" />
+      <AppFooter />
     </div>
   );
 }

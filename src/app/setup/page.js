@@ -107,7 +107,7 @@ export default function Page() {
       <Suspense fallback={<AppSkeleton width="narrow" variant="setup" />}>
         <Setup />
       </Suspense>
-      <AppFooter width="narrow" />
+      <AppFooter />
     </div>
   );
 }
