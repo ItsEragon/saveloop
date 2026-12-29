@@ -25,7 +25,7 @@ async function History() {
   if (!challenge) redirect("/setup");
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-16 sm:px-6">
+    <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
         <div className="mt-2">
           <p className="text-sm font-semibold text-jade dark:text-mint">{challenge.name}</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
@@ -55,10 +55,10 @@ export default function Page() {
   return (
     <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
       <AppHeader active="history" />
-      <Suspense fallback={<AppSkeleton width="medium" variant="history" />}>
+      <Suspense fallback={<AppSkeleton width="wide" variant="history" />}>
         <History />
       </Suspense>
-      <AppFooter width="medium" />
+      <AppFooter width="wide" />
     </div>
   );
 }

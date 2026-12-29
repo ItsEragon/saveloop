@@ -13,5 +13,8 @@ select n.nspname as schema_name, c.relname as table_name, c.relrowsecurity as rl
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where n.nspname in ('public', 'private') and c.relkind = 'r'
-  and c.relname in ('profiles', 'challenges', 'savings_entries', 'beta_admissions', 'admission_events')
+  and c.relname in (
+    'profiles', 'challenges', 'savings_entries', 'beta_admissions', 'admission_events',
+    'account_deletion_requests', 'account_events'
+  )
 order by n.nspname, c.relname;

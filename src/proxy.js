@@ -56,6 +56,8 @@ export const config = {
     "/history",
     "/reports",
     "/reports/:path*",
+    "/settings",
+    "/settings/:path*",
     "/auth/callback",
   ],
 };

@@ -12,6 +12,10 @@ where p.pronamespace = 'public'::regnamespace
     'record_savings_entry',
     'undo_savings_entry',
     'reset_empty_initial_challenge',
+    'restore_savings_backup',
+    'request_account_deletion',
+    'cancel_account_deletion',
+    'get_account_deletion_status',
     'is_admitted'
   )
 order by p.proname;

@@ -15,7 +15,7 @@ begin
 end;
 $$;
 
-insert into auth.users values
+insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000001'),
   ('00000000-0000-0000-0000-000000000002');
 

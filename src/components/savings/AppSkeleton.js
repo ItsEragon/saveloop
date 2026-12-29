@@ -46,6 +46,19 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
     );
   }
 
+  if (variant === "settings") {
+    return (
+      <main aria-busy="true" className={`mx-auto w-full ${widthClass} px-4 pb-16 pt-2 sm:px-6`}>
+        <p role="status" className="sr-only">Loading account settings...</p>
+        <Bar className="h-4 w-20" />
+        <Bar className="mt-3 h-9 w-56 max-w-full" />
+        <Bar className="mt-3 h-4 w-72 max-w-full" />
+        <div aria-hidden="true" className="mt-6 h-40 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+        <div aria-hidden="true" className="mt-5 h-64 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+      </main>
+    );
+  }
+
   if (variant === "history") {
     return (
       <main aria-busy="true" className={`mx-auto w-full ${widthClass} px-4 pb-16 sm:px-6`}>

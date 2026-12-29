@@ -10,12 +10,14 @@ import {
   summarizeChallenge,
 } from "@/lib/savings/calculations";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
+import { formatAccountDate, loadAccountDeletionStatus } from "@/lib/savings/account";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
+import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import GlassSurface from "@/components/ui/GlassSurface";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
@@ -31,8 +33,15 @@ async function Dashboard() {
   const { client, userId, email } = await requirePageAccess();
   let challenge;
   let entries;
+  let deletion;
   try {
-    ({ challenge, entries } = await loadInitialChallengeWithEntries(client, userId));
+    const [loaded, deletionStatus] = await Promise.all([
+      loadInitialChallengeWithEntries(client, userId),
+      loadAccountDeletionStatus(client),
+    ]);
+    challenge = loaded.challenge;
+    entries = loaded.entries;
+    deletion = deletionStatus;
   } catch {
     return <LoadError retryHref="/" />;
   }
@@ -42,6 +51,9 @@ async function Dashboard() {
   const today = localDateInTimeZone(challenge.timezone);
   const statusCode = challengeStatusCode(challenge, today, summary.completedSlots);
   const locale = localeForCurrency(challenge.currency);
+  const purgeDate = deletion.scheduled
+    ? formatAccountDate(deletion.purgeAfter, { timezone: challenge.timezone, locale })
+    : null;
   const canSave = !challenge.archived_at
     && today >= challenge.start_date
     && summary.completedSlots < challenge.slot_count;
@@ -74,6 +86,31 @@ async function Dashboard() {
           {statusLabel}
         </span>
       </section>
+
+      {deletion.scheduled ? (
+        <GlassSurface
+          role="region"
+          aria-labelledby="deletion-notice-heading"
+          blur={1}
+          refraction={50}
+          bezel={14}
+          frost={0.42}
+          className="mt-5"
+          contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
+        >
+          <div className="min-w-0 flex-1 basis-64">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-300">Scheduled deletion</p>
+            <h2 id="deletion-notice-heading" className="mt-1 text-base font-bold">
+              Account scheduled for deletion
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed opacity-75">
+              Your account and data will be deleted on {purgeDate}. Signing in does not cancel deletion.
+              Keep your account to remove the scheduled deletion.
+            </p>
+          </div>
+          <KeepAccountButton />
+        </GlassSurface>
+      ) : null}
 
       <GlassSurface
         role="region"

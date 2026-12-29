@@ -42,8 +42,16 @@ export default function PrivacyPage() {
 
           <h2 className="mt-6 text-lg font-bold">Your choices</h2>
           <p className="mt-2 text-sm leading-relaxed opacity-80">
-            During the private beta, contact the person who invited you to request a copy of your data or
-            account deletion. Signing out clears the session on this device but keeps your saved records.
+            In Account &amp; data you can download a JSON backup or request account deletion. Deleting your
+            account starts a 30-day grace period: signing in again and choosing Keep my account cancels
+            deletion. After 30 days your account, profile, challenge and saved entries are permanently
+            deleted, along with your admission row. Private audit rows keep only your random account ID
+            and the action taken. Signing out clears the session on this device but keeps your saved
+            records.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed opacity-80">
+            Empty accounts with no challenge are removed after 6 months without signing in. If you delete
+            your account, download a backup first if you may want to restore your challenge later.
           </p>
         </GlassSurface>
 

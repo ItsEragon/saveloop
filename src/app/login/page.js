@@ -16,7 +16,7 @@ async function Login({ searchParams }) {
   }
   if (state === "signed-in") redirect("/");
   if (state === "pending") redirect("/pending");
-  const reason = ["cancelled", "callback", "unavailable"].includes(error)
+  const reason = ["cancelled", "callback", "unavailable", "scheduled"].includes(error)
     ? error
     : undefined;
   return <AuthScreen error={state === "anonymous" ? reason : state} />;

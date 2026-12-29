@@ -406,6 +406,49 @@ HTTPS origin the owner installed SaveLoop on a physical iPhone 16 from Safari
 confirmed the branded offline fallback appears in Airplane Mode. Chrome on iOS does
 not offer standalone PWA installation; Safari is the iPhone install path.
 
+### Phase 6 account data controls (slice 2): backup, restore and deletion grace
+
+`/settings` (Account & data, linked from the footer) provides self-service controls:
+
+- **Download backup**: `/settings/export` downloads a versioned JSON document
+  (`saveloop-backup` v1) containing the profile preferences, the initial challenge
+  metadata and all entries with their original `saved_on`/`created_at` timestamps.
+- **Restore**: upload that JSON on `/settings` or via the setup link when the signed-in
+  account has no challenge. Restore only works into an empty account and never merges
+  or overwrites existing data. `restore_savings_backup(jsonb)` validates the
+  format/template/slots/amounts/timestamps and atomically creates the profile,
+  challenge and entries through a restore-only trigger mode; direct table writes stay
+  revoked. Historical saving dates and timestamps are preserved so reports, streaks
+  and milestones stay accurate.
+- **Delete account**: `request_account_deletion()` schedules deletion 30 days later
+  and signs the browser out with a login notice. Signing in during the grace period
+  still shows all progress, with a scheduled-deletion notice on Dashboard, Setup and
+  Account & data and an explicit **Keep my account** button (`cancel_account_deletion`)
+  so signing in to export a backup does not silently cancel deletion. After 30 days
+  `private.purge_due_account_deletions()` removes the auth user, cascading profiles,
+  challenges, entries, admissions and the pending request; private `account_events`
+  retain only the random account ID, action and timestamp.
+- **Inactive empty-account cleanup**: `private.purge_inactive_empty_accounts()` removes
+  accounts with no challenge and no recent sign-in after 6 months; accounts with
+  challenges/savings data are never auto-deleted for inactivity. Accounts already
+  scheduled for deletion are excluded from this cleanup.
+
+Migration `20261229000100_backup_restore_account_lifecycle.sql` is applied to Mumbai.
+`pg_cron` is enabled with daily job `saveloop-account-cleanup` at 03:15 UTC calling
+`private.run_account_cleanup()`. Private tables have RLS and no client grants; the
+four new public RPCs are `security definer`, empty `search_path`, EXECUTE limited to
+`authenticated`. `privacy` explains the 30-day deletion grace, audit retention and
+6-month empty-account cleanup. Local verification: 3 backup-format tests (76 total),
+disposable PostgreSQL account tests on both fresh databases, lint and production
+build pass. Hosted Mumbai verification confirmed migration/cron metadata and a
+rolled-back transaction exercising restore with historical dates, deletion
+request/cancel and due purge on the real auth schema. Temporary preview checks covered
+`/settings` states (challenge present, empty/restore form, scheduled deletion) and the
+History and Settings wide-layout alignment at 320/390/768/1024/1280/1440px in
+light/dark. Signed-in
+browser click-through for backup download/upload, schedule deletion and Keep my
+account remains manual.
+
 ### Phase 3 deployment and MVP polish
 
 Live deployment (2026-12-29): `https://saveloop.tecknoking.com` on Vercel
@@ -551,9 +594,11 @@ Configuration and Google OAuth together, then redeploy.
 
 #### Data safety before inviting friends
 
-There are **no backup/export/restore controls inside the SaveLoop UI**. During the
-private beta these are owner-only Supabase operations; do not expose database restore
-in the app.
+Users now have self-service **Account & data** controls at `/settings`: download a
+JSON backup, restore it into an empty account, or request deletion with a 30-day
+**Keep my account** grace period. Owner-operated database backup/restore remains a
+separate full-project recovery operation; never expose destructive database restore
+in the app. User restore uses only the user's own JSON backup file.
 
 1. **Test cross-device persistence:** use the same approved account on iPhone and
    Windows, reload both, save and undo an entry, and confirm totals match.
@@ -572,17 +617,17 @@ in the app.
    Auth export available on your plan. Check the Supabase dashboard backup/restore
    features for your current project and plan; do not assume automatic backups exist.
    Store dumps encrypted/private, never in Git or chat.
-3. **Restore drill:** restore the backup into a separate disposable Supabase project
-   (never over live data) and verify `profiles`, `challenges`, `savings_entries`,
+3. **Restore drill:** restore the full data dump into a separate disposable Supabase
+   project (never over live data) and verify `profiles`, `challenges`, `savings_entries`,
    `beta_admissions` counts/ownership and that RLS still blocks another user. Only
-   then treat the backup as recoverable. For owner-assisted deletion during private
-   beta, delete the user in Supabase Authentication → Users (or an authorized SQL
-   operation) and verify the FKs cascade through `profiles`, `challenges`,
-   `savings_entries` and `beta_admissions`; private `admission_events` remain. Test
-   with a disposable account before using on a friend.
+   then treat the operator backup as recoverable; this is separate from a user's
+   JSON backup restore into an empty account. The account deletion cascade drill was
+   completed on Mumbai (deleting a test user removed its profile, challenge, entries
+   and admission while retaining private audit rows), and self-service scheduled
+   deletion/purge is covered by the new account tests and hosted rollback check.
 4. **Privacy/support:** confirm the `/privacy` notice, feedback/support contact and
-   monitoring/error logs are adequate for the invited cohort. Self-service
-   export/deletion and public terms remain for a later release.
+   monitoring/error logs are adequate for the invited cohort. Public terms and
+   broader beta onboarding remain for a later release.
 
 ### Supabase CLI workflow
 
@@ -644,10 +689,10 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 1.5 Invite enforcement and isolation tests (local, hosted migration and two-account API verified)
 - [x] 1.6 Atomic commands and foundation verification (local, hosted migration and live RPC verified)
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
-- [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks passed; backup/restore and deletion drills plus authenticated iPhone flow pending)
+- [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; 2 PWA tests; notifications, offline writes, public beta onboarding/export/deletion pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; slice 2 migration applied to Mumbai with pg_cron cleanup, 76 tests; signed-in browser click-through for backup download/upload and deletion grace, notifications, offline writes and public beta onboarding pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

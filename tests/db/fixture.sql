@@ -1,6 +1,10 @@
 -- Local stand-ins only. Supabase owns the real auth schema and roles.
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (
+  id uuid primary key,
+  last_sign_in_at timestamptz,
+  created_at timestamptz default statement_timestamp()
+);
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$;

@@ -11,6 +11,7 @@ const messages = {
   setup: "Check the app configuration: Supabase URL/key, SAVELOOP_APP_ORIGIN and SAVELOOP_AUTH_ENABLED.",
   revocation: "You're signed out here, but we couldn't confirm session revocation with Supabase.",
   logout: "We couldn't confirm sign-out. Please retry before leaving this device.",
+  scheduled: "Your account is scheduled for deletion in 30 days. Sign in again before then and choose Keep my account to cancel.",
 };
 
 export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
