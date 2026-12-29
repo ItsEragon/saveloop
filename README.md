@@ -382,6 +382,31 @@ radius tokens and input field styling. Verified with 11 additional tests (71 tot
 lint/build and responsive checks at 320/390/640/768/1024/1280/1440px in light/dark
 including exact-fit, no-fit, invalid and large-budget planner states.
 
+### Account avatar menu and display name
+
+The header's top-right account entry is a 44px circular avatar button (initial
+from the saved display name or Google name, or a generic person icon) that opens a
+Base UI Menu glass popover with the name, email, **Account settings** link and
+**Sign out**. The standalone Sign out pill and footer Account link were removed;
+the single avatar entry replaces them on mobile and desktop.
+
+Display name is optional and non-unique: `profiles.display_name` wins, then Google
+`given_name` or the first word of `full_name`/`name`. The Dashboard eyebrow greets
+with **Welcome back, {name}** when available, falling back to **Savings challenge**.
+Account settings has a Profile card with the email and a display-name form; saving
+calls `update_profile_display_name(text)` (migration `20261229000200`, applied to
+Mumbai), which normalizes whitespace, allows clearing, caps at 80 characters and
+keeps direct table writes revoked. Unique usernames were intentionally skipped for
+this private tracker.
+
+Verified with 4 new account helper tests (80 total), lint/build, disposable
+PostgreSQL account tests and a hosted rolled-back RPC check. Temporary previews
+(removed) checked avatar menu, profile card, menu open/close, keyboard arrows and
+Escape focus return, and widths 320/390/768/1024/1280/1440px in light/dark with no
+overflow; menu items and trigger are 44px, menu stays inside the viewport at 320px,
+footer no longer has the hidden Account link. Signed-in browser check of saving a
+display name and the Dashboard greeting remains manual.
+
 ### Phase 6 PWA slice 1: installable shell and offline fallback
 
 The manifest now includes a stable `id: "/"`, language/direction and the existing
@@ -408,7 +433,8 @@ not offer standalone PWA installation; Safari is the iPhone install path.
 
 ### Phase 6 account data controls (slice 2): backup, restore and deletion grace
 
-`/settings` (Account & data, linked from the footer) provides self-service controls:
+`/settings` (Account settings, opened from the account avatar menu in the header) provides
+self-service controls:
 
 - **Download backup**: `/settings/export` downloads a versioned JSON document
   (`saveloop-backup` v1) containing the profile preferences, the initial challenge
@@ -423,7 +449,7 @@ not offer standalone PWA installation; Safari is the iPhone install path.
 - **Delete account**: `request_account_deletion()` schedules deletion 30 days later
   and signs the browser out with a login notice. Signing in during the grace period
   still shows all progress, with a scheduled-deletion notice on Dashboard, Setup and
-  Account & data and an explicit **Keep my account** button (`cancel_account_deletion`)
+  Account settings and an explicit **Keep my account** button (`cancel_account_deletion`)
   so signing in to export a backup does not silently cancel deletion. After 30 days
   `private.purge_due_account_deletions()` removes the auth user, cascading profiles,
   challenges, entries, admissions and the pending request; private `account_events`
@@ -594,9 +620,10 @@ Configuration and Google OAuth together, then redeploy.
 
 #### Data safety before inviting friends
 
-Users now have self-service **Account & data** controls at `/settings`: download a
-JSON backup, restore it into an empty account, or request deletion with a 30-day
-**Keep my account** grace period. Owner-operated database backup/restore remains a
+Users now have self-service **Account settings** controls at `/settings`, opened from
+the avatar menu in the header: update a display name, download a JSON backup, restore
+it into an empty account, or request deletion with a 30-day **Keep my account** grace
+period. Owner-operated database backup/restore remains a
 separate full-project recovery operation; never expose destructive database restore
 in the app. User restore uses only the user's own JSON backup file.
 
@@ -692,7 +719,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; slice 2 migration applied to Mumbai with pg_cron cleanup, 76 tests; signed-in browser click-through for backup download/upload and deletion grace, notifications, offline writes and public beta onboarding pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; slice 2 migrations applied to Mumbai with pg_cron cleanup and profile-name RPC, 80 tests; signed-in browser click-through for name save/greeting, backup download/upload and deletion grace, notifications, offline writes and public beta onboarding pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

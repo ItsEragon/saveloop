@@ -182,6 +182,36 @@ begin
 end;
 $$;
 
+set local request.jwt.claim.sub = 'a1000000-0000-0000-0000-000000000005';
+
+do $$
+declare
+  result jsonb;
+begin
+  assert not exists (select 1 from public.profiles where id = auth.uid());
+  result := public.update_profile_display_name('  Asha   Kumari  ');
+  assert result->>'status' = 'updated';
+  assert result->>'display_name' = 'Asha Kumari';
+  assert (
+    select display_name = 'Asha Kumari' and preferred_currency = 'INR'
+      and timezone = 'Asia/Kolkata'
+    from public.profiles where id = auth.uid()
+  );
+
+  result := public.update_profile_display_name('   ');
+  assert result->>'status' = 'updated';
+  assert result->'display_name' = 'null'::jsonb;
+  assert (select display_name is null from public.profiles where id = auth.uid());
+
+  begin
+    perform public.update_profile_display_name(repeat('a', 81));
+    raise exception 'Unexpected long display name';
+  exception when invalid_parameter_value then null;
+  end;
+  assert (select display_name is null from public.profiles where id = auth.uid());
+end;
+$$;
+
 set local request.jwt.claim.sub = 'a1000000-0000-0000-0000-000000000006';
 
 do $$
@@ -201,6 +231,12 @@ begin
     raise exception 'Unexpected unapproved status';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.update_profile_display_name('Nope');
+    raise exception 'Unexpected unapproved display name update';
+  exception when insufficient_privilege then null;
+  end;
+  assert not exists (select 1 from public.profiles where id = auth.uid());
 end;
 $$;
 
@@ -218,6 +254,11 @@ begin
   begin
     perform public.request_account_deletion();
     raise exception 'Unexpected anonymous deletion request';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.update_profile_display_name('Nope');
+    raise exception 'Unexpected anonymous display name update';
   exception when insufficient_privilege then null;
   end;
 end;
@@ -299,7 +340,8 @@ begin
     'public.restore_savings_backup(jsonb)',
     'public.request_account_deletion()',
     'public.cancel_account_deletion()',
-    'public.get_account_deletion_status()'
+    'public.get_account_deletion_status()',
+    'public.update_profile_display_name(text)'
   ] loop
     assert (select prosecdef from pg_proc where oid = to_regprocedure(fn));
     assert (

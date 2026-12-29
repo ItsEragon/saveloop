@@ -21,3 +21,37 @@ export function formatAccountDate(value, { timezone = DEFAULT_TIMEZONE, locale =
   if (Number.isNaN(date.getTime())) return "";
   return formatSavedDate(localDateInTimeZone(timezone, date), locale);
 }
+
+export function normalizeDisplayName(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+function userMetadataOf(userMetadata) {
+  return userMetadata && typeof userMetadata === "object" ? userMetadata : {};
+}
+
+export function getAccountName({ displayName, userMetadata } = {}) {
+  const chosen = normalizeDisplayName(displayName);
+  if (chosen) return chosen;
+  const meta = userMetadataOf(userMetadata);
+  const given = normalizeDisplayName(meta.given_name);
+  if (given) return given;
+  return normalizeDisplayName(meta.full_name) || normalizeDisplayName(meta.name);
+}
+
+export function getGreetingName({ displayName, userMetadata } = {}) {
+  const chosen = normalizeDisplayName(displayName);
+  if (chosen) return chosen;
+  const meta = userMetadataOf(userMetadata);
+  const given = normalizeDisplayName(meta.given_name);
+  if (given) return given;
+  const full = normalizeDisplayName(meta.full_name) || normalizeDisplayName(meta.name);
+  return full ? normalizeDisplayName(full.split(/\s+/)[0]) : "";
+}
+
+export function getNameInitial(name) {
+  const normalized = normalizeDisplayName(name);
+  if (!normalized) return "";
+  return Array.from(normalized)[0].toLocaleUpperCase();
+}

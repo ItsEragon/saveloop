@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadInitialChallengeWithEntries } from "@/lib/savings/data";
+import { loadInitialChallengeWithEntries, loadProfile } from "@/lib/savings/data";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import {
   challengeStatusCode,
@@ -10,7 +10,7 @@ import {
   summarizeChallenge,
 } from "@/lib/savings/calculations";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
-import { formatAccountDate, loadAccountDeletionStatus } from "@/lib/savings/account";
+import { formatAccountDate, getGreetingName, loadAccountDeletionStatus } from "@/lib/savings/account";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
@@ -30,23 +30,27 @@ const statusLabels = {
 };
 
 async function Dashboard() {
-  const { client, userId, email } = await requirePageAccess();
+  const { client, userId, email, userMetadata } = await requirePageAccess();
   let challenge;
   let entries;
   let deletion;
+  let profile;
   try {
-    const [loaded, deletionStatus] = await Promise.all([
+    const [loaded, deletionStatus, profileRow] = await Promise.all([
       loadInitialChallengeWithEntries(client, userId),
       loadAccountDeletionStatus(client),
+      loadProfile(client, userId),
     ]);
     challenge = loaded.challenge;
     entries = loaded.entries;
     deletion = deletionStatus;
+    profile = profileRow;
   } catch {
     return <LoadError retryHref="/" />;
   }
   if (!challenge) redirect("/setup");
 
+  const greetingName = getGreetingName({ displayName: profile?.display_name, userMetadata });
   const summary = summarizeChallenge(challenge, entries);
   const today = localDateInTimeZone(challenge.timezone);
   const statusCode = challengeStatusCode(challenge, today, summary.completedSlots);
@@ -76,7 +80,9 @@ async function Dashboard() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-jade dark:text-mint">Savings challenge</p>
+          <p className="text-sm font-semibold text-jade dark:text-mint">
+            {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
+          </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
           <p className="mt-2 text-sm opacity-70">
             {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}

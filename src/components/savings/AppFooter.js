@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { app } from "@/config/app";
-import { isAuthEnabled } from "@/lib/auth/config";
 import BrandLogo from "@/components/ui/BrandLogo";
 
 const widths = {
@@ -10,7 +9,6 @@ const widths = {
 };
 
 export default function AppFooter({ width = "wide" }) {
-  const showAccount = isAuthEnabled();
   return (
     <footer className={`mx-auto w-full ${widths[width] ?? widths.wide} px-4 pb-10 text-center sm:px-6`}>
       <div className="border-t border-deep-teal/10 pt-5 dark:border-white/10">
@@ -29,17 +27,6 @@ export default function AppFooter({ width = "wide" }) {
           >
             Privacy note
           </Link>
-          {showAccount ? (
-            <>
-              {" "}&middot;{" "}
-              <Link
-                href="/settings"
-                className="rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
-              >
-                Account &amp; data
-              </Link>
-            </>
-          ) : null}
         </p>
       </div>
     </footer>

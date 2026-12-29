@@ -16,6 +16,7 @@ where p.pronamespace = 'public'::regnamespace
     'request_account_deletion',
     'cancel_account_deletion',
     'get_account_deletion_status',
+    'update_profile_display_name',
     'is_admitted'
   )
 order by p.proname;

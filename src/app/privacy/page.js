@@ -30,8 +30,9 @@ export default function PrivacyPage() {
 
           <h2 className="mt-7 text-lg font-bold">What is stored</h2>
           <p className="mt-2 text-sm leading-relaxed opacity-80">
-            Your Google email and Supabase user ID, challenge settings, optional display preferences and
-            the savings entries you confirm. Authentication cookies keep you signed in on this device.
+            Your Google email and Supabase user ID, optional display name and preferences, challenge
+            settings and the savings entries you confirm. Authentication cookies keep you signed in on
+            this device.
           </p>
 
           <h2 className="mt-6 text-lg font-bold">How it is used</h2>
@@ -42,8 +43,9 @@ export default function PrivacyPage() {
 
           <h2 className="mt-6 text-lg font-bold">Your choices</h2>
           <p className="mt-2 text-sm leading-relaxed opacity-80">
-            In Account &amp; data you can download a JSON backup or request account deletion. Deleting your
-            account starts a 30-day grace period: signing in again and choosing Keep my account cancels
+            In Account settings (from the avatar menu in the header) you can update your display name,
+            download a JSON backup or request account deletion. Deleting your account starts a 30-day
+            grace period: signing in again and choosing Keep my account cancels
             deletion. After 30 days your account, profile, challenge and saved entries are permanently
             deleted, along with your admission row. Private audit rows keep only your random account ID
             and the action taken. Signing out clears the session on this device but keeps your saved

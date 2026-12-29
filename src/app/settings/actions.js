@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActionAccess } from "@/lib/auth/session";
+import { normalizeDisplayName } from "@/lib/savings/account";
 import { MAX_BACKUP_BYTES, parseBackupText } from "@/lib/savings/backup";
 
 function rpcFailureMessage(error, fallback) {
@@ -96,6 +97,57 @@ export async function restoreBackupAction(previousState, formData) {
     ok: false,
     status: "error",
     message: "We could not restore that backup. Nothing was changed. Try again.",
+  };
+}
+
+export async function updateDisplayNameAction(previousState, formData) {
+  const { client } = await requireActionAccess();
+  const raw = formData.get("displayName");
+  if (typeof raw !== "string") {
+    return { ok: false, status: "invalid", message: "Enter a display name of 80 characters or fewer." };
+  }
+  const trimmed = raw.replace(/\s+/g, " ").trim();
+  if (trimmed.length > 80) {
+    return { ok: false, status: "invalid", message: "Use 80 characters or fewer for your display name." };
+  }
+  const displayName = normalizeDisplayName(trimmed);
+
+  let result;
+  try {
+    result = await client.rpc("update_profile_display_name", { p_display_name: displayName });
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not reach SaveLoop. Your display name was not changed. Try again.",
+    };
+  }
+  if (result.error) {
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
+    if (result.error.code === "22023" || result.error.code === "22P02") {
+      return { ok: false, status: "invalid", message: "Use 80 characters or fewer for your display name." };
+    }
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not save your display name. Nothing was changed. Try again.",
+    };
+  }
+  if (result.data?.status !== "updated") {
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not save your display name. Nothing was changed. Try again.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/settings");
+  return {
+    ok: true,
+    status: "saved",
+    message: "Display name saved.",
+    displayName: result.data.display_name ?? "",
   };
 }
 

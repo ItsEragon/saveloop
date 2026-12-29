@@ -1,11 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { app } from "@/config/app";
-import { signOut } from "@/app/auth/actions";
+import AccountMenu from "@/components/savings/AccountMenu";
 import BrandLogo from "@/components/ui/BrandLogo";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassTabs from "@/components/ui/GlassTabs";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
-import SignOutButton from "@/components/ui/SignOutButton";
 
 const sections = [
   { key: "app", href: "/", label: "Dashboard" },
@@ -44,9 +44,16 @@ export default function AppHeader({ active }) {
               ))}
             </nav>
           ) : null}
-          <form action={signOut}>
-            <SignOutButton />
-          </form>
+          <Suspense
+            fallback={(
+              <div
+                aria-hidden="true"
+                className="size-11 animate-pulse rounded-pill border border-deep-teal/10 bg-white/60 motion-reduce:animate-none dark:border-white/10 dark:bg-white/10"
+              />
+            )}
+          >
+            <AccountMenu />
+          </Suspense>
         </div>
       </div>
       {links.length ? (

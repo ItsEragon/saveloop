@@ -2,13 +2,20 @@ import Link from "next/link";
 import { formatAccountDate } from "@/lib/savings/account";
 import { localeForCurrency } from "@/lib/savings/currency";
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
+import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
-export default function SettingsView({ challenge, profile, deletion = { scheduled: false, purgeAfter: null } }) {
+export default function SettingsView({
+  challenge,
+  profile,
+  deletion = { scheduled: false, purgeAfter: null },
+  email = "",
+  googleName = "",
+}) {
   const timezone = challenge?.timezone ?? profile?.timezone ?? "UTC";
   const locale = challenge ? localeForCurrency(challenge.currency) : "en-IN";
   const purgeDate = deletion.scheduled
@@ -19,9 +26,9 @@ export default function SettingsView({ challenge, profile, deletion = { schedule
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
         <p className="text-sm font-semibold text-jade dark:text-mint">Account</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Account &amp; data</h1>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Account settings</h1>
         <p className="mt-2 text-sm opacity-70">
-          Download a backup, restore a challenge, or delete your account.
+          Update your profile, download a backup, restore a challenge, or delete your account.
         </p>
       </section>
 
@@ -43,6 +50,23 @@ export default function SettingsView({ challenge, profile, deletion = { schedule
           <KeepAccountButton className="mt-4" />
         </GlassSurface>
       ) : null}
+
+      <GlassSurface
+        role="region"
+        aria-labelledby="profile-heading"
+        className="mt-5"
+        contentClassName="p-5 sm:p-6"
+      >
+        <p className="text-sm font-semibold text-jade dark:text-mint">Profile</p>
+        <h2 id="profile-heading" className="mt-1 text-2xl font-bold tracking-tight">
+          Your account
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed opacity-75">
+          Signed in as <span className="font-semibold break-all">{email || "your Google account"}</span>.
+          Your display name appears in the account menu and dashboard greeting.
+        </p>
+        <DisplayNameForm initialName={profile?.display_name ?? ""} googleName={googleName} />
+      </GlassSurface>
 
       <GlassSurface
         role="region"

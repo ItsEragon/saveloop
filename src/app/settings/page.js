@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadAccountDeletionStatus } from "@/lib/savings/account";
+import { getAccountName, loadAccountDeletionStatus } from "@/lib/savings/account";
 import { loadInitialChallenge, loadProfile } from "@/lib/savings/data";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
@@ -11,7 +11,7 @@ import LoadError from "@/components/savings/LoadError";
 import SettingsView from "@/components/settings/SettingsView";
 
 async function Settings() {
-  const { client, userId } = await requirePageAccess();
+  const { client, userId, email, userMetadata } = await requirePageAccess();
   let challenge;
   let profile;
   let deletion;
@@ -25,7 +25,15 @@ async function Settings() {
     return <LoadError retryHref="/settings" />;
   }
 
-  return <SettingsView challenge={challenge} profile={profile} deletion={deletion} />;
+  return (
+    <SettingsView
+      challenge={challenge}
+      profile={profile}
+      deletion={deletion}
+      email={email}
+      googleName={getAccountName({ userMetadata })}
+    />
+  );
 }
 
 export default function Page() {

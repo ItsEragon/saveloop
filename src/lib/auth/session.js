@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -35,6 +36,7 @@ async function readAccess(client) {
     state,
     userId: data.user.id,
     email: data.user.email ?? null,
+    userMetadata: data.user.user_metadata ?? null,
   };
 }
 
@@ -47,7 +49,8 @@ async function createReadClient() {
   });
 }
 
-export async function getAuthContext() {
+// Memoized per request so the header account menu and page share one auth lookup.
+export const getAuthContext = cache(async () => {
   // Supabase checks expiry against the clock. Never prerender a session.
   await io();
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -60,7 +63,7 @@ export async function getAuthContext() {
   } catch {
     return { state: "unavailable" };
   }
-}
+});
 
 export async function sessionState() {
   const { state, userId, email } = await getAuthContext();
