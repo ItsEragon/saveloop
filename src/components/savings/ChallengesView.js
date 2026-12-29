@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getChallengeTemplate, nextChallengeTemplate } from "@/config/challenges";
+import { nextChallengeTemplate } from "@/config/challenges";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import {
   challengeStatusCode,
@@ -7,6 +7,7 @@ import {
   summarizeChallenge,
 } from "@/lib/savings/calculations";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
+import ArchiveChallengeButton from "@/components/savings/ArchiveChallengeButton";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
 import MilestoneTrack from "@/components/savings/MilestoneTrack";
 import ProgressRing from "@/components/savings/ProgressRing";
@@ -52,7 +53,6 @@ export default function ChallengesView({ items, activeId = null }) {
       challenge,
       summary,
       status,
-      template: getChallengeTemplate(challenge.template_key),
       nextTemplate,
       canExtend,
       isActive: challenge.id === activeId,
@@ -103,7 +103,7 @@ export default function ChallengesView({ items, activeId = null }) {
               <span className="text-sm font-semibold opacity-60">{groupItems.length}</span>
             </h2>
             <div className="mt-3 space-y-4">
-              {groupItems.map(({ challenge, summary, status, template, nextTemplate, canExtend, isActive }) => {
+              {groupItems.map(({ challenge, summary, status, nextTemplate, canExtend, isActive }) => {
                 const locale = localeForCurrency(challenge.currency);
                 return (
                   <GlassSurface
@@ -171,6 +171,18 @@ export default function ChallengesView({ items, activeId = null }) {
                       )}
                       {canExtend ? (
                         <ExtendChallengeButton challenge={challenge} nextTemplate={nextTemplate} />
+                      ) : null}
+                      {challenge.archived_at ? (
+                        <ArchiveChallengeButton
+                          challengeId={challenge.id}
+                          expectedRevision={challenge.revision}
+                          archived
+                        />
+                      ) : summary.completedSlots >= challenge.slot_count ? (
+                        <ArchiveChallengeButton
+                          challengeId={challenge.id}
+                          expectedRevision={challenge.revision}
+                        />
                       ) : null}
                       {summary.completedSlots === 0 ? (
                         <ResetChallengeButton

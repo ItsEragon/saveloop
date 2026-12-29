@@ -22,6 +22,7 @@ where p.pronamespace = 'public'::regnamespace
     'get_account_deletion_status',
     'update_profile_display_name',
     'acknowledge_milestones',
+    'set_challenge_archived',
     'is_admitted'
   )
 order by p.proname;

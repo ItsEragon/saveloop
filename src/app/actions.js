@@ -83,6 +83,15 @@ export async function createChallengeAction(previousState, formData) {
 
   if (result.error) {
     if (result.error.code === "42501") redirect("/pending");
+    if (result.error.code === "54000") {
+      return {
+        ok: false,
+        status: "error",
+        message: "You have reached the 50-challenge limit. Archive or delete an empty challenge first.",
+        fieldErrors: {},
+        values,
+      };
+    }
     return {
       ok: false,
       status: "error",
@@ -233,6 +242,78 @@ export async function acknowledgeMilestonesAction(previousState, formData) {
     return { ok: false, status: "error", message: "We could not save that milestone update. Try again." };
   }
   return { ok: true, status: "acknowledged", message: "" };
+}
+
+export async function setChallengeArchivedAction(previousState, formData) {
+  const { client } = await requireActionAccess();
+  const challengeId = formData.get("challengeId");
+  const archived = formData.get("archived") === "true";
+  const expectedRevision = parseIntegerField(formData.get("expectedRevision"), { min: 0 });
+  if (!isUuid(challengeId) || expectedRevision === null) {
+    return { ok: false, status: "error", message: "That archive request was not valid. Try again." };
+  }
+
+  let result;
+  try {
+    result = await client.rpc("set_challenge_archived", {
+      p_challenge_id: challengeId,
+      p_archived: archived,
+      p_expected_revision: expectedRevision,
+    });
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not reach SaveLoop. Nothing was changed. Try again.",
+    };
+  }
+  if (result.error) {
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
+    return {
+      ok: false,
+      status: "error",
+      message: rpcErrorMessage(result.error, "We could not update that challenge. Nothing was changed. Try again."),
+    };
+  }
+
+  const status = result.data?.status;
+  if (status === "updated") {
+    revalidateSavings();
+    return {
+      ok: true,
+      status,
+      message: archived ? "Challenge archived." : "Challenge restored.",
+    };
+  }
+  if (status === "not_completed") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "Only completed challenges can be archived.",
+    };
+  }
+  if (status === "conflict") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "This challenge changed on another device. The latest state has been loaded. Try again.",
+    };
+  }
+  if (status === "not_found") {
+    revalidateSavings();
+    return {
+      ok: false,
+      status,
+      message: "That challenge could not be found. Refresh and try again.",
+    };
+  }
+  return {
+    ok: false,
+    status: "error",
+    message: "We could not update that challenge. Nothing was changed. Try again.",
+  };
 }
 
 export async function setActiveChallengeAction(previousState, formData) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import BrandLogo from "@/components/ui/BrandLogo";
+import CopyIdButton from "@/components/ui/CopyIdButton";
 import GlassSurface from "@/components/ui/GlassSurface";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 import { signIn, signOut } from "./actions";
@@ -56,6 +57,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             <code className="mt-3 block break-all rounded-inset bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
               {pendingUserId}
             </code>
+            <CopyIdButton value={pendingUserId} />
           </>
         ) : message ? (
           <p role="alert" className="mt-4 rounded-inset bg-gold/15 p-4 text-sm">{message}</p>

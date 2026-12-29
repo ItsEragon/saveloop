@@ -6,6 +6,7 @@ import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges
 import { requirePageAccess } from "@/lib/auth/session";
 import {
   loadActiveChallengeWithEntries,
+  loadChallenges,
   loadMilestoneAcknowledgements,
   loadProfile,
 } from "@/lib/savings/data";
@@ -23,6 +24,7 @@ import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
 import MilestoneCelebration from "@/components/savings/MilestoneCelebration";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
+import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
@@ -44,16 +46,19 @@ async function Dashboard() {
   let entries;
   let deletion;
   let profile;
+  let challenges;
   try {
-    const [loaded, deletionStatus, profileRow] = await Promise.all([
+    const [loaded, deletionStatus, profileRow, challengeList] = await Promise.all([
       loadActiveChallengeWithEntries(client, userId),
       loadAccountDeletionStatus(client),
       loadProfile(client, userId),
+      loadChallenges(client, userId),
     ]);
     challenge = loaded.challenge;
     entries = loaded.entries;
     deletion = deletionStatus;
     profile = profileRow;
+    challenges = challengeList;
   } catch {
     return <LoadError retryHref="/" />;
   }
@@ -88,6 +93,13 @@ async function Dashboard() {
   const statusLabel = statusCode === "upcoming"
     ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
     : statusLabels[statusCode];
+  const startedScheduled = challenges.find((item) => {
+    if (item.id === challenge.id || item.archived_at) return false;
+    const itemToday = localDateInTimeZone(item.timezone);
+    return item.start_date <= itemToday && itemToday <= item.end_date;
+  });
+  const showStartedPrompt = Boolean(startedScheduled)
+    && (statusCode === "completed" || statusCode === "past-due");
 
   let callout = null;
   if (statusCode === "upcoming") {
@@ -152,6 +164,33 @@ async function Dashboard() {
             </p>
           </div>
           <KeepAccountButton />
+        </GlassSurface>
+      ) : null}
+
+      {showStartedPrompt ? (
+        <GlassSurface
+          role="region"
+          aria-labelledby="scheduled-started-heading"
+          blur={1}
+          refraction={50}
+          bezel={14}
+          frost={0.42}
+          className="mt-5"
+          contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
+        >
+          <div className="min-w-0 flex-1 basis-64">
+            <p className="text-sm font-semibold text-jade dark:text-mint">Scheduled challenge started</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <TemplateBadge templateKey={startedScheduled.template_key} />
+              <h2 id="scheduled-started-heading" className="text-base font-bold">
+                {startedScheduled.name} is ready
+              </h2>
+            </div>
+            <p className="mt-1 text-sm leading-relaxed opacity-75">
+              Your scheduled challenge has started. Make it active to show it on the dashboard.
+            </p>
+          </div>
+          <SetActiveChallengeButton challengeId={startedScheduled.id} label="Make active" />
         </GlassSurface>
       ) : null}
 

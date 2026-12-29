@@ -8,7 +8,7 @@ import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: null, status: "idle", message: "" };
 
-export default function SetActiveChallengeButton({ challengeId }) {
+export default function SetActiveChallengeButton({ challengeId, label = "Set active" }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(setActiveChallengeAction, initialState);
 
@@ -26,7 +26,7 @@ export default function SetActiveChallengeButton({ challengeId }) {
           aria-busy={isPending}
           className={glassPillButtonClass}
         >
-          {state.ok ? "Setting active..." : isPending ? "Setting active..." : "Set active"}
+          {state.ok || isPending ? "Setting active..." : label}
         </button>
       </GlassPill>
       {state.status === "error" || state.status === "not_found" ? (

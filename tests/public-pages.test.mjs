@@ -22,7 +22,14 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   assert.match(authScreen, /Pick a challenge/);
   assert.match(authScreen, /<TemplateBadge /);
   assert.match(authScreen, /<AppFooter /);
+  assert.match(authScreen, /<CopyIdButton /);
   assert.match(authScreen, /never\s+connected to your bank/);
+
+  const supportPage = readFileSync("src/app/support/page.js", "utf8");
+  assert.match(supportPage, /Add to Home Screen/);
+
+  const track = readFileSync("src/components/savings/MilestoneTrack.js", "utf8");
+  assert.match(track, /const LABELS = \[0, 25, 50, 75, 100\]/);
 
   const welcome = readFileSync("src/components/WelcomeScreen.js", "utf8");
   assert.match(welcome, /<AppFooter /);

@@ -33,6 +33,10 @@ const faqs = [
     "Who can see my entries?",
     "Only your signed-in account. Database row-level security enforces ownership; there are no analytics or advertising trackers. Messages you send over Telegram are separate from SaveLoop and handled by Telegram.",
   ],
+  [
+    "Can I install SaveLoop on my phone?",
+    "Yes. On iPhone or iPad, open SaveLoop in Safari, tap Share, then choose Add to Home Screen. On Android Chrome, open the browser menu and choose Add to Home screen or Install app. SaveLoop keeps working as an app and shows a friendly offline page when there is no connection.",
+  ],
 ];
 
 export default function SupportPage() {

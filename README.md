@@ -110,7 +110,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–062).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–069) and the [operations runbook](docs/OPERATIONS.md).
 
 ## Project layout
 
@@ -406,6 +406,15 @@ Escape focus return, and widths 320/390/768/1024/1280/1440px in light/dark with 
 overflow; menu items and trigger are 44px, menu stays inside the viewport at 320px,
 footer no longer has the hidden Account link. Signed-in browser check of saving a
 display name and the Dashboard greeting remains manual.
+
+### Small polish and operational hardening
+
+- `/pending` now includes a **Copy account ID** button (`CopyIdButton`, clipboard API with failure fallback and live status) so approval requests are easier to send over Telegram.
+- `/support` FAQ adds iOS Safari / Android Chrome Add-to-Home-Screen instructions.
+- Dashboard shows a **Scheduled challenge started** prompt (with **Make active**) when a future challenge reaches its start date and the current active challenge is completed or past-due.
+- `/challenges` can **Archive** completed challenges and **Unarchive** them (`set_challenge_archived` RPC, migration `20261229000600`); archiving the active challenge falls back to the newest non-archived challenge. A per-user trigger caps challenges at 50 (aligned with backup restore limits); the creation action shows a clear limit message.
+- `docs/OPERATIONS.md` records the pre-beta checklist, rate-limit/abuse review, logging/monitoring/cost checks and read-only operational queries.
+- Verification: 87 Node tests (archive behavior covered in `tests/db/archive.sql` on both disposable databases, including cross-tenant denial, statuses, cap trigger and metadata), lint/build pass; migration `20261229000600` applied to Mumbai. Temporary preview checks covered the 0% track label, archive buttons, scheduled-challenge prompt and Copy ID at 320/390/768/1024/1280/1440px light/dark; live signed-in checks remain manual.
 
 ### Phase 6 PWA slice 1: installable shell and offline fallback
 
@@ -832,7 +841,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome; gamified challenge board, quest cards and persistent milestone celebrations (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000500` applied to Mumbai with pg_cron cleanup; 87 tests; signed-in browser click-through for milestone celebration/multi-challenge UI/backup v2, owner terms review, rate-limit/monitoring/cost review, notifications and offline writes pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome; gamified challenge board, quest cards and persistent milestone celebrations; copy-ID pending button, PWA install FAQ, scheduled-challenge prompt and archive/unarchive with 50-challenge cap (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000600` applied to Mumbai with pg_cron cleanup; 87 tests; owner terms review, Supabase/Vercel dashboard rate-limit/monitoring/cost checks, signed-in milestone/archive/backup-v2 click-through and notifications pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

@@ -1,4 +1,5 @@
 const THRESHOLDS = [25, 50, 75, 100];
+const LABELS = [0, 25, 50, 75, 100];
 
 export default function MilestoneTrack({ percent = 0, className = "" }) {
   const clamped = Math.min(100, Math.max(0, Number(percent) || 0));
@@ -24,17 +25,23 @@ export default function MilestoneTrack({ percent = 0, className = "" }) {
         ))}
       </div>
       <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums opacity-60" aria-hidden="true">
-        {THRESHOLDS.map((threshold) => (
+        {LABELS.map((label) => (
           <span
-            key={threshold}
-            style={threshold === 100 ? undefined : { left: `${threshold}%` }}
-            className={threshold === 100 ? "absolute right-0" : "absolute -translate-x-1/2"}
+            key={label}
+            style={label === 0 || label === 100 ? undefined : { left: `${label}%` }}
+            className={
+              label === 0
+                ? "absolute left-0"
+                : label === 100
+                  ? "absolute right-0"
+                  : "absolute -translate-x-1/2"
+            }
           >
-            {threshold}%
+            {label}%
           </span>
         ))}
       </div>
-      <span className="sr-only">Milestone track: 25, 50, 75 and 100 percent.</span>
+      <span className="sr-only">Milestone track: 0, 25, 50, 75 and 100 percent.</span>
     </div>
   );
 }
