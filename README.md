@@ -131,7 +131,7 @@ Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
 `globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
 (`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
 studio-light gradient with fine grain so glass has tone and edges to refract.
-The Pending/Saved/All filter (All selected by default) is a Base UI tablist whose active lens is a Liqui
+The Pending/Saved/All filter (Pending selected by default) is a Base UI tablist whose active lens is a Liqui
 glass capsule travelling on `translate` only (260 ms shared ease-out, disabled
 under reduced motion). Cards, dialogs (same glass recipe, showing the dimmed
 page through), auth/privacy screens, secondary/back buttons (header actions,

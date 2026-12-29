@@ -17,7 +17,7 @@ function CheckIcon() {
 }
 
 export default function SavingsGrid({ challenge, entries, canSave }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("pending");
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState("");
   const handleNotice = useCallback((message) => setNotice(message), []);
