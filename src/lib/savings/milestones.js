@@ -128,3 +128,11 @@ export function summarizeMilestones({ challenge, entries }) {
       };
     });
 }
+
+export function nextMilestone(milestones) {
+  return milestones.find((item) => !item.achieved) ?? null;
+}
+
+export function findNewMilestones(milestones, acknowledgedKeys = new Set()) {
+  return milestones.filter((item) => item.achieved && !acknowledgedKeys.has(item.id));
+}

@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   MILESTONE_VERSION,
+  findNewMilestones,
+  nextMilestone,
   summarizeMilestones,
 } from "../src/lib/savings/milestones.js";
+import { addDaysToDateString } from "../src/lib/savings/dates.js";
 
 const standardChallenge = {
   start_date: "2027-01-01",
@@ -155,4 +158,26 @@ test("undo can revoke milestones and recalculation ignores out-of-challenge entr
     entries: [entry("2026-12-31", 1, 100)],
   });
   assert.equal(milestone(noEntries, "first_entry").achieved, false);
+});
+
+test("next milestone and unacknowledged milestone helpers", () => {
+  const empty = summarizeMilestones({ challenge: standardChallenge, entries: [] });
+  assert.equal(nextMilestone(empty).id, "first_entry");
+  assert.deepEqual(findNewMilestones(empty), []);
+
+  const one = summarizeMilestones({
+    challenge: standardChallenge,
+    entries: [entry("2027-01-01", 1, 100)],
+  });
+  assert.equal(nextMilestone(one).id, "ten_entries");
+  assert.deepEqual(findNewMilestones(one).map((item) => item.id), ["first_entry"]);
+  assert.deepEqual(findNewMilestones(one, new Set(["first_entry"])), []);
+
+  const allDone = summarizeMilestones({
+    challenge: standardChallenge,
+    entries: Array.from({ length: 365 }, (_, index) =>
+      entry(addDaysToDateString("2027-01-01", index), index + 1, (index + 1) * 100)),
+  });
+  assert.equal(nextMilestone(allDone), null);
+  assert.equal(findNewMilestones(allDone, new Set(allDone.map((item) => item.id))).length, 0);
 });

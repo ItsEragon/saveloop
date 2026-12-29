@@ -2,27 +2,31 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
-import { nextChallengeTemplate } from "@/config/challenges";
+import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
 import { requirePageAccess } from "@/lib/auth/session";
-import { loadActiveChallengeWithEntries, loadProfile } from "@/lib/savings/data";
-import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import {
-  challengeStatusCode,
-  formatPercent,
-  summarizeChallenge,
-} from "@/lib/savings/calculations";
+  loadActiveChallengeWithEntries,
+  loadMilestoneAcknowledgements,
+  loadProfile,
+} from "@/lib/savings/data";
+import { localeForCurrency } from "@/lib/savings/currency";
+import { challengeStatusCode, summarizeChallenge } from "@/lib/savings/calculations";
+import { findNewMilestones, summarizeMilestones } from "@/lib/savings/milestones";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
 import { formatAccountDate, getGreetingName, loadAccountDeletionStatus } from "@/lib/savings/account";
 import AppHeader from "@/components/savings/AppHeader";
 import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
+import ChallengeSummaryCard from "@/components/savings/ChallengeSummaryCard";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
+import MilestoneCelebration from "@/components/savings/MilestoneCelebration";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
+import TemplateBadge from "@/components/ui/TemplateBadge";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
@@ -55,6 +59,15 @@ async function Dashboard() {
   }
   if (!challenge) redirect("/setup");
 
+  let acknowledged;
+  try {
+    acknowledged = await loadMilestoneAcknowledgements(client, challenge.id);
+  } catch {
+    return <LoadError retryHref="/" />;
+  }
+  const milestones = summarizeMilestones({ challenge, entries });
+  const newMilestones = findNewMilestones(milestones, acknowledged);
+
   const greetingName = getGreetingName({ displayName: profile?.display_name, userMetadata });
   const summary = summarizeChallenge(challenge, entries);
   const today = localDateInTimeZone(challenge.timezone);
@@ -67,7 +80,11 @@ async function Dashboard() {
     && today >= challenge.start_date
     && summary.completedSlots < challenge.slot_count;
   const nextTemplate = nextChallengeTemplate(challenge.template_key);
-  const canExtend = Boolean(nextTemplate) && !challenge.archived_at && today <= challenge.end_date;
+  const showHomeExtend = shouldShowHomeExtend({
+    challenge,
+    progressPercent: summary.percent,
+    today,
+  });
   const statusLabel = statusCode === "upcoming"
     ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
     : statusLabels[statusCode];
@@ -91,15 +108,18 @@ async function Dashboard() {
             {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
-          <p className="mt-2 text-sm opacity-70">
-            {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <TemplateBadge templateKey={challenge.template_key} />
+            <p className="text-sm opacity-70">
+              {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
             {statusLabel}
           </span>
-          {canExtend ? (
+          {showHomeExtend ? (
             <ExtendChallengeButton
               challenge={challenge}
               nextTemplate={nextTemplate}
@@ -107,6 +127,8 @@ async function Dashboard() {
           ) : null}
         </div>
       </section>
+
+      <MilestoneCelebration challengeId={challenge.id} milestones={newMilestones} />
 
       {deletion.scheduled ? (
         <GlassSurface
@@ -133,53 +155,13 @@ async function Dashboard() {
         </GlassSurface>
       ) : null}
 
-      <GlassSurface
-        role="region"
-        aria-labelledby="summary-heading"
-        className="mt-6"
-        contentClassName="p-5 sm:p-6"
-      >
-        <h2 id="summary-heading" className="sr-only">Progress summary</h2>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm opacity-70">Saved so far</p>
-            <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
-              {formatMoney(summary.totalSavedMinor, challenge.currency)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm opacity-70">Target</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{formatMoney(summary.targetMinor, challenge.currency)}</p>
-          </div>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Savings progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(summary.percent)}
-          aria-valuetext={formatPercent(summary.percent)}
-          className="mt-5 h-3 overflow-hidden rounded-pill bg-deep-teal/10 dark:bg-white/10"
-        >
-          <div
-            className="h-full w-full origin-left rounded-pill bg-jade transition-transform duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
-            style={{ transform: `scaleX(${summary.percent / 100})` }}
-          />
-        </div>
-        <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            ["Progress", formatPercent(summary.percent)],
-            ["Slots completed", `${summary.completedSlots} / ${challenge.slot_count}`],
-            ["Slots left", String(summary.remainingSlots)],
-            ["Amount left", formatMoney(summary.remainingMinor, challenge.currency)],
-          ].map(([label, value]) => (
-            <div key={label} className="text-center">
-              <dt className="text-xs font-medium opacity-65">{label}</dt>
-              <dd className="mt-1 text-base font-bold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </GlassSurface>
+      <ChallengeSummaryCard
+        challenge={challenge}
+        entries={entries}
+        summary={summary}
+        today={today}
+        milestones={milestones}
+      />
 
       {callout ? (
         <GlassSurface

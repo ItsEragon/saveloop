@@ -202,6 +202,39 @@ export async function extendChallengeAction(previousState, formData) {
   };
 }
 
+export async function acknowledgeMilestonesAction(previousState, formData) {
+  const { client } = await requireActionAccess();
+  const challengeId = formData.get("challengeId");
+  const keys = formData
+    .getAll("milestoneKey")
+    .filter((key) => typeof key === "string" && key.length > 0);
+  if (!isUuid(challengeId) || keys.length === 0 || keys.length > 20) {
+    return { ok: false, status: "error", message: "We could not save that milestone update. Try again." };
+  }
+
+  let result;
+  try {
+    result = await client.rpc("acknowledge_milestones", {
+      p_challenge_id: challengeId,
+      p_milestone_keys: keys,
+    });
+  } catch {
+    return { ok: false, status: "error", message: "We could not save that milestone update. Try again." };
+  }
+  if (result.error) {
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
+    return {
+      ok: false,
+      status: "error",
+      message: rpcErrorMessage(result.error, "We could not save that milestone update. Try again."),
+    };
+  }
+  if (result.data?.status !== "acknowledged") {
+    return { ok: false, status: "error", message: "We could not save that milestone update. Try again." };
+  }
+  return { ok: true, status: "acknowledged", message: "" };
+}
+
 export async function setActiveChallengeAction(previousState, formData) {
   const { client } = await requireActionAccess();
   const challengeId = formData.get("challengeId");

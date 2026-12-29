@@ -15,6 +15,6 @@ join pg_namespace n on n.oid = c.relnamespace
 where n.nspname in ('public', 'private') and c.relkind = 'r'
   and c.relname in (
     'profiles', 'challenges', 'savings_entries', 'beta_admissions', 'admission_events',
-    'account_deletion_requests', 'account_events'
+    'account_deletion_requests', 'account_events', 'milestone_acknowledgements'
   )
 order by n.nspname, c.relname;

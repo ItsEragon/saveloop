@@ -508,8 +508,10 @@ fixed challenge templates and multiple challenges:
   adds new slots while keeping every existing saved entry/date, updates `end_date`,
   and renames only default template names (custom names are kept). It returns
   `expired` after the last day, `not_extendable` at 365, `conflict` on stale revision.
-  Dashboard exposes the extension button while eligible and offers **Start another
-  challenge** on completed/past-due callouts.
+  The Challenges page keeps the Extend action available while eligible; the Dashboard
+  only shows it once Progress is at least 80% (still on/before the last day), so the
+  home page stays quiet early in the challenge. Completed/past-due dashboard callouts
+  offer **Start another challenge**.
 - **Empty cleanup:** `delete_empty_challenge` removes any owned zero-entry challenge
   and falls back the active selection to the latest remaining challenge (or setup).
 - **Milestones:** the top-65-slots milestone is hidden for templates under 365 slots;
@@ -553,6 +555,38 @@ fixed challenge templates and multiple challenges:
   previews/checks at 320/390/768/1024/1280/1440px in light/dark confirmed no overflow,
   Telegram link attributes, 48px CTA, 44px trust links, FAQ count and login welcome
   content. Temporary preview route removed.
+
+### Phase 7 gamification polish: challenge board, quests and milestone celebrations
+
+- **Template identities:** 30/60/90/365 days carry subtle nicknames (Starter, Builder, Climber,
+  Marathon) through `TemplateBadge` (`Starter · 30 days`), while Duration pickers keep the simple
+  day labels.
+- **Dashboard challenge board:** `ChallengeSummaryCard` replaces the plain summary with a
+  `ProgressRing` (% complete), a 25/50/75/100% `MilestoneTrack`, a **Next milestone** callout,
+  saved/target totals, slots/amount left and compact current/longest streak stats. Saved slots
+  briefly pop with a reduced-motion-aware `saved-slot-pop` animation after a confirmed save.
+- **Quest-like challenge cards:** `/challenges` cards use `TemplateBadge`, a small progress ring
+  and milestone track, status badges (Completed/Past due highlighted) and the existing
+  active/extend/delete actions.
+- **Milestone celebrations:** Dashboard shows a glass `MilestoneCelebration` dialog (medal icon,
+  “Milestone reached”, one or many milestones, **Keep going**) once for newly achieved milestones.
+  Acknowledgement persists in `public.milestone_acknowledgements` via migration
+  `20261229000500` (applied to Mumbai): primary key per challenge+milestone, RLS select-own policy,
+  SELECT-only grants for authenticated and a narrow `acknowledge_milestones(uuid, text[])` RPC
+  (security definer, empty search_path, active admission + challenge ownership, duplicate-safe).
+  Deleting a challenge or account cascades acknowledgements; undo/re-earned milestones remain
+  acknowledged once seen.
+- **Login preview:** the signed-out welcome replaces feature bullets with a small 30-day challenge
+  preview (Starter badge, `7 / 30 saved`, mini slot grid) and “Pick a challenge. Save at your
+  pace.”, keeping the single manual-tracker note and trust links in the shared footer.
+- **Verification:** 87 Node tests (nicknames, next/unacknowledged milestone helpers), lint and
+  build pass; disposable PostgreSQL `tests/db/milestones.sql` covers own-only reads,
+  duplicate-safe acknowledgements, cross-tenant `not_found`, invalid keys, unapproved/anonymous
+  denial, direct-write denial, cascade and function/RLS grants; migration applied to Mumbai with
+  metadata/rolled-back hosted RPC checks. Temporary preview (removed) checked Dashboard summary,
+  quest cards, login preview and celebration dialog at 320/390/768/1024/1280/1440px light/dark
+  with no overflow, 44px controls and 48px dialog action. Signed-in live click-through of a newly
+  achieved milestone remains manual.
 
 ### Phase 3 deployment and MVP polish
 
@@ -798,7 +832,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
 - [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
-- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000400` applied to Mumbai with pg_cron cleanup; 85 tests; signed-in browser click-through for the multi-challenge/template UI and backup v2, owner terms review, rate-limit/monitoring/cost review, notifications and offline writes pending)
+- [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome; gamified challenge board, quest cards and persistent milestone celebrations (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261229000500` applied to Mumbai with pg_cron cleanup; 87 tests; signed-in browser click-through for milestone celebration/multi-challenge UI/backup v2, owner terms review, rate-limit/monitoring/cost review, notifications and offline writes pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.
 

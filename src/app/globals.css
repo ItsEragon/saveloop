@@ -192,6 +192,31 @@
   animation: chart-area-in 600ms var(--ease-ios) both;
 }
 
+@keyframes saved-slot-pop {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-jade) 45%, transparent);
+  }
+  45% {
+    scale: 1.06;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-jade) 0%, transparent);
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.saved-slot-pop {
+  animation: saved-slot-pop 520ms var(--ease-ios);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saved-slot-pop {
+    animation: none;
+  }
+}
+
 
 
 /* Native dialog enter/exit using discrete transitions; instant fallback in older browsers. */

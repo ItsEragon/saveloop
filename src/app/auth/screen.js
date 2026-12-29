@@ -3,6 +3,7 @@ import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import BrandLogo from "@/components/ui/BrandLogo";
 import GlassSurface from "@/components/ui/GlassSurface";
+import TemplateBadge from "@/components/ui/TemplateBadge";
 import { signIn, signOut } from "./actions";
 import Submit from "./submit";
 
@@ -64,7 +65,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
           </p>
         ) : (
           <p className="mt-3 text-balance leading-relaxed">
-            Track the money you set aside, one amount at a time.
+            Pick a challenge. Save at your pace. Watch your progress grow.
           </p>
         )}
 
@@ -79,21 +80,32 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
         {showWelcome ? (
           <>
             <div className="mt-6 rounded-inset bg-jade/5 p-4 text-left dark:bg-white/5">
-              <p className="text-sm font-semibold text-jade dark:text-mint">How it works</p>
-              <ol className="mt-3 space-y-3 text-sm leading-relaxed">
-                <li>
-                  <span className="font-semibold">1. Choose a duration.</span> Start with 30, 60, 90 or
-                  365 days.
-                </li>
-                <li>
-                  <span className="font-semibold">2. Pick amounts at your pace.</span> Save in any order;
-                  missed days are never penalized.
-                </li>
-                <li>
-                  <span className="font-semibold">3. See your progress.</span> Reports, streaks and
-                  milestones follow your saved entries.
-                </li>
-              </ol>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <TemplateBadge templateKey="starter_30" />
+                <span className="text-xs font-semibold tabular-nums opacity-65">7 / 30 saved</span>
+              </div>
+              <p className="mt-3 text-sm font-bold">30-Day Savings</p>
+              <div aria-hidden="true" className="mt-3 grid grid-cols-10 gap-1.5">
+                {Array.from({ length: 30 }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`flex aspect-square items-center justify-center rounded-compact border ${
+                      index < 7
+                        ? "border-jade bg-jade text-white dark:border-mint dark:bg-mint dark:text-deep-teal"
+                        : "border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5"
+                    }`}
+                  >
+                    {index < 7 ? (
+                      <svg viewBox="0 0 12 12" className="size-2" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <path d="M2 6.2 4.7 9 10 3" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : null}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed opacity-70">
+                A small first win — save any amount, in any order.
+              </p>
             </div>
             <p className="mt-4 text-xs leading-relaxed opacity-70">
               A manual tracker for money you set aside yourself. Private to your account and never

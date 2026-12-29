@@ -103,6 +103,15 @@ export async function loadActiveChallengeWithEntries(client, userId) {
   return unpackChallengeRow(data);
 }
 
+export async function loadMilestoneAcknowledgements(client, challengeId) {
+  const { data, error } = await client
+    .from("milestone_acknowledgements")
+    .select("milestone_key")
+    .eq("challenge_id", challengeId);
+  if (error) throw error;
+  return new Set((data ?? []).map((row) => row.milestone_key));
+}
+
 export async function loadChallengesWithEntries(client, userId) {
   const { data, error } = await client
     .from("challenges")

@@ -19,7 +19,8 @@ test("public support link uses the configured Telegram URL with safe external at
 
 test("login welcome, footer and privacy expose privacy, terms and support links", () => {
   const authScreen = readFileSync("src/app/auth/screen.js", "utf8");
-  assert.match(authScreen, /How it works/);
+  assert.match(authScreen, /Pick a challenge/);
+  assert.match(authScreen, /<TemplateBadge /);
   assert.match(authScreen, /<AppFooter /);
   assert.match(authScreen, /never\s+connected to your bank/);
 

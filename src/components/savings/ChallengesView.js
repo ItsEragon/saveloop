@@ -8,10 +8,13 @@ import {
 } from "@/lib/savings/calculations";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
+import MilestoneTrack from "@/components/savings/MilestoneTrack";
+import ProgressRing from "@/components/savings/ProgressRing";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
+import TemplateBadge from "@/components/ui/TemplateBadge";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const STATUS_LABELS = {
@@ -20,6 +23,14 @@ const STATUS_LABELS = {
   "past-due": "Past due",
   completed: "Completed",
   archived: "Archived",
+};
+
+const STATUS_BADGE_CLASSES = {
+  active: "border-deep-teal/15 bg-white text-deep-teal dark:border-white/15 dark:bg-white/5 dark:text-white",
+  upcoming: "border-deep-teal/15 bg-white text-deep-teal dark:border-white/15 dark:bg-white/5 dark:text-white",
+  "past-due": "border-gold/40 bg-gold/10 text-deep-teal dark:border-gold/40 dark:bg-gold/10 dark:text-gold",
+  completed: "border-jade/25 bg-jade/10 text-jade dark:border-mint/25 dark:bg-mint/10 dark:text-mint",
+  archived: "border-deep-teal/15 bg-white/60 text-deep-teal opacity-75 dark:border-white/15 dark:bg-white/5 dark:text-white",
 };
 
 const GROUPS = [
@@ -103,12 +114,10 @@ export default function ChallengesView({ items, activeId = null }) {
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1 basis-64">
-                        <p className="text-sm font-semibold text-jade dark:text-mint">
-                          {template?.label ?? "Challenge"}
-                        </p>
+                        <TemplateBadge templateKey={challenge.template_key} />
                         <h3
                           id={`challenge-title-${challenge.id}`}
-                          className="mt-1 break-words text-xl font-bold tracking-tight"
+                          className="mt-2 break-words text-xl font-bold tracking-tight"
                         >
                           {challenge.name}
                         </h3>
@@ -123,35 +132,30 @@ export default function ChallengesView({ items, activeId = null }) {
                             Active on dashboard
                           </span>
                         ) : null}
-                        <span className="inline-flex min-h-8 items-center rounded-pill border border-deep-teal/15 bg-white px-3 text-xs font-semibold text-deep-teal dark:border-white/15 dark:bg-white/5 dark:text-white">
+                        <span className={`inline-flex min-h-8 items-center rounded-pill border px-3 text-xs font-semibold ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
                           {STATUS_LABELS[status] ?? status}
                         </span>
                       </div>
                     </div>
 
-                    <div className="mt-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                        <p className="font-semibold tabular-nums">
-                          {formatMoney(summary.totalSavedMinor, challenge.currency)} /{" "}
-                          {formatMoney(summary.targetMinor, challenge.currency)}
-                        </p>
-                        <p className="opacity-70 tabular-nums">
-                          {summary.completedSlots} / {challenge.slot_count} slots · {formatPercent(summary.percent)}
-                        </p>
-                      </div>
-                      <div
-                        role="progressbar"
-                        aria-label={`${challenge.name} savings progress`}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.round(summary.percent)}
-                        aria-valuetext={formatPercent(summary.percent)}
-                        className="mt-2 h-2 overflow-hidden rounded-pill bg-deep-teal/10 dark:bg-white/10"
-                      >
-                        <div
-                          className="h-full w-full origin-left rounded-pill bg-jade transition-transform duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
-                          style={{ transform: `scaleX(${summary.percent / 100})` }}
-                        />
+                    <div className="mt-4 flex items-center gap-4">
+                      <ProgressRing
+                        percent={summary.percent}
+                        size={68}
+                        strokeWidth={7}
+                        className="shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                          <p className="font-semibold tabular-nums">
+                            {formatMoney(summary.totalSavedMinor, challenge.currency)} /{" "}
+                            {formatMoney(summary.targetMinor, challenge.currency)}
+                          </p>
+                          <p className="opacity-70 tabular-nums">
+                            {summary.completedSlots} / {challenge.slot_count} slots · {formatPercent(summary.percent)}
+                          </p>
+                        </div>
+                        <MilestoneTrack percent={summary.percent} className="mt-2" />
                       </div>
                     </div>
 
