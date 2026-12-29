@@ -8,8 +8,9 @@ import {
   localeForCurrency,
 } from "@/lib/savings/currency";
 import { totalTargetMinor } from "@/lib/savings/calculations";
-import { endDateForStart, formatSavedDate } from "@/lib/savings/dates";
-import { DateField, TextField } from "@/components/ui/fields";
+import { localDateInTimeZone, endDateForStart, formatSavedDate } from "@/lib/savings/dates";
+import { TextField } from "@/components/ui/fields";
+import DatePicker from "@/components/ui/DatePicker";
 import SearchableSelect from "@/components/ui/SearchableSelect";
 
 const initialState = { ok: false, status: "idle", fieldErrors: {}, message: "", values: {} };
@@ -29,6 +30,14 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
   const targetMinor = totalTargetMinor(100, 100, 365);
   const endDate = endDateForStart(startDate);
   const locale = localeForCurrency(currency);
+  const [minDate, setMinDate] = useState(defaults.startDate);
+
+  function handleTimezoneChange(nextTimezone) {
+    setTimezone(nextTimezone);
+    const nextMinDate = localDateInTimeZone(nextTimezone);
+    setMinDate(nextMinDate);
+    setStartDate((current) => (current < nextMinDate ? nextMinDate : current));
+  }
 
   return (
     <form action={formAction} noValidate className="mt-7 space-y-5 text-left">
@@ -53,12 +62,14 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
           options={currencyChoices}
           error={errors.currency}
         />
-        <DateField
+        <DatePicker
           id="startDate"
           name="startDate"
           label="Start date"
           value={startDate}
-          onChange={(event) => setStartDate(event.target.value)}
+          minDate={minDate}
+          locale={locale}
+          onChange={setStartDate}
           error={errors.startDate}
         />
       </div>
@@ -68,7 +79,7 @@ export default function SetupForm({ defaults, timeZoneChoices }) {
         name="timezone"
         label="Time zone"
         value={timezone}
-        onChange={setTimezone}
+        onChange={handleTimezoneChange}
         options={timeZoneChoices}
         error={errors.timezone}
         hint="Search by city, region or GMT offset. Used for saving dates and reports."

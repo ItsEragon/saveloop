@@ -110,7 +110,7 @@ call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052/053).
+[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–055).
 
 ## Project layout
 
@@ -279,7 +279,7 @@ The authenticated app now has three small routes, still guarded to development o
 
 | Route | Behaviour |
 | --- | --- |
-| `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
+| `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date (defaults to today in the selected time zone; past dates are disabled and rejected server-side) and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
 | `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (saved, target, remaining, progress bar, completed/remaining slots and status), filterable 365-slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**, and signed-in account/currency/timezone footer. Redirects to `/setup` when no initial challenge exists; anonymous visitors redirect to `/login`; pending accounts redirect to `/pending`. When zero entries exist, a **Reset challenge** action removes the empty initial challenge and returns to setup so dates/currency can be corrected. |
 | `/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
 
@@ -297,16 +297,19 @@ logs report RPC, auth/admission and query durations. Page auth and admission che
 parallel, and dashboard/history load challenge plus entries in one embedded query
 (ADR-052). The client only handles grid filters, dialogs, form state and pending labels.
 
-Reusable form components in `src/components/ui/fields.js` wrap native text and date
-inputs with consistent labels, hints, error linkage and dark-mode styling. The
-Currency and Time zone fields both use the reusable searchable combobox
-(`SearchableSelect`) so dropdown surfaces, highlights and chevrons match in light
+Reusable form components in `src/components/ui/fields.js` wrap native text inputs
+with consistent labels, hints, error linkage and dark-mode styling. The Currency and
+Time zone fields both use the reusable searchable combobox (`SearchableSelect`) so
+dropdown surfaces, highlights, chevrons and the themed `.app-scrollbar` match in light
 and dark mode. Currency options show the code and formatted unit; timezone options
 show `Zone (GMT offset)`, filter by city, region, offset or aliases such as `In` →
 `Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and click-outside.
-Currency formatting uses deterministic locales per supported currency to avoid
-server/client hydration mismatches, and date-only values are formatted in UTC.
-Native date inputs use `color-scheme` so the calendar icon and picker adapt.
+Start date uses a themed `DatePicker` calendar with past days disabled (minimum is
+today in the selected time zone, recalculated when the time zone changes), keyboard
+navigation, and a hidden `YYYY-MM-DD` input; `validateChallengeSetup` rejects a past
+start date server-side. Currency formatting uses deterministic locales per supported
+currency to avoid server/client hydration mismatches, and date-only values are
+formatted in UTC.
 
 Verified locally on 2026-12-28 with 26 offline tests, two fresh disposable PostgreSQL
 databases (schema, RLS, commands and the concurrent same-slot race), lint and a
@@ -341,10 +344,12 @@ Prepared in code:
   `/auth/callback` path; request host headers are not trusted.
 - `/privacy` provides the manual-tracker/privacy notice; app pages include a footer
   notice and link, and the welcome page links to it. No analytics/trackers exist.
-- Mobile form fixes: shared fields use `w-full min-w-0 max-w-full`, selects use
-  `appearance-none` with a consistent custom chevron, and iOS Safari date inputs get
-  an appearance/width guard. Verified identical 231px field widths at 320px and 301px
-  at 390px in Chrome; recheck on the physical iPhone after deployment.
+- Mobile form fixes: shared fields use `w-full min-w-0 max-w-full`; Currency, Time
+  zone and Start date use shared custom controls (`SearchableSelect`, themed
+  `DatePicker`) with consistent dark/light surfaces, themed scrollbar and jade/mint
+  highlights. Start date defaults to today in the chosen time zone, disables past
+  days and is validated server-side. Verified field widths at 320px/390px and the
+  picker/dropdown interactions locally; recheck on the physical iPhone after deployment.
 - Loading polish: app pages render `AppHeader` and `AppFooter` immediately outside
   Suspense and stream the dynamic content behind a layout-matching skeleton instead of
   a blank “Checking your access…” screen. `/login` and `/pending` use a branded

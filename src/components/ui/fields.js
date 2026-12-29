@@ -32,17 +32,3 @@ export function TextField({ id, label, error, hint, className = "", ...props }) 
     </div>
   );
 }
-
-export function DateField({ id, label, error, hint, className = "", ...props }) {
-  return (
-    <TextField
-      id={id}
-      label={label}
-      type="date"
-      error={error}
-      hint={hint}
-      className={className}
-      {...props}
-    />
-  );
-}

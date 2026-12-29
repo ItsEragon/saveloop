@@ -128,15 +128,41 @@ test("challenge status distinguishes upcoming, active, past-due, completed and a
 });
 
 test("setup validation trims values and rejects bad inputs", () => {
-  const valid = validateChallengeSetup({
-    name: "  My 2027 Challenge  ",
-    currency: "INR",
-    timezone: " Asia/Kolkata ",
-    startDate: "2027-01-01",
-  });
+  const valid = validateChallengeSetup(
+    {
+      name: "  My 2027 Challenge  ",
+      currency: "INR",
+      timezone: " Asia/Kolkata ",
+      startDate: "2027-01-01",
+    },
+    { today: "2026-12-29" },
+  );
   assert.equal(valid.valid, true);
   assert.equal(valid.values.name, "My 2027 Challenge");
   assert.equal(valid.values.timezone, "Asia/Kolkata");
+
+  const todayAllowed = validateChallengeSetup(
+    {
+      name: "Starts today",
+      currency: "INR",
+      timezone: "Asia/Kolkata",
+      startDate: "2026-12-29",
+    },
+    { today: "2026-12-29" },
+  );
+  assert.equal(todayAllowed.valid, true);
+
+  const past = validateChallengeSetup(
+    {
+      name: "Past challenge",
+      currency: "INR",
+      timezone: "Asia/Kolkata",
+      startDate: "2026-12-28",
+    },
+    { today: "2026-12-29" },
+  );
+  assert.equal(past.valid, false);
+  assert.match(past.errors.startDate, /past/);
 
   for (const [field, value] of [
     ["name", "   "],
@@ -145,13 +171,16 @@ test("setup validation trims values and rejects bad inputs", () => {
     ["timezone", "Invalid/Zone"],
     ["startDate", "2027-02-29"],
   ]) {
-    const invalid = validateChallengeSetup({
-      name: "Valid",
-      currency: "INR",
-      timezone: "Asia/Kolkata",
-      startDate: "2027-01-01",
-      [field]: value,
-    });
+    const invalid = validateChallengeSetup(
+      {
+        name: "Valid",
+        currency: "INR",
+        timezone: "Asia/Kolkata",
+        startDate: "2027-01-01",
+        [field]: value,
+      },
+      { today: "2026-12-29" },
+    );
     assert.equal(invalid.valid, false);
     assert.ok(invalid.errors[field]);
   }

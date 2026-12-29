@@ -1,5 +1,5 @@
 import { getCurrency } from "../savings/currency.js";
-import { isValidDateString } from "../savings/dates.js";
+import { isValidDateString, localDateInTimeZone } from "../savings/dates.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,7 +24,7 @@ export function parseIntegerField(value, { min = 0, max = Number.MAX_SAFE_INTEGE
   return parsed;
 }
 
-export function validateChallengeSetup(input) {
+export function validateChallengeSetup(input, { today } = {}) {
   const values = {
     name: String(input?.name ?? "").trim(),
     currency: String(input?.currency ?? "").trim(),
@@ -39,11 +39,17 @@ export function validateChallengeSetup(input) {
   if (!getCurrency(values.currency)) {
     errors.currency = "Choose INR, USD, EUR or GBP.";
   }
-  if (!isValidTimeZone(values.timezone)) {
+  const validTimezone = isValidTimeZone(values.timezone);
+  if (!validTimezone) {
     errors.timezone = "Enter a valid IANA time zone, such as Asia/Kolkata.";
   }
   if (!isValidDateString(values.startDate)) {
     errors.startDate = "Choose a valid start date.";
+  } else if (validTimezone) {
+    const minimumDate = today ?? localDateInTimeZone(values.timezone);
+    if (values.startDate < minimumDate) {
+      errors.startDate = "Start date can't be in the past.";
+    }
   }
 
   return { valid: Object.keys(errors).length === 0, values, errors };
