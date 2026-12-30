@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addMonthsToMonthKey,
   buildMonthGrid,
@@ -64,6 +64,7 @@ export default function DatePicker({
   hint,
 }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [viewMonth, setViewMonth] = useState(() => monthKeyForDate(value) ?? monthKeyForDate(minDate));
   const [monthDirection, setMonthDirection] = useState(null);
   const [focusDate, setFocusDate] = useState(value ?? minDate);
@@ -71,6 +72,7 @@ export default function DatePicker({
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const focusDateRef = useRef(focusDate);
   const touchStartRef = useRef(null);
   const suppressClickRef = useRef(false);
@@ -89,6 +91,8 @@ export default function DatePicker({
   }
 
   function openCalendar() {
+    clearTimeout(closeTimerRef.current);
+    setClosing(false);
     const initial = value && value >= minDate ? value : minDate;
     setMonthDirection(null);
     setViewMonth(monthKeyForDate(initial));
@@ -102,10 +106,21 @@ export default function DatePicker({
     setViewMonth(nextMonth);
   }
 
-  function closeCalendar(restoreFocus = false) {
-    setOpen(false);
-    if (restoreFocus) requestAnimationFrame(() => triggerRef.current?.focus());
-  }
+  const closeCalendar = useCallback((restoreFocus = false) => {
+    if (!open || closing) return;
+    clearTimeout(closeTimerRef.current);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(false);
+      if (restoreFocus) triggerRef.current?.focus();
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+      if (restoreFocus) triggerRef.current?.focus();
+    }, 150);
+  }, [open, closing]);
 
   function focusDay(date) {
     if (!date || date < minDate) return;
@@ -152,8 +167,7 @@ export default function DatePicker({
     }
     if (date < minDate) return;
     onChange(date);
-    setOpen(false);
-    requestAnimationFrame(() => triggerRef.current?.focus());
+    closeCalendar(true);
   }
 
   function handleDayKeyDown(event, date) {
@@ -172,16 +186,17 @@ export default function DatePicker({
     focusDay(next);
   }
 
+  useEffect(() => () => clearTimeout(closeTimerRef.current), []);
+
   useEffect(() => {
     if (!open) return undefined;
     function handlePointerDown(event) {
-      if (!containerRef.current?.contains(event.target)) setOpen(false);
+      if (!containerRef.current?.contains(event.target)) closeCalendar();
     }
     function handleKeyDown(event) {
       if (event.key === "Escape") {
         event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
+        closeCalendar(true);
       }
     }
     document.addEventListener("pointerdown", handlePointerDown);
@@ -190,7 +205,7 @@ export default function DatePicker({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [open, closeCalendar]);
 
   useEffect(() => {
     if (!open || focusRequest === 0) return;
@@ -207,10 +222,10 @@ export default function DatePicker({
           id={id}
           type="button"
           aria-haspopup="dialog"
-          aria-expanded={open}
+          aria-expanded={open && !closing}
           aria-controls={`${id}-calendar`}
           aria-describedby={describedBy(id, error, hint)}
-          onClick={() => (open ? closeCalendar() : openCalendar())}
+          onClick={() => (open && !closing ? closeCalendar() : openCalendar())}
           className={`${triggerClass} ${error ? fieldErrorClass : ""}`}
         >
           <span className="truncate">{formatSavedDate(value, locale)}</span>
@@ -223,7 +238,8 @@ export default function DatePicker({
             id={`${id}-calendar`}
             role="dialog"
             aria-label={`Choose ${label.toLowerCase()}`}
-            className="popover-enter absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-inset border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            data-open={closing ? "false" : "true"}
+            className="popover-panel absolute top-full left-1/2 z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 origin-top rounded-inset border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
           >
             <div className="flex items-center justify-between px-1 pb-2">
               <button

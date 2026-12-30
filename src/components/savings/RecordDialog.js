@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { recordEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import DialogActions from "@/components/ui/DialogActions";
+import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
 import GlassPill from "@/components/ui/GlassPill";
 import { dialogGlassButtonClass, dialogPrimaryButtonClass } from "@/components/ui/glassStyles";
-import GlassSurface from "@/components/ui/GlassSurface";
 
 const initialState = { ok: null, status: "idle", close: false, message: "" };
 
@@ -20,68 +20,61 @@ export default function RecordDialog({
   onClose,
   onNotice,
 }) {
-  const dialogRef = useRef(null);
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(recordEntryAction, initialState);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  const dialog = useGlassDialog(onClose);
+  const open = dialog.open && !state.close;
 
   useEffect(() => {
     if (!state.close) return;
     if (state.message) onNotice(state.message);
-    dialogRef.current?.close();
     router.refresh();
-  }, [state, onNotice, router]);
+  }, [state.close, state.message, onNotice, router]);
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-labelledby="record-dialog-title"
-      className="glass-dialog m-auto w-[calc(100%-2rem)] max-w-sm border-0 bg-transparent p-0 text-deep-teal shadow-none backdrop:bg-deep-teal/40 dark:text-white dark:backdrop:bg-black/55"
+    <GlassDialog
+      open={open}
+      onOpenChange={dialog.onOpenChange}
+      onOpenChangeComplete={dialog.onOpenChangeComplete}
+      labelledBy="record-dialog-title"
     >
-      <GlassSurface elevated className="w-full" contentClassName="p-5 sm:p-6">
-        <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
-          Slot {slotNumber} · {formatMoney(amountMinor, currency)}
+      <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
+        Slot {slotNumber} · {formatMoney(amountMinor, currency)}
+      </p>
+      <h2 id="record-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
+        Mark as saved?
+      </h2>
+      <p className="mt-3 text-sm leading-relaxed text-muted tabular-nums dark:text-muted-dark">
+        This records that you set aside {formatMoney(amountMinor, currency)} elsewhere.
+        SaveLoop doesn&apos;t move money.
+      </p>
+      {!state.close && state.message ? (
+        <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+          {state.message}
         </p>
-        <h2 id="record-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
-          Mark as saved?
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed tabular-nums opacity-75">
-          This records that you set aside {formatMoney(amountMinor, currency)} elsewhere.
-          SaveLoop doesn&apos;t move money.
-        </p>
-        {!state.close && state.message ? (
-          <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
-            {state.message}
-          </p>
-        ) : null}
-        <DialogActions action={formAction}>
-          <input type="hidden" name="challengeId" value={challengeId} />
-          <input type="hidden" name="slotNumber" value={slotNumber} />
-          <input type="hidden" name="expectedRevision" value={expectedRevision} />
-          <GlassPill className="w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className={dialogGlassButtonClass}
-            >
-              Cancel
-            </button>
-          </GlassPill>
+      ) : null}
+      <DialogActions action={formAction}>
+        <input type="hidden" name="challengeId" value={challengeId} />
+        <input type="hidden" name="slotNumber" value={slotNumber} />
+        <input type="hidden" name="expectedRevision" value={expectedRevision} />
+        <GlassPill className="w-full sm:w-auto">
           <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className={dialogPrimaryButtonClass}
+            type="button"
+            onClick={() => dialog.setOpen(false)}
+            className={dialogGlassButtonClass}
           >
-            {isPending ? "Saving..." : "Mark as saved"}
+            Cancel
           </button>
-        </DialogActions>
-      </GlassSurface>
-    </dialog>
+        </GlassPill>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className={dialogPrimaryButtonClass}
+        >
+          {isPending ? "Saving..." : "Mark as saved"}
+        </button>
+      </DialogActions>
+    </GlassDialog>
   );
 }

@@ -38,7 +38,7 @@ export default function AccountMenuClient({ displayName, email, initial }) {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
-            <Menu.Popup className="popover-enter w-64 max-w-[calc(100vw-2rem)] origin-top-right outline-none motion-reduce:animate-none">
+            <Menu.Popup className="w-64 max-w-[calc(100vw-2rem)] origin-top-right outline-none transition-[opacity,scale] duration-[180ms] ease-[var(--ease-ios)] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none">
               <GlassSurface contentClassName="p-2">
                 <div className="px-3 py-2">
                   <p className="truncate text-sm font-bold">{displayName || "Your account"}</p>

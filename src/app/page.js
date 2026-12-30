@@ -166,7 +166,11 @@ async function Dashboard() {
         </div>
       </section>
 
-      <MilestoneCelebration challengeId={challenge.id} milestones={newMilestones} />
+      <MilestoneCelebration
+        key={newMilestones.map((milestone) => milestone.id).join(",") || "none"}
+        challengeId={challenge.id}
+        milestones={newMilestones}
+      />
 
       {deletion.scheduled ? (
         <GlassSurface

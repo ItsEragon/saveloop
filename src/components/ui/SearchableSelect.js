@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   describedBy,
   fieldBaseClass,
@@ -26,10 +26,12 @@ export default function SearchableSelect({
   hint,
 }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [query, setQuery] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   const selected = options.find((option) => option.value === value) ?? null;
   const selectedLabel = selected?.label ?? value ?? "";
@@ -44,17 +46,31 @@ export default function SearchableSelect({
   }, [options, query]);
   const displayedValue = open && query !== null ? query : selectedLabel;
 
+  const requestClose = useCallback(() => {
+    if (!open || closing) return;
+    setQuery(null);
+    clearTimeout(closeTimerRef.current);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(false);
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 150);
+  }, [open, closing]);
+
+  useEffect(() => () => clearTimeout(closeTimerRef.current), []);
+
   useEffect(() => {
     if (!open) return undefined;
     function handlePointerDown(event) {
-      if (!containerRef.current?.contains(event.target)) {
-        setOpen(false);
-        setQuery(null);
-      }
+      if (!containerRef.current?.contains(event.target)) requestClose();
     }
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
+  }, [open, requestClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,6 +78,8 @@ export default function SearchableSelect({
   }, [open, activeIndex, filtered, id]);
 
   function openList() {
+    clearTimeout(closeTimerRef.current);
+    setClosing(false);
     if (open) return;
     setOpen(true);
     setQuery(null);
@@ -69,14 +87,9 @@ export default function SearchableSelect({
     requestAnimationFrame(() => inputRef.current?.select());
   }
 
-  function closeList() {
-    setOpen(false);
-    setQuery(null);
-  }
-
   function toggleList() {
-    if (open) {
-      closeList();
+    if (open && !closing) {
+      requestClose();
       return;
     }
     inputRef.current?.focus();
@@ -85,8 +98,7 @@ export default function SearchableSelect({
 
   function choose(option) {
     onChange(option.value);
-    setOpen(false);
-    setQuery(null);
+    requestClose();
     inputRef.current?.blur();
   }
 
@@ -118,10 +130,10 @@ export default function SearchableSelect({
     } else if (event.key === "Escape") {
       if (open) {
         event.preventDefault();
-        closeList();
+        requestClose();
       }
     } else if (event.key === "Tab") {
-      if (open) closeList();
+      if (open) requestClose();
     }
   }
 
@@ -135,7 +147,7 @@ export default function SearchableSelect({
           id={id}
           type="text"
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && !closing}
           aria-controls={`${id}-listbox`}
           aria-autocomplete="list"
           aria-activedescendant={open && filtered[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
@@ -174,7 +186,8 @@ export default function SearchableSelect({
             id={`${id}-listbox`}
             role="listbox"
             aria-label={label}
-            className="app-scrollbar popover-enter absolute left-0 right-0 z-30 mt-2 max-h-72 overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            data-open={closing ? "false" : "true"}
+            className="app-scrollbar popover-panel absolute left-0 right-0 z-30 mt-2 max-h-72 origin-top overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
           >
             {filtered.length === 0 ? (
               <li role="presentation" className="px-3 py-3 text-sm opacity-70">

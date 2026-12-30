@@ -18,7 +18,7 @@ export default function MilestoneTrack({ percent = 0, className = "" }) {
             key={threshold}
             aria-hidden="true"
             style={{ left: `${threshold}%` }}
-            className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 ${
+            className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 transition-colors duration-500 ease-[var(--ease-ios)] motion-reduce:transition-none ${
               clamped >= threshold
                 ? "border-jade bg-jade dark:border-mint dark:bg-mint"
                 : "border-deep-teal/20 bg-white dark:border-white/25 dark:bg-deep-teal"

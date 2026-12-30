@@ -39,6 +39,9 @@
   --scrollbar-thumb: rgba(16, 46, 50, 0.28);
   --scrollbar-thumb-hover: rgba(0, 135, 101, 0.6);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 150ms;
+  --motion-popover: 180ms;
+  --motion-dialog: 220ms;
 }
 
 /* Quiet single-hue studio light + fine grain: premium backdrop with enough tone for glass to refract. */
@@ -145,17 +148,6 @@
   }
 }
 
-@keyframes popover-in {
-  from {
-    opacity: 0;
-    scale: 0.97;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
 @keyframes notice-in {
   from {
     opacity: 0;
@@ -173,11 +165,6 @@
 
 .calendar-slide-prev {
   animation: calendar-slide-prev 180ms var(--ease-ios);
-}
-
-.popover-enter {
-  animation: popover-in 180ms var(--ease-ios);
-  transform-origin: top center;
 }
 
 .notice-in {
@@ -221,59 +208,113 @@
 
 
 
-/* Native dialog enter/exit using discrete transitions; instant fallback in older browsers. */
+/* Base UI dialog enter/exit: stays mounted while closing so the transition finishes. */
 .glass-dialog {
-  opacity: 0;
-  transform: translateY(8px) scale(0.97);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  width: calc(100% - 2rem);
+  max-width: 24rem;
+  margin: 0;
+  translate: -50% -50%;
+  scale: 1;
+  opacity: 1;
   transition:
-    opacity 180ms ease-out,
-    transform 240ms var(--ease-ios),
-    overlay 240ms allow-discrete,
-    display 240ms allow-discrete;
+    opacity 160ms ease-out,
+    translate var(--motion-dialog) var(--ease-ios),
+    scale var(--motion-dialog) var(--ease-ios);
 }
 
-.glass-dialog[open] {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+.glass-dialog[data-starting-style],
+.glass-dialog[data-ending-style] {
+  opacity: 0;
+  translate: -50% calc(-50% + 10px);
+  scale: 0.97;
+}
+
+.glass-dialog[data-ending-style] {
+  transition-duration: 140ms, 160ms, 160ms;
 }
 
 @starting-style {
-  .glass-dialog[open] {
+  .glass-dialog {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    translate: -50% calc(-50% + 10px);
+    scale: 0.97;
   }
 }
 
-.glass-dialog::backdrop {
-  opacity: 0;
-  transition:
-    opacity 200ms ease-out,
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
-}
-
-.glass-dialog[open]::backdrop {
+.glass-dialog-backdrop {
   opacity: 1;
+  transition: opacity var(--motion-popover) ease-out;
 }
 
 @starting-style {
-  .glass-dialog[open]::backdrop {
+  .glass-dialog-backdrop {
     opacity: 0;
   }
+}
+
+.glass-dialog-backdrop[data-starting-style],
+.glass-dialog-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.popover-panel {
+  opacity: 0;
+  scale: 0.97;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-fast) ease-out,
+    scale var(--motion-popover) var(--ease-ios),
+    visibility 0s linear var(--motion-popover);
+}
+
+.popover-panel[data-open="true"] {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+@starting-style {
+  .popover-panel[data-open="true"] {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-enter {
+  animation: card-enter 260ms var(--ease-ios) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .calendar-slide-next,
   .calendar-slide-prev,
-  .popover-enter,
   .notice-in,
   .chart-line-in,
-  .chart-area-in {
+  .chart-area-in,
+  .card-enter {
     animation: none;
   }
 
   .glass-dialog,
-  .glass-dialog::backdrop {
+  .glass-dialog-backdrop,
+  .popover-panel {
     transition: none;
   }
 }
