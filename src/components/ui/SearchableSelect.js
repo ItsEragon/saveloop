@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AnchoredPopover from "./AnchoredPopover";
 import {
   describedBy,
   fieldBaseClass,
@@ -31,6 +32,7 @@ export default function SearchableSelect({
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const listRef = useRef(null);
   const closeTimerRef = useRef(null);
 
   const selected = options.find((option) => option.value === value) ?? null;
@@ -66,7 +68,12 @@ export default function SearchableSelect({
   useEffect(() => {
     if (!open) return undefined;
     function handlePointerDown(event) {
-      if (!containerRef.current?.contains(event.target)) requestClose();
+      if (
+        !containerRef.current?.contains(event.target)
+        && !listRef.current?.contains(event.target)
+      ) {
+        requestClose();
+      }
     }
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
@@ -182,36 +189,39 @@ export default function SearchableSelect({
           </svg>
         </button>
         {open ? (
-          <ul
-            id={`${id}-listbox`}
-            role="listbox"
-            aria-label={label}
-            data-open={closing ? "false" : "true"}
-            className="app-scrollbar popover-panel absolute left-0 right-0 z-30 mt-2 max-h-72 origin-top overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
-          >
-            {filtered.length === 0 ? (
-              <li role="presentation" className="px-3 py-3 text-sm opacity-70">
-                No matches. Try a city, region or GMT offset.
-              </li>
-            ) : (
-              filtered.map((option, index) => (
-                <li
-                  key={option.value}
-                  id={`${id}-option-${index}`}
-                  role="option"
-                  aria-selected={option.value === value}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => choose(option)}
-                  className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
-                    index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
-                  } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
-                >
-                  {option.label}
+          <AnchoredPopover anchorRef={inputRef} offset={8}>
+            <ul
+              ref={listRef}
+              id={`${id}-listbox`}
+              role="listbox"
+              aria-label={label}
+              data-open={closing ? "false" : "true"}
+              className="app-scrollbar popover-panel max-h-72 w-full origin-top overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+            >
+              {filtered.length === 0 ? (
+                <li role="presentation" className="px-3 py-3 text-sm opacity-70">
+                  No matches. Try a city, region or GMT offset.
                 </li>
-              ))
-            )}
-          </ul>
+              ) : (
+                filtered.map((option, index) => (
+                  <li
+                    key={option.value}
+                    id={`${id}-option-${index}`}
+                    role="option"
+                    aria-selected={option.value === value}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => choose(option)}
+                    className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
+                      index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
+                    } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
+                  >
+                    {option.label}
+                  </li>
+                ))
+              )}
+            </ul>
+          </AnchoredPopover>
         ) : null}
       </div>
       {error ? (
