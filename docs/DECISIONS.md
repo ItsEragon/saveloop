@@ -264,7 +264,7 @@ Status: **Adopt** = agreed design for the indicated phase, subject to implementa
 - Alternative/trade-off: compute all badges live is initially easy; persisting awards remembers dates but needs revocation rules.
 - Revisit when: award display, notifications and undo semantics are finalized.
 
-### ADR-036 — Budget-bound suggestions without an AI service [Adopt for P1]
+### ADR-036 — Budget-bound suggestions without an AI service [Adopted, planner UI superseded by ADR-071]
 - Problem: user wants help choosing remaining amounts within a daily budget.
 - Decision: deterministic bounded selection of distinct available slots with sum <= user-entered amount; no automatic saving.
 - Why: arithmetic logic is cheaper, testable, explainable and avoids external AI cost/data sharing.
@@ -509,7 +509,7 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - Verification: 7 activity tests (60 total) cover duplicates, today/yesterday anchors, missed-day break, longest streak, undo, month/year/leap boundaries, out-of-range entries, month clamping and heatmap totals/levels; lint and production build pass. Responsive checks at 320/390/640/768/1024/1280/1440px in light/dark confirmed no overflow, square cells, aligned weekday headers, 44px month arrows, preserved `month` params and two-column layout at `md+`.
 - Revisit when weekly consistency or a formal grace/freeze rule is approved, when milestones need persistence, or if heatmap needs cross-month absolute scaling.
 
-### ADR-061 — Live-derived milestones and greedy budget planner [Adopt]
+### ADR-061 — Live-derived milestones and greedy budget planner [Adopt; planner removed by ADR-071]
 - 2026-12-29. FR-09 needs milestones and budget-based slot suggestions without inventing extra state or pressuring the user. Milestone persistence/popup delivery is not yet specified; recommendations must be distinct pending slots, never auto-save, and handle budgets that fit nothing.
 - Add `src/lib/savings/milestones.js`: versioned fixed definitions for first entry, 10 entries, 7 consecutive saving days, all slots 301–365, and 25/50/75/100% of the target. Earned dates derive chronologically from eligible canonical entries; target thresholds use cross-multiplied integer math; undo/removal revokes a milestone on recompute; out-of-challenge entries are ignored. No database table, popup or historical award lock is added yet.
 - Add `src/lib/savings/suggestions.js`: exact string-to-minor budget parsing (`parseBudgetToMinor`) and deterministic largest-fitting-first suggestions from distinct pending slot amounts (`suggestPendingSlots`). Suggestions never include used slots, never auto-save, report pending count/smallest pending/remaining budget, and return an empty list when nothing fits. UI caps visible result chips at 12 with a “+N more slots” total so large budgets do not create unbounded DOM.
@@ -517,9 +517,8 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - Alternatives considered: persisted achievement rows and celebratory popups (premature before notification scope; derived dates avoid stale records), subset-sum optimization to maximize budget usage (overkill for ≤365 slots; greedy descending is bounded and predictable), auto-saving selected suggestions (violates manual tracker rule), or adding a new route/nav item (keeps `/reports` as insights hub).
 - Trade-offs: live-derived milestones can be revoked after undo and do not preserve an immutable historical award date; greedy suggestions may leave budget unassigned when remaining pending slots do not fit; planner caps visible chips but totals cover all suggestions; milestones assume standard slots 301–365 (locked for challenges with fewer slots).
 - Verification: 11 new tests (6 milestones + 5 suggestions; 71 total), lint and production build pass. Responsive and interaction checks at 320/390/640/768/1024/1280/1440px in light/dark covered overflow, tile/grid fit, input states (`15`, `0.5`, `500`, `abc`, empty, `0`, `1.23`) and large-budget chip capping.
-- Revisit when milestones need notifications/persistence, weekly consistency is added, or suggestions should optimize total allocation under a budget.
-
-### ADR-062 — Installable PWA shell with static-only service worker cache [Adopt]
+- Revisit when milestones need notifications/persistence or weekly consistency is added. Planner suggestions were removed in ADR-071.
+- 2026-12-31 update: the planner card, `suggestions.js` and its tests were removed from `/reports` (ADR-071). Live-derived milestones and `MilestonesCard` remain. — Installable PWA shell with static-only service worker cache [Adopt]
 - 2026-12-29. Phase 6 needs an installable PWA with an offline-safe shell, but SaveLoop is a private authenticated cloud tracker: caching authenticated HTML or saving offline could leak another account's data or create false success. The existing manifest/icons are static and require no backend change.
 - Extend `manifest.js` with `id: "/"`, `lang`, `dir`; add Next `metadata.appleWebApp` (`capable`, title, default status bar), `viewport.viewportFit: "cover"` and light/dark `themeColor` matching `.app-ambient`. Register `/sw.js` in all secure contexts via a small client component in the root layout.
 - Service worker policy: precache `/offline.html`, `/manifest.webmanifest`, light/dark logo SVGs and app icons. Runtime cache only same-origin GET static assets: `/_next/static/*` only when `Cache-Control` includes `immutable` and lacks `no-store`/`private`, plus `/brand/*`, `/manifest.webmanifest` and `/offline.html`. Navigation requests are network-only with a cached offline-page fallback; non-GET, cross-origin/Supabase, API and authenticated routes are never cached. Old `saveloop-static-*` caches are removed on activation; bump `CACHE_VERSION` when precache contents change.
@@ -626,3 +625,19 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - Trade-offs: CSP allows `'unsafe-inline'` scripts/styles because Next hydration scripts and inline style attributes need them; completion "Days taken" is calendar days from start to last save, not elapsed active days; defaults only affect newly created challenges.
 - Verification: 90 Node tests, `npm run test:db` (new `tests/db/preferences.sql` on both disposable DBs), lint and production build pass; hosted migration metadata verified; preview screens at 320/390/768/1440px light/dark had no overflow; temp preview route removed.
 - Revisit when nonce-based CSP becomes practical with dynamic app shells, when multi-currency default editing grows, or if completed-challenge history needs more breakdown stats.
+
+
+### ADR-071 — Remove budget planner card from Reports [Adopt]
+- 2026-12-31. The owner reviewed the `Planner / Next saving` card on `/reports` and chose to remove it as low-impact clutter.
+- Removed `BudgetSuggestionsCard` from `ReportsView`, plus `src/components/reports/BudgetSuggestionsCard.js`, `src/lib/savings/suggestions.js` and `tests/suggestions.test.mjs`. No schema, RPC, entry data or Reports progress/pace/activity/milestone cards changed.
+- Alternatives considered: moving the planner to the dashboard grid (more clutter), keeping it below milestones (still duplicated "not saved automatically" copy and a mostly empty box), or leaving dead helper code (rots without UI).
+- Trade-offs: users who want to spend a fixed budget must compare slot amounts on the grid themselves; the deterministic suggestion helper is gone and can be reintroduced later as an inline grid hint if needed.
+- Verification: lint, 85 Node tests, DB suites and production build pass; Reports still renders progress, pace, activity, calendar and milestones.
+- Revisit if budget-based slot picking becomes a requested primary workflow; design it inside the Savings grid rather than a separate Reports card.
+
+
+### ADR-072 — Side-by-side challenge actions and pill-safe progress fill [Adopt]
+- 2026-12-31. On /challenges, primary challenge actions stacked vertically on mobile; the horizontal milestone fill used scaleX, which squashed the pill radius into sharp edges at low percentages.
+- Primary pair (Open dashboard/Set active + Extend) renders as a two-column grid from 375px up with compact horizontal padding, keeping stacked full-width buttons at 320/360px and the existing inline row at sm+; ExtendChallengeButton and SetActiveChallengeButton take optional compact/className props so Dashboard and other callers stay unchanged. Secondary actions remain in the wrap row below.
+- MilestoneTrack now uses an overflow-hidden pill track with a width-based fill (minWidth 0.5rem when > 0) and transition-[width], preserving rounded ends at every percentage while keeping threshold dots unclipped.
+- Verification: preview check at 320/360/375/390/768/1440px light/dark showed no overflow, side-by-side buttons at 375px+, no label clipping, rendered pill corners; temp preview removed. Lint, 85 tests and build pass.

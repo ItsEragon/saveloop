@@ -6,11 +6,13 @@ export default function MilestoneTrack({ percent = 0, className = "" }) {
 
   return (
     <div className={className}>
-      <div className="relative h-2 rounded-pill bg-deep-teal/10 dark:bg-white/10">
-        <div
-          className="h-full origin-left rounded-pill bg-jade transition-transform duration-700 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
-          style={{ transform: `scaleX(${clamped / 100})` }}
-        />
+      <div className="relative h-2">
+        <div className="absolute inset-0 overflow-hidden rounded-pill bg-deep-teal/10 dark:bg-white/10">
+          <div
+            className="h-full rounded-pill bg-jade transition-[width] duration-700 ease-[var(--ease-ios)] motion-reduce:transition-none dark:bg-mint"
+            style={{ width: `${clamped}%`, minWidth: clamped > 0 ? "0.5rem" : 0 }}
+          />
+        </div>
         {THRESHOLDS.map((threshold) => (
           <span
             key={threshold}

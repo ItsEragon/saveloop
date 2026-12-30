@@ -16,7 +16,6 @@ import GlassSurface from "@/components/ui/GlassSurface";
 import GlassTabs from "@/components/ui/GlassTabs";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import ActivityCard from "@/components/reports/ActivityCard";
-import BudgetSuggestionsCard from "@/components/reports/BudgetSuggestionsCard";
 import GlassArrowLink from "@/components/reports/GlassArrowLink";
 import MilestonesCard from "@/components/reports/MilestonesCard";
 import ProgressChart from "@/components/reports/ProgressChart";
@@ -243,8 +242,6 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       />
 
       <MilestonesCard challenge={challenge} entries={entries} locale={locale} />
-
-      <BudgetSuggestionsCard challenge={challenge} entries={entries} />
     </main>
   );
 }

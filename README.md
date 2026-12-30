@@ -370,17 +370,13 @@ five-level scale, shared glass circle arrows and a two-column desktop/tablet lay
 Verified with 7 new activity tests (60 total), lint/build and responsive checks at
 320/390/640/768/1024/1280/1440px in light/dark.
 
-Phase 5 slice 2 adds live-derived milestones and a budget planner. `milestones.js`
-defines eight versioned milestones (first saving, 10 entries, 7-day streak, slots
-301–365, and 25/50/75/100% of target); earned dates are derived chronologically from
-canonical entries, undo revokes them naturally, and no popup or persistence table is
-added yet. `suggestions.js` parses budget input exactly to minor units and greedily
-suggests distinct pending slots in descending amount order without auto-saving; the
-Next saving card shows up to 12 chips plus a “+N more slots” total and calm empty/error
-states. Both cards live on `/reports` using the shared glass surface, inset tiles,
-radius tokens and input field styling. Verified with 11 additional tests (71 total),
-lint/build and responsive checks at 320/390/640/768/1024/1280/1440px in light/dark
-including exact-fit, no-fit, invalid and large-budget planner states.
+Phase 5 slice 2 adds live-derived milestones. `milestones.js` defines eight versioned
+milestones (first saving, 10 entries, 7-day streak, slots 301–365, and
+25/50/75/100% of target); earned dates are derived chronologically from canonical
+entries, undo revokes them naturally, and no popup or persistence table is added yet.
+The Milestones card lives on `/reports` using the shared glass surface, inset tiles,
+radius tokens and field styling. The earlier budget planner ("Next saving") card and
+its suggestion helper/tests were later removed as low-impact clutter (ADR-071).
 
 ### Account avatar menu and display name
 
@@ -842,7 +838,7 @@ each table. Authenticated API and two-user isolation tests remained for Phase 1.
 - [x] 2 Core MVP UI: setup, dashboard/grid, save/undo, history and summary (local dev + real browser verified)
 - [ ] 3 MVP polish and deployment (live at https://saveloop.tecknoking.com with Mumbai Supabase `ap-south-1` and Vercel Functions `bom1`; auth/origin/privacy/mobile-fix/reset/root-route-collapse/auth-skeleton/liquid-glass/Glass Loop branding/PWA manifest/custom domain verified; save path decoupled and timed; old Ireland project removed; Mumbai migration/catalog/anonymous-denial and authenticated two-account RLS checks plus account deletion cascade drill passed; operator backup/restore drill and authenticated iPhone save/undo/reports check pending)
 - [ ] 4 Insights: reports, pace, chart ranges and CSV export (implemented; 16 reporting tests pass with lint/build; signed-in CSV click-through confirmed by owner; physical iPhone verification pending)
-- [ ] 5 Gamification: streaks, saving calendar, live milestones and budget planner (implemented locally with 18 new tests; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
+- [ ] 5 Gamification: streaks, saving calendar and live milestones (implemented locally; budget planner removed as low-impact clutter; milestone persistence/popups and weekly consistency deferred; physical iPhone verification pending)
 - [ ] 6 PWA and beta: installable PWA shell and offline fallback; self-service backup/restore and 30-day deletion grace plus 6-month empty-account cleanup; header avatar menu and display-name profile settings plus account default currency/time zone; fixed 30/60/90/365-day templates, multiple challenges with active selection, extension and empty-challenge cleanup; public Privacy/Terms/Support pages with Telegram support and enriched login welcome; gamified challenge board, quest cards and persistent milestone celebrations; copy-ID pending button, PWA install FAQ, scheduled-challenge prompt, archive/unarchive with 50-challenge cap, completion summary, simplified dashboard and consolidated settings, solid muted text tokens and security headers/CSP (slice 1 verified locally and on deployed HTTPS with a physical iPhone 16 Safari install, standalone launch and Airplane Mode offline fallback; migrations through `20261230000100` applied to Mumbai with pg_cron cleanup; 90 tests; axe clean on public surfaces and preview in light/dark; owner terms review, Supabase/Vercel dashboard rate-limit/monitoring/cost checks, signed-in milestone/archive/backup-v2 click-through and notifications pending)
 
 ESLint 9 satisfies the peer ranges of the bundled React, accessibility and import plugins. Recheck these ranges before upgrading. Next.js agent file generation is disabled to preserve the project instructions.

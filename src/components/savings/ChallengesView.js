@@ -155,18 +155,38 @@ export default function ChallengesView({ items, activeId = null }) {
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                      {isActive ? (
-                        <GlassPill>
-                          <Link href="/" className={glassPillButtonClass}>
-                            Open dashboard
-                          </Link>
-                        </GlassPill>
-                      ) : (
-                        <SetActiveChallengeButton challengeId={challenge.id} />
-                      )}
-                      {canExtend ? (
-                        <ExtendChallengeButton challenge={challenge} nextTemplate={nextTemplate} />
-                      ) : null}
+                      <div
+                        className={
+                          canExtend
+                            ? "grid w-full grid-cols-1 gap-2 min-[375px]:grid-cols-2 sm:flex sm:w-auto"
+                            : "flex flex-wrap items-center gap-2"
+                        }
+                      >
+                        {isActive ? (
+                          <GlassPill className={canExtend ? "w-full sm:w-auto" : ""}>
+                            <Link
+                              href="/"
+                              className={`${glassPillButtonClass} ${canExtend ? "px-2.5 min-[390px]:px-3 sm:px-5" : ""}`}
+                            >
+                              Open dashboard
+                            </Link>
+                          </GlassPill>
+                        ) : (
+                          <SetActiveChallengeButton
+                            challengeId={challenge.id}
+                            className={canExtend ? "w-full sm:w-auto" : ""}
+                            compact={canExtend}
+                          />
+                        )}
+                        {canExtend ? (
+                          <ExtendChallengeButton
+                            challenge={challenge}
+                            nextTemplate={nextTemplate}
+                            className="w-full sm:w-auto"
+                            compact
+                          />
+                        ) : null}
+                      </div>
                       {challenge.archived_at ? (
                         <ArchiveChallengeButton
                           challengeId={challenge.id}
