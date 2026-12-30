@@ -1,5 +1,6 @@
 import { app } from "@/config/app";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
+import GlassThemeProvider from "@/components/GlassThemeProvider";
 import "./globals.css";
 
 export const metadata = {
@@ -43,8 +44,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <ServiceWorkerRegistrar />
-        {children}
+        <GlassThemeProvider>
+          <ServiceWorkerRegistrar />
+          {children}
+        </GlassThemeProvider>
       </body>
     </html>
   );

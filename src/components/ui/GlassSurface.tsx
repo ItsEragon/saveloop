@@ -14,9 +14,10 @@ export default function GlassSurface({
   contentClassName = "",
   radius = radii.surface,
   blur = 2,
-  refraction = 70,
-  bezel = 18,
-  frost = 0.5,
+  refraction = 120,
+  bezel = 26,
+  frost = 0.42,
+  specular = 0.86,
   elevated = false,
   ...props
 }: GlassSurfaceProps) {
@@ -27,6 +28,7 @@ export default function GlassSurface({
       refraction={refraction}
       bezel={bezel}
       frost={frost}
+      specular={specular}
       dispersion={0}
       elevated={elevated}
       className={className}

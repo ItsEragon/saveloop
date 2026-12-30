@@ -7,10 +7,11 @@ import { radii } from "@/config/radius";
 
 const INDICATOR_GLASS = {
   radius: radii.pill,
-  blur: 2,
-  refraction: 60,
+  blur: 1,
+  refraction: 50,
   bezel: 12,
-  frost: 0.5,
+  frost: 0.46,
+  specular: 0.84,
   dispersion: 0,
 };
 

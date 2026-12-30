@@ -1,19 +1,23 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import GlassSurface from "./GlassSurface";
+import { Dialog, DialogContent } from "@/components/ui/liqui/dialog";
 
-export function useGlassDialog(onClose) {
+export function useGlassDialog(onClose?: () => void) {
   const [open, setOpen] = useState(true);
-  const handleOpenChange = useCallback((next) => setOpen(next), []);
+  const handleOpenChange = useCallback((next: boolean) => setOpen(next), []);
   const handleOpenChangeComplete = useCallback(
-    (next) => {
+    (next: boolean) => {
       if (!next) onClose?.();
     },
     [onClose],
   );
-  return { open, setOpen, onOpenChange: handleOpenChange, onOpenChangeComplete: handleOpenChangeComplete };
+  return {
+    open,
+    setOpen,
+    onOpenChange: handleOpenChange,
+    onOpenChangeComplete: handleOpenChangeComplete,
+  };
 }
 
 export default function GlassDialog({
@@ -25,25 +29,30 @@ export default function GlassDialog({
   className = "",
   contentClassName = "p-5 sm:p-6",
   disablePointerDismissal = false,
+}: {
+  open: boolean;
+  onOpenChange?: (open: boolean, details?: { reason?: string }) => void;
+  onOpenChangeComplete?: (open: boolean) => void;
+  labelledBy?: string;
+  children: React.ReactNode;
+  className?: string;
+  contentClassName?: string;
+  disablePointerDismissal?: boolean;
 }) {
   return (
-    <Dialog.Root
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={onOpenChangeComplete}
       disablePointerDismissal={disablePointerDismissal}
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="glass-dialog-backdrop fixed inset-0 z-40 bg-deep-teal/40 dark:bg-black/55" />
-        <Dialog.Popup
-          aria-labelledby={labelledBy}
-          className={`glass-dialog border-0 bg-transparent p-0 text-deep-teal shadow-none outline-none dark:text-white ${className}`}
-        >
-          <GlassSurface elevated className="w-full" contentClassName={contentClassName}>
-            {children}
-          </GlassSurface>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+      <DialogContent
+        aria-labelledby={labelledBy}
+        className={className}
+        contentClassName={contentClassName}
+      >
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 }
