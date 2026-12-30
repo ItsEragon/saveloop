@@ -12,7 +12,7 @@ function FieldMessage({ id, error, hint }) {
     return <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700 dark:text-red-300">{error}</p>;
   }
   if (hint) {
-    return <p id={`${id}-hint`} className="mt-1.5 text-sm opacity-70">{hint}</p>;
+    return <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted dark:text-muted-dark">{hint}</p>;
   }
   return null;
 }

@@ -20,6 +20,7 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import ChallengeSummaryCard from "@/components/savings/ChallengeSummaryCard";
+import CompletionSummaryCard from "@/components/savings/CompletionSummaryCard";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
 import MilestoneCelebration from "@/components/savings/MilestoneCelebration";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
@@ -93,6 +94,7 @@ async function Dashboard() {
   const statusLabel = statusCode === "upcoming"
     ? `Starts ${formatSavedDate(challenge.start_date, locale)}`
     : statusLabels[statusCode];
+  const showStatusPill = statusCode !== "active";
   const startedScheduled = challenges.find((item) => {
     if (item.id === challenge.id || item.archived_at) return false;
     const itemToday = localDateInTimeZone(item.timezone);
@@ -106,36 +108,60 @@ async function Dashboard() {
     callout = `Saving opens on ${formatSavedDate(challenge.start_date, locale)}. You can browse the slots now.`;
   } else if (statusCode === "past-due") {
     callout = "The planned end date has passed. You can still complete the remaining slots.";
-  } else if (statusCode === "completed") {
-    callout = "Every slot is saved. Undo an entry if you need to correct it.";
   } else if (statusCode === "archived") {
     callout = "This challenge is archived, so it is read-only.";
   }
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
-      <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-jade dark:text-mint">
+      <section className="mt-2">
+        <div className="flex items-start justify-between gap-3 sm:hidden">
+          <p className="min-w-0 text-sm font-semibold text-jade dark:text-mint">
             {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <TemplateBadge templateKey={challenge.template_key} />
-            <p className="text-sm opacity-70">
-              {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
-            </p>
-          </div>
+          {showStatusPill || showHomeExtend ? (
+            <div className="flex shrink-0 items-center gap-2">
+              {showStatusPill ? (
+                <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+                  {statusLabel}
+                </span>
+              ) : null}
+              {showHomeExtend ? (
+                <ExtendChallengeButton
+                  challenge={challenge}
+                  nextTemplate={nextTemplate}
+                />
+              ) : null}
+            </div>
+          ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
-            {statusLabel}
-          </span>
-          {showHomeExtend ? (
-            <ExtendChallengeButton
-              challenge={challenge}
-              nextTemplate={nextTemplate}
-            />
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="hidden text-sm font-semibold text-jade sm:block dark:text-mint">
+              {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
+            </p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              <TemplateBadge templateKey={challenge.template_key} />
+              <p className="text-sm text-muted dark:text-muted-dark">
+                {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
+              </p>
+            </div>
+          </div>
+          {showStatusPill || showHomeExtend ? (
+            <div className="hidden flex-wrap items-center gap-2 sm:flex">
+              {showStatusPill ? (
+                <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+                  {statusLabel}
+                </span>
+              ) : null}
+              {showHomeExtend ? (
+                <ExtendChallengeButton
+                  challenge={challenge}
+                  nextTemplate={nextTemplate}
+                />
+              ) : null}
+            </div>
           ) : null}
         </div>
       </section>
@@ -194,13 +220,22 @@ async function Dashboard() {
         </GlassSurface>
       ) : null}
 
-      <ChallengeSummaryCard
-        challenge={challenge}
-        entries={entries}
-        summary={summary}
-        today={today}
-        milestones={milestones}
-      />
+      {statusCode === "completed" ? (
+        <CompletionSummaryCard
+          challenge={challenge}
+          entries={entries}
+          summary={summary}
+          today={today}
+        />
+      ) : (
+        <ChallengeSummaryCard
+          challenge={challenge}
+          entries={entries}
+          summary={summary}
+          today={today}
+          milestones={milestones}
+        />
+      )}
 
       {callout ? (
         <GlassSurface
@@ -212,7 +247,7 @@ async function Dashboard() {
           contentClassName="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm leading-relaxed"
         >
           <span className="min-w-0 flex-1 basis-64">{callout}</span>
-          {statusCode === "completed" || statusCode === "past-due" ? (
+          {statusCode === "past-due" ? (
             <GlassPill>
               <Link href="/challenges/new" className={glassPillButtonClass}>
                 Start another challenge

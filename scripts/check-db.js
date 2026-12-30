@@ -163,8 +163,9 @@ try {
     sql(db, readFileSync("tests/db/templates.sql", "utf8"));
     sql(db, readFileSync("tests/db/milestones.sql", "utf8"));
     sql(db, readFileSync("tests/db/archive.sql", "utf8"));
+    sql(db, readFileSync("tests/db/preferences.sql", "utf8"));
     if (db === "first_pass") console.log(report.trim());
-    console.log(`${db}: schema, RLS, command, reset, account, template, milestone and archive checks passed`);
+    console.log(`${db}: schema, RLS, command, reset, account, template, milestone, archive and preference checks passed`);
   }
   await testConcurrency();
 } finally {

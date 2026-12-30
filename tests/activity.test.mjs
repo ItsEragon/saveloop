@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildSavingHeatmap,
   resolveHeatmapMonth,
+  summarizeCompletion,
   summarizeStreaks,
 } from "../src/lib/savings/activity.js";
 
@@ -227,4 +228,36 @@ test("heatmap handles empty months and months with no entries", () => {
     today: "2028-02-10",
   });
   assert.equal(leap.cells.filter((cell) => cell.inMonth).length, 29);
+});
+
+test("completion summary reports days taken, saving days and longest streak", () => {
+  const completion = summarizeCompletion({
+    entries: [
+      entry("2027-01-01"),
+      entry("2027-01-02"),
+      entry("2027-01-02"),
+      entry("2027-01-05"),
+    ],
+    challenge,
+    today: "2027-01-05",
+  });
+  assert.equal(completion.daysTaken, 5);
+  assert.equal(completion.savingDays, 3);
+  assert.equal(completion.longestStreak, 2);
+  assert.equal(completion.lastSavedOn, "2027-01-05");
+});
+
+test("completion days taken includes saves after the planned deadline", () => {
+  const completion = summarizeCompletion({
+    entries: [entry("2027-01-01"), entry("2027-01-05")],
+    challenge: { start_date: "2027-01-01", end_date: "2027-01-03" },
+    today: "2027-01-10",
+  });
+  assert.equal(completion.daysTaken, 5);
+  assert.equal(completion.savingDays, 1);
+  assert.equal(completion.lastSavedOn, "2027-01-05");
+  assert.equal(
+    summarizeCompletion({ entries: [], challenge, today: "2027-01-01" }).daysTaken,
+    0,
+  );
 });

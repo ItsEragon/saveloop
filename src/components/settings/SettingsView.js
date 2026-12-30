@@ -4,10 +4,13 @@ import { localeForCurrency } from "@/lib/savings/currency";
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
 import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
+import PreferencesForm from "@/components/settings/PreferencesForm";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
+
+const muted = "text-sm leading-relaxed text-muted dark:text-muted-dark";
 
 export default function SettingsView({
   challenge,
@@ -15,6 +18,9 @@ export default function SettingsView({
   deletion = { scheduled: false, purgeAfter: null },
   email = "",
   googleName = "",
+  defaults = { currency: "INR", timezone: "Asia/Kolkata" },
+  currencyChoices = [],
+  timeZoneChoices = [],
 }) {
   const timezone = challenge?.timezone ?? profile?.timezone ?? "UTC";
   const locale = challenge ? localeForCurrency(challenge.currency) : "en-IN";
@@ -27,9 +33,7 @@ export default function SettingsView({
       <section className="mt-2">
         <p className="text-sm font-semibold text-jade dark:text-mint">Account</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Account settings</h1>
-        <p className="mt-2 text-sm opacity-70">
-          Update your profile, download a backup, restore a challenge, or delete your account.
-        </p>
+        <p className={`mt-2 ${muted}`}>Profile, defaults, backup and account access.</p>
       </section>
 
       {deletion.scheduled ? (
@@ -43,7 +47,7 @@ export default function SettingsView({
           <h2 id="deletion-scheduled-heading" className="mt-1 text-2xl font-bold tracking-tight">
             Account scheduled for deletion
           </h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-75">
+          <p className={`mt-2 ${muted}`}>
             Your data will be deleted on {purgeDate}. Signing in does not cancel deletion. Choose{" "}
             <span className="font-semibold">Keep my account</span> to cancel and keep your progress.
           </p>
@@ -61,92 +65,92 @@ export default function SettingsView({
         <h2 id="profile-heading" className="mt-1 text-2xl font-bold tracking-tight">
           Your account
         </h2>
-        <p className="mt-2 text-sm leading-relaxed opacity-75">
-          Signed in as <span className="font-semibold break-all">{email || "your Google account"}</span>.
+        <p className={`mt-2 ${muted}`}>
+          Signed in as <span className="font-semibold break-all text-deep-teal dark:text-white">{email || "your Google account"}</span>.
           Your display name appears in the account menu and dashboard greeting.
         </p>
         <DisplayNameForm initialName={profile?.display_name ?? ""} googleName={googleName} />
+        <div className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10">
+          <h3 className="text-base font-bold">Challenge defaults</h3>
+          <PreferencesForm
+            currency={defaults.currency}
+            timezone={defaults.timezone}
+            currencyChoices={currencyChoices}
+            timeZoneChoices={timeZoneChoices}
+          />
+        </div>
       </GlassSurface>
 
       <GlassSurface
         role="region"
-        aria-labelledby="backup-heading"
+        aria-labelledby="data-heading"
         className="mt-5"
         contentClassName="p-5 sm:p-6"
       >
-        <p className="text-sm font-semibold text-jade dark:text-mint">Backup</p>
-        <h2 id="backup-heading" className="mt-1 text-2xl font-bold tracking-tight">
-          Download your data
+        <h2 id="data-heading" className="text-2xl font-bold tracking-tight">
+          Data and account
         </h2>
-        <p className="mt-2 text-sm leading-relaxed opacity-75">
-          Save a JSON backup of your profile, all challenges and entries. Restoring keeps each
-          entry&apos;s original saving date.
-        </p>
-        {challenge ? (
-          <div className="mt-4">
-            <GlassPill>
-              <a href="/settings/export" download className={glassPillButtonClass}>
-                Download backup
-              </a>
-            </GlassPill>
-          </div>
-        ) : (
-          <p className="mt-4 rounded-inset bg-jade/5 p-4 text-sm leading-relaxed opacity-80 dark:bg-white/5">
-            Create a challenge first to download a backup.
-          </p>
-        )}
-      </GlassSurface>
 
-      <div id="restore">
-        <GlassSurface
-          role="region"
-          aria-labelledby="restore-heading"
-          className="mt-5"
-          contentClassName="p-5 sm:p-6"
-        >
-          <p className="text-sm font-semibold text-jade dark:text-mint">Restore</p>
-          <h2 id="restore-heading" className="mt-1 text-2xl font-bold tracking-tight">
-            Restore from backup
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-75">
-            Restore a SaveLoop JSON backup into this account. Restore only works when your account has no
-            challenges, and existing data is never overwritten.
+        <section aria-labelledby="backup-heading" className="mt-5">
+          <h3 id="backup-heading" className="text-base font-bold">Backup</h3>
+          <p className={`mt-1 ${muted}`}>
+            Download your profile and every challenge as a JSON file. Restoring keeps each entry&apos;s
+            original saving date.
           </p>
           {challenge ? (
-            <p className="mt-4 rounded-inset bg-jade/5 p-4 text-sm leading-relaxed opacity-80 dark:bg-white/5">
-              Your account already has challenges. Restore only works on an empty account.
+            <div className="mt-4">
+              <GlassPill>
+                <a href="/settings/export" download className={glassPillButtonClass}>
+                  Download backup
+                </a>
+              </GlassPill>
+            </div>
+          ) : (
+            <p className={`mt-2 ${muted}`}>Create a challenge first to download a backup.</p>
+          )}
+        </section>
+
+        <section
+          id="restore"
+          aria-labelledby="restore-heading"
+          className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10"
+        >
+          <h3 id="restore-heading" className="text-base font-bold">Restore from backup</h3>
+          <p className={`mt-1 ${muted}`}>
+            Restore a SaveLoop JSON backup into an empty account. Existing data is never overwritten.
+          </p>
+          {challenge ? (
+            <p className={`mt-2 ${muted}`}>
+              Your account already has challenges, so restore is unavailable.
             </p>
           ) : (
             <RestoreBackupForm />
           )}
-        </GlassSurface>
-      </div>
+        </section>
 
-      <GlassSurface
-        role="region"
-        aria-labelledby="delete-heading"
-        className="mt-5"
-        contentClassName="p-5 sm:p-6"
-      >
-        <p className="text-sm font-semibold text-red-700 dark:text-red-300">Delete account</p>
-        <h2 id="delete-heading" className="mt-1 text-2xl font-bold tracking-tight">
-          Delete your account
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed opacity-75">
-          Request deletion and keep your data for 30 days. Sign in again during that time and choose{" "}
-          <span className="font-semibold">Keep my account</span> to cancel. After 30 days your account and
-          all saved entries are permanently deleted. Empty accounts with no challenge are removed after 6
-          months without signing in.
-        </p>
-        {deletion.scheduled ? (
-          <p className="mt-4 rounded-inset bg-red-50 p-4 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
-            Deletion is scheduled for {purgeDate}.
+        <section
+          aria-labelledby="delete-heading"
+          className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10"
+        >
+          <h3 id="delete-heading" className="text-base font-bold text-red-700 dark:text-red-300">
+            Delete account
+          </h3>
+          <p className={`mt-1 ${muted}`}>
+            Request deletion with a 30-day grace period. Sign in again and choose{" "}
+            <span className="font-semibold">Keep my account</span> to cancel. After 30 days your account
+            and saved entries are permanently deleted. Empty accounts with no challenge are removed after
+            6 months without signing in.
           </p>
-        ) : (
-          <div className="mt-4">
-            <DeleteAccountButton />
-          </div>
-        )}
+          {deletion.scheduled ? (
+            <p className="mt-4 rounded-inset bg-red-50 p-4 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
+              Deletion is scheduled for {purgeDate}.
+            </p>
+          ) : (
+            <div className="mt-4">
+              <DeleteAccountButton />
+            </div>
+          )}
+        </section>
       </GlassSurface>
 
       <GlassPill className="mt-6">

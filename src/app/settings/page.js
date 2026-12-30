@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
 import { getAccountName, loadAccountDeletionStatus } from "@/lib/savings/account";
+import { formatMoney, getCurrency, SUPPORTED_CURRENCIES } from "@/lib/savings/currency";
 import { loadChallenges, loadProfile } from "@/lib/savings/data";
+import { getTimeZoneChoices } from "@/lib/savings/timezones";
+import { initialChallenge } from "@/config/savings";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import AppSkeleton from "@/components/savings/AppSkeleton";
@@ -27,6 +30,14 @@ async function Settings() {
   const challenge = challenges.find((item) => item.id === profile?.active_challenge_id)
     ?? challenges[0]
     ?? null;
+  const timezone = profile?.timezone || initialChallenge.defaultTimezone;
+  const currency = getCurrency(profile?.preferred_currency)
+    ? profile.preferred_currency
+    : initialChallenge.defaultCurrency;
+  const currencyChoices = SUPPORTED_CURRENCIES.map((option) => ({
+    value: option.code,
+    label: `${option.code} (${formatMoney(100, option.code)})`,
+  }));
 
   return (
     <SettingsView
@@ -35,6 +46,9 @@ async function Settings() {
       deletion={deletion}
       email={email}
       googleName={getAccountName({ userMetadata })}
+      defaults={{ currency, timezone }}
+      currencyChoices={currencyChoices}
+      timeZoneChoices={getTimeZoneChoices(timezone)}
     />
   );
 }

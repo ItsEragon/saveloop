@@ -21,6 +21,7 @@ where p.pronamespace = 'public'::regnamespace
     'cancel_account_deletion',
     'get_account_deletion_status',
     'update_profile_display_name',
+    'update_profile_preferences',
     'acknowledge_milestones',
     'set_challenge_archived',
     'is_admitted'

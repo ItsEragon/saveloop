@@ -57,7 +57,7 @@ export default function ProgressRing({
           {text}
         </span>
         {label ? (
-          <span className="mt-1 text-[10px] font-semibold opacity-60">{label}</span>
+          <span className="mt-1 text-[10px] font-semibold text-muted dark:text-muted-dark">{label}</span>
         ) : null}
       </span>
     </div>

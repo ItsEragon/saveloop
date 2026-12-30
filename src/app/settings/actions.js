@@ -152,6 +152,53 @@ export async function updateDisplayNameAction(previousState, formData) {
   };
 }
 
+export async function updatePreferencesAction(previousState, formData) {
+  const { client } = await requireActionAccess();
+  const currency = typeof formData.get("currency") === "string" ? formData.get("currency") : "";
+  const timezone = typeof formData.get("timezone") === "string" ? formData.get("timezone") : "";
+  if (!currency || !timezone) {
+    return { ok: false, status: "error", message: "Choose a currency and time zone. Nothing was changed." };
+  }
+
+  let result;
+  try {
+    result = await client.rpc("update_profile_preferences", {
+      p_currency: currency,
+      p_timezone: timezone,
+    });
+  } catch {
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not reach SaveLoop. Your defaults were not changed. Try again.",
+    };
+  }
+  if (result.error) {
+    if (result.error.code === "42501" || result.error.status === 401) redirect("/pending");
+    if (result.error.code === "22023" || result.error.code === "22P02") {
+      return { ok: false, status: "error", message: "Choose a supported currency and time zone." };
+    }
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not save your defaults. Nothing was changed. Try again.",
+    };
+  }
+  if (result.data?.status !== "updated") {
+    return {
+      ok: false,
+      status: "error",
+      message: "We could not save your defaults. Nothing was changed. Try again.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/settings");
+  revalidatePath("/setup");
+  revalidatePath("/challenges/new");
+  return { ok: true, status: "saved", message: "Defaults saved for new challenges." };
+}
+
 export async function requestAccountDeletionAction(previousState, formData) {
   const { client } = await requireActionAccess();
   if (formData.get("confirm") !== "delete") {

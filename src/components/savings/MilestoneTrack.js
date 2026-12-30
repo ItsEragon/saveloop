@@ -24,7 +24,7 @@ export default function MilestoneTrack({ percent = 0, className = "" }) {
           />
         ))}
       </div>
-      <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums opacity-60" aria-hidden="true">
+      <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums text-muted dark:text-muted-dark" aria-hidden="true">
         {LABELS.map((label) => (
           <span
             key={label}

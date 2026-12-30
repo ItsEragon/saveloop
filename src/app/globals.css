@@ -8,6 +8,8 @@
   --color-jade: #008765;
   --color-mint: #42e5af;
   --color-gold: #ffb52b;
+  --color-muted: #486367;
+  --color-muted-dark: #b6c7c6;
   /* Radius scale shared with src/config/radius.js; CSS pills are unbounded, Liqui uses numeric 999. */
   --radius-compact: 0.75rem;
   --radius-inset: 1rem;

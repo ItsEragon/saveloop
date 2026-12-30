@@ -85,6 +85,24 @@ export function summarizeStreaks({ entries, challenge, today }) {
   };
 }
 
+export function summarizeCompletion({ entries, challenge, today }) {
+  const streaks = summarizeStreaks({ entries, challenge, today });
+  let lastSavedOn = null;
+  for (const entry of entries) {
+    if (!isValidDateString(entry.saved_on)) continue;
+    if (lastSavedOn === null || entry.saved_on > lastSavedOn) lastSavedOn = entry.saved_on;
+  }
+  const daysTaken = lastSavedOn
+    ? Math.max(1, daysBetween(challenge.start_date, lastSavedOn) + 1)
+    : 0;
+  return {
+    daysTaken,
+    savingDays: streaks.savingDays,
+    longestStreak: streaks.longestStreak,
+    lastSavedOn,
+  };
+}
+
 function isMonthKey(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}$/.test(value)) return false;
   const month = Number(value.slice(5, 7));
