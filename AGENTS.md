@@ -10,15 +10,15 @@ The personal MVP must be usable across iPhone and Windows PC via the same authen
 
 ## 2. Stack and architectural guardrails
 
-- Next.js App Router, JavaScript, Tailwind CSS v4, Supabase PostgreSQL/Auth.
-- Do not migrate to TypeScript, add a custom Express backend, ORM, new auth provider, payment system, Redis or complex infrastructure without approval.
+- Next.js App Router, TypeScript (strict null checks; implicit-any tightening tracked as follow-up), Tailwind CSS v4, Supabase PostgreSQL/Auth. Tests and scripts run through `tsx`; public service worker stays JavaScript.
+- TypeScript migration is owner-approved (ADR-076). Do not add a custom Express backend, ORM, new auth provider, payment system, Redis or complex infrastructure without approval; new runtime dependencies need explicit approval.
 - Use npm unless the existing repository already has another package manager. Respect the lockfile; do not create multiple lockfiles.
 - Use `@supabase/supabase-js` and `@supabase/ssr` following current official Next.js guidance; do not use deprecated auth helpers. Google OAuth first; email/password later.
 - Use the installed Next.js version's documented routing/session APIs, not assumptions from older versions.
 - Tailwind utilities for styling; Zod or focused equivalent validation where appropriate. Recharts only when reporting is implemented.
 - Keep deployment portable. Vercel is the initial target, Netlify alternative. No vendor-specific application feature unless genuinely required.
 - Supabase is the source of truth. Local storage is not authoritative for savings.
-- Keep brand display name and app metadata centralized (e.g. `src/config/app.js`). Never hardcode the year, rupee symbol, brand or production domain into reusable logic.
+- Keep brand display name and app metadata centralized (e.g. `src/config/app.ts`). Never hardcode the year, rupee symbol, brand or production domain into reusable logic.
 - Favor simple modular functions over framework abstractions and premature generalization.
 
 ## 3. Working protocol

@@ -21,8 +21,7 @@ Set `SAVELOOP_AUTH_ENABLED=true` and `SAVELOOP_APP_ORIGIN=http://localhost:3000`
 false, `/` serves the welcome page and app routes redirect there. `.env.example`
 shows the placeholders. On Windows, use npm.cmd if PowerShell blocks npm.ps1.
 
-Run `npm test` for offline application tests, `npm run test:db` for the disposable PostgreSQL tests,
-`npm run lint` for ESLint and `npm run build` for a production build. Run `npm start` after building.
+The app is TypeScript (`.ts`/`.tsx`; `public/sw.js` and `eslint.config.mjs` stay JavaScript). Run `npm run typecheck` for TypeScript, `npm test` for offline application tests, `npm run test:db` for the disposable PostgreSQL tests, `npm run lint` for ESLint and `npm run build` for a production build. Run `npm start` after building.
 
 ## Supabase development setup
 
