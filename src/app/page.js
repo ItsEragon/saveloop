@@ -116,7 +116,7 @@ async function Dashboard() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
         <div className="flex items-start justify-between gap-3 sm:hidden">
-          <p className="min-w-0 text-sm font-semibold text-jade dark:text-mint">
+          <p className="min-w-0 text-sm font-medium text-muted dark:text-muted-dark">
             {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
           </p>
           {showStatusPill || showHomeExtend ? (
@@ -137,14 +137,14 @@ async function Dashboard() {
         </div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="hidden text-sm font-semibold text-jade sm:block dark:text-mint">
+            <p className="hidden text-sm font-medium text-muted sm:block dark:text-muted-dark">
               {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
+            <h1 className="mt-1 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
             <p className="mt-1.5 text-sm text-muted dark:text-muted-dark">
               {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
             </p>
-            <div className="mt-3">
+            <div className="mt-3.5">
               <TemplateBadge templateKey={challenge.template_key} />
             </div>
           </div>

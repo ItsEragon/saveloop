@@ -25,9 +25,11 @@ export default function TemplateBadge({ templateKey, className = "" }) {
   if (!template) return null;
   return (
     <span
-      className={`inline-flex min-h-8 items-center gap-1.5 rounded-pill border border-jade/20 bg-white/70 px-3 text-xs font-semibold text-jade dark:border-mint/20 dark:bg-white/10 dark:text-mint ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-medium text-muted dark:text-muted-dark ${className}`}
     >
-      <MedalIcon />
+      <span className="text-jade dark:text-mint">
+        <MedalIcon />
+      </span>
       <span>
         {template.nickname} · {template.shortLabel}
       </span>

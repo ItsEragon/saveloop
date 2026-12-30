@@ -99,8 +99,7 @@ export default function ChallengesView({ items, activeId = null }) {
         return (
           <section key={group.key} aria-labelledby={`challenges-${group.key}`} className="mt-8">
             <h2 id={`challenges-${group.key}`} className="text-lg font-bold tracking-tight">
-              {group.title}{" "}
-              <span className="text-sm font-semibold opacity-60">{groupItems.length}</span>
+              {group.title}
             </h2>
             <div className="mt-3 space-y-4">
               {groupItems.map(({ challenge, summary, status, nextTemplate, canExtend, isActive }) => {
@@ -112,25 +111,23 @@ export default function ChallengesView({ items, activeId = null }) {
                     aria-labelledby={`challenge-title-${challenge.id}`}
                     contentClassName="p-5 sm:p-6"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1 basis-64">
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-3">
                         <TemplateBadge templateKey={challenge.template_key} />
-                        <h3
-                          id={`challenge-title-${challenge.id}`}
-                          className="mt-2 break-words text-xl font-bold tracking-tight"
-                        >
-                          {challenge.name}
-                        </h3>
-                        <p className="mt-1 text-sm opacity-70">
-                          {formatSavedDate(challenge.start_date, locale)} –{" "}
-                          {formatSavedDate(challenge.end_date, locale)} · {challenge.timezone}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex min-h-8 items-center rounded-pill border px-3 text-xs font-semibold ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
+                        <span className={`inline-flex min-h-8 shrink-0 items-center rounded-pill border px-3 text-xs font-semibold ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
                           {STATUS_LABELS[status] ?? status}
                         </span>
                       </div>
+                      <h3
+                        id={`challenge-title-${challenge.id}`}
+                        className="mt-2 break-words text-xl font-bold tracking-tight"
+                      >
+                        {challenge.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted dark:text-muted-dark">
+                        {formatSavedDate(challenge.start_date, locale)} –{" "}
+                        {formatSavedDate(challenge.end_date, locale)}
+                      </p>
                     </div>
 
                     <div className="mt-4 flex items-center gap-4">
