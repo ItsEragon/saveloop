@@ -12,7 +12,7 @@ export const DialogClose = BaseDialog.Close;
 
 const POPUP_GLASS = {
   elevated: true,
-  radius: 22,
+  radius: 24,
   blur: 1,
   refraction: 130,
   bezel: 30,

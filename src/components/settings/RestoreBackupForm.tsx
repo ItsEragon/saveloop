@@ -38,7 +38,7 @@ export default function RestoreBackupForm() {
         type="submit"
         disabled={isPending}
         aria-busy={isPending}
-        className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] sm:w-auto dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] sm:w-auto dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
       >
         {isPending ? "Restoring..." : "Restore backup"}
       </button>

@@ -11,7 +11,7 @@ export const primaryPillButtonClass =
 export const quietActionClass =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-pill px-3 text-sm font-semibold text-muted outline-none transition-colors duration-150 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-60 dark:text-muted-dark dark:hover:text-mint dark:focus-visible:outline-mint";
 
-const dialogButtonBase = `${glassButtonBase} min-h-12 px-3 text-[13px] sm:w-auto sm:px-5 sm:text-sm`;
+const dialogButtonBase = `${glassButtonBase} min-h-11 px-5 text-sm sm:w-auto`;
 
 export const dialogGlassButtonClass = `${dialogButtonBase} text-deep-teal hover:text-jade dark:text-white dark:hover:text-mint`;
 

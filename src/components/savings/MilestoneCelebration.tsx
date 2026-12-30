@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { acknowledgeMilestonesAction } from "@/app/actions";
 import GlassDialog from "@/components/ui/GlassDialog";
+import { Button } from "@/components/ui/liqui/button";
 import type { Milestone } from "@/lib/types";
 
 const initialState = { ok: false, status: "idle", message: "" };
@@ -81,14 +82,15 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
         {milestones.map((milestone) => (
           <input key={milestone.id} type="hidden" name="milestoneKey" value={milestone.id} />
         ))}
-        <button
+        <Button
           type="submit"
+          variant="accent"
           disabled={isPending}
           aria-busy={isPending}
-          className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+          className="min-h-11 w-full rounded-pill px-5 text-sm font-semibold shadow-sm dark:text-deep-teal"
         >
           {isPending ? "Saving..." : "Keep going"}
-        </button>
+        </Button>
       </form>
     </GlassDialog>
   );

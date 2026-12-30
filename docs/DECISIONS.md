@@ -685,3 +685,12 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - Upgraded `.app-ambient` backdrop in light/dark with soft angled bands, conic light sweeps and teal/jade gradient forms so refraction has real edges to bend while body copy stays readable. Added accessibility fallbacks: `prefers-reduced-transparency` solid surfaces with backdrop filters disabled, `prefers-contrast: more` stronger rims/tint, and `forced-colors: active` Canvas surfaces.
 - Verification: typecheck, lint, 85 tests and production build pass. Headless Chrome preview confirmed `.liqui-glass--refract` surfaces render backdrop layers in light/dark with no overflow; dialog opens/closes with liqui glass and zero console errors. Note: liqui 0.7.0 npm package does not export `LiquiBackdrop`, so Safari/Firefox currently use the kernel's frost fallback; Chromium gets refraction.
 - Trade-offs: no new auth/data behavior; glass remains reserved for chrome/dialog/hero surfaces. Revisit when liqui publishes `LiquiBackdrop` or additional registry components are adopted (Button/Select/Tabs/Menu).
+
+
+### ADR-078 — Complete liqui control migration for Menu, Tabs and Button [Adopt]
+- 2026-12-31. Continued the Apple Liquid Glass UI pass by installing the liqui registry sources for `menu.tsx`, `tabs.tsx` and `button.tsx` (no hand-porting) and wiring them into the app.
+- Account menu now uses liqui Menu/MenuContent/MenuItem/MenuLinkItem (glass popup radius 12, refraction 120, bezel 20, data-state scale/fade) while keeping the existing avatar trigger, links and sign-out form.
+- GlassTabs now uses liqui Tabs/TabsList/TabsTab/TabsIndicator (30px groove geometry adapted to 44px touch height); Reports ranges/periods, dashboard slot filters and header sections keep existing link/onChange behavior.
+- Standardized action buttons to 44px height, `text-sm`, `px-5` horizontal padding and pill radius across GlassPill, primary actions, dialog buttons, form submits and legal/auth CTAs; removed the mixed 48/52px heights and 13px dialog labels. MilestoneCelebration uses liqui Button; dialog popup radius aligned to 24px surface token.
+- Verification: typecheck, lint, 85 tests and production build pass; preview at 390px showed 44px pill buttons, no overflow, liqui glass menu opening in-viewport with no console errors.
+- Trade-offs: tab width and buttons remain content-sized where ungrouped; grouped mobile actions use equal grid columns. Slider/Switch/Select are registry-available but not added without a real product setting to control.
