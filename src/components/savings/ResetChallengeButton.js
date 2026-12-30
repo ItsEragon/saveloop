@@ -5,7 +5,7 @@ import { resetChallengeAction } from "@/app/actions";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogDangerButtonClass, dialogGlassButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
+import { dialogDangerButtonClass, dialogGlassButtonClass, glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: null, status: "idle", message: "" };
 
@@ -67,19 +67,30 @@ export default function ResetChallengeButton({
   title = "Delete this empty challenge?",
   description = "This removes the empty challenge. No savings have been recorded. This cannot be undone.",
   confirmLabel = "Delete challenge",
+  quiet = false,
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <GlassPill>
+      {quiet ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={glassPillButtonClass}
+          className={quietActionClass}
         >
           {triggerLabel}
         </button>
-      </GlassPill>
+      ) : (
+        <GlassPill>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={glassPillButtonClass}
+          >
+            {triggerLabel}
+          </button>
+        </GlassPill>
+      )}
       {open ? (
         <ResetDialog
           key={expectedRevision}

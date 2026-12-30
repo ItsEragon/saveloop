@@ -96,9 +96,8 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
-        <p className="text-sm font-semibold text-jade dark:text-mint">Insights</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Reports</h1>
-        <p className="mt-2 text-sm opacity-70">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Reports</h1>
+        <p className="mt-2 text-sm text-muted dark:text-muted-dark">
           {challenge.name} · {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
         </p>
       </section>
@@ -111,12 +110,15 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-jade dark:text-mint">Progress</p>
-            <h2 id="progress-heading" className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
+            <h2 id="progress-heading" className="text-3xl font-bold tracking-tight tabular-nums">
               {formatMoney(series.totalMinor, challenge.currency)}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed opacity-70">
-              {series.isAll ? "Saved so far" : "Saved in this window"} · {rangeTitle} · {windowRangeText}
+            <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
+              {series.isAll ? "Saved so far" : "Saved in this window"} · Target{" "}
+              {formatMoney(pace.targetMinor, challenge.currency)}
+            </p>
+            <p className="mt-0.5 text-xs text-muted dark:text-muted-dark">
+              {rangeTitle} · {windowRangeText}
             </p>
           </div>
           <GlassTabs
@@ -139,12 +141,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           locale={locale}
         />
 
-        <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-deep-teal/10 pt-5 sm:grid-cols-4 dark:border-white/10">
-          <Stat
-            label="Saved so far"
-            value={formatMoney(pace.totalSavedMinor, challenge.currency)}
-            sub={`Target ${formatMoney(pace.targetMinor, challenge.currency)}`}
-          />
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
           <Stat
             label="Pace target"
             value={formatMoney(pace.paceTargetMinor, challenge.currency)}
@@ -166,11 +163,11 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         contentClassName="p-5 sm:p-6"
       >
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Period report</p>
-          <h2 id="period-heading" className="mt-1 text-2xl font-bold tracking-tight">
+          <p className="text-xs font-medium text-muted dark:text-muted-dark">Period report</p>
+          <h2 id="period-heading" className="mt-1 text-xl font-bold tracking-tight">
             {periodLabel(period, anchor, locale)}
           </h2>
-          <p className="mt-1 text-sm opacity-70">{coverageLabel}</p>
+          <p className="mt-1 text-sm text-muted dark:text-muted-dark">{coverageLabel}</p>
         </div>
 
         <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -206,7 +203,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           </div>
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
           <Stat label="Saved" value={formatMoney(summary.totalMinor, challenge.currency)} />
           <Stat
             label="Entries"
@@ -221,7 +218,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           <Stat label="Avg per elapsed day" value={averagePerElapsed} sub={elapsedSub} />
         </dl>
 
-        <p className="mt-4 text-xs leading-relaxed opacity-60">
+        <p className="mt-5 text-xs leading-relaxed text-muted dark:text-muted-dark">
           {summary.elapsedDays > 0
             ? `${summary.elapsedDays} elapsed ${summary.elapsedDays === 1 ? "day" : "days"} counted in the daily average.`
             : "No elapsed days in this period yet."}

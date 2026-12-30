@@ -51,14 +51,14 @@ export default function ActivityCard({
     >
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Activity</p>
-          <h2 id="activity-heading" className="mt-1 text-2xl font-bold tracking-tight">
+          <p className="text-xs font-medium text-muted dark:text-muted-dark">Activity</p>
+          <h2 id="activity-heading" className="mt-1 text-xl font-bold tracking-tight">
             Saving calendar
           </h2>
-          <p className="mt-1 text-sm leading-relaxed opacity-70">
+          <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Streaks count consecutive days with at least one saved slot.
           </p>
-          <dl className="mt-5 grid grid-cols-2 gap-3">
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
             <Stat
               label="Current streak"
               value={pluralDays(streaks.currentStreak)}
@@ -70,7 +70,7 @@ export default function ActivityCard({
               sub="Best consecutive run"
             />
           </dl>
-          <p className="mt-4 text-xs leading-relaxed opacity-60">
+          <p className="mt-4 text-xs leading-relaxed text-muted dark:text-muted-dark">
             {pluralDays(streaks.savingDays)} with a saving across the challenge.
           </p>
         </div>
@@ -79,7 +79,7 @@ export default function ActivityCard({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold">{monthLabel}</p>
-              <p className="mt-1 text-xs leading-relaxed opacity-65">{monthSummary}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted dark:text-muted-dark">{monthSummary}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <GlassArrowLink href={previousHref} label="Previous month" direction="previous" />

@@ -30,15 +30,14 @@ export default function MilestonesCard({ challenge, entries, locale }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Progress</p>
-          <h2 id="milestones-heading" className="mt-1 text-2xl font-bold tracking-tight">
+          <h2 id="milestones-heading" className="text-xl font-bold tracking-tight">
             Milestones
           </h2>
-          <p className="mt-1 text-sm leading-relaxed opacity-70">
+          <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Derived from confirmed savings. Undo recalculates them.
           </p>
         </div>
-        <p className="text-xs font-medium tabular-nums opacity-60">
+        <p className="text-xs font-medium tabular-nums text-muted dark:text-muted-dark">
           {achievedCount} of {milestones.length} reached
         </p>
       </div>
@@ -65,8 +64,8 @@ export default function MilestonesCard({ challenge, entries, locale }) {
                 <span aria-hidden="true" className="mt-0.5 block size-2 shrink-0 rounded-pill bg-deep-teal/20 dark:bg-white/20" />
               )}
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed opacity-65">{item.description}</p>
-            <p className="mt-2 text-[11px] leading-relaxed font-medium tabular-nums opacity-75">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted dark:text-muted-dark">{item.description}</p>
+            <p className="mt-2 text-[11px] leading-relaxed font-medium tabular-nums text-muted dark:text-muted-dark">
               {item.achieved ? `Earned ${formatSavedDate(item.earnedOn, locale)}` : "Not yet"}
             </p>
           </li>

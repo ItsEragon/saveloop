@@ -27,9 +27,10 @@ async function History() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
         <div className="mt-2">
-          <p className="text-sm font-semibold text-jade dark:text-mint">{challenge.name}</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
-          <p className="mt-2 text-sm opacity-70">Newest savings first.</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
+          <p className="mt-2 text-sm text-muted dark:text-muted-dark">
+            {challenge.name} · Newest savings first.
+          </p>
         </div>
 
         {entries.length === 0 ? (

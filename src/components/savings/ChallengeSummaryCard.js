@@ -64,12 +64,14 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
         <Stat
           label="Slots completed"
           value={`${summary.completedSlots} / ${challenge.slot_count}`}
+          boxed
           centered
         />
         <Stat
           label="Current streak"
           value={pluralDays(streaks.currentStreak)}
           sub={`Longest ${pluralDays(streaks.longestStreak)}`}
+          boxed
           centered
         />
       </dl>

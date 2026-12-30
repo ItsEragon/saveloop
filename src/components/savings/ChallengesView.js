@@ -16,7 +16,7 @@ import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeBut
 import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import TemplateBadge from "@/components/ui/TemplateBadge";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import { glassPillButtonClass, primaryPillButtonClass } from "@/components/ui/glassStyles";
 
 const STATUS_LABELS = {
   active: "In progress",
@@ -63,11 +63,9 @@ export default function ChallengesView({ items, activeId = null }) {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-jade dark:text-mint">Challenges</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Your challenges</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-70">
-            Choose which challenge is active on the dashboard. You can extend a challenge until its
-            last day, or schedule the next one after your open challenge ends.
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your challenges</h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted dark:text-muted-dark">
+            Choose what appears on your dashboard and manage each challenge.
           </p>
         </div>
         <GlassPill>
@@ -160,19 +158,21 @@ export default function ChallengesView({ items, activeId = null }) {
                         }
                       >
                         {isActive ? (
-                          <GlassPill className={canExtend ? "w-full sm:w-auto" : ""}>
-                            <Link
-                              href="/"
-                              className={`${glassPillButtonClass} ${canExtend ? "px-2.5 min-[390px]:px-3 sm:px-5" : ""}`}
-                            >
-                              Open dashboard
-                            </Link>
-                          </GlassPill>
+                          <Link
+                            href="/"
+                            className={`${primaryPillButtonClass} ${
+                              canExtend ? "w-full px-2.5 min-[390px]:px-3 sm:w-auto sm:px-5" : ""
+                            }`}
+                          >
+                            Open dashboard
+                          </Link>
                         ) : (
                           <SetActiveChallengeButton
                             challengeId={challenge.id}
                             className={canExtend ? "w-full sm:w-auto" : ""}
                             compact={canExtend}
+                            primary
+                            fill={canExtend}
                           />
                         )}
                         {canExtend ? (
@@ -189,11 +189,13 @@ export default function ChallengesView({ items, activeId = null }) {
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
                           archived
+                          quiet
                         />
                       ) : summary.completedSlots >= challenge.slot_count ? (
                         <ArchiveChallengeButton
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
+                          quiet
                         />
                       ) : null}
                       {summary.completedSlots === 0 ? (
@@ -204,6 +206,7 @@ export default function ChallengesView({ items, activeId = null }) {
                           title="Delete this empty challenge?"
                           description="This removes the empty challenge. No savings have been recorded. This cannot be undone."
                           confirmLabel="Delete challenge"
+                          quiet
                         />
                       ) : null}
                     </div>

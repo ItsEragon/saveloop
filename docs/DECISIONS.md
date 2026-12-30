@@ -658,3 +658,13 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - SearchableSelect and DatePicker render their panels through AnchoredPopover; outside-click checks include the portaled panel ref, while keyboard navigation, closing transitions and reduced-motion behaviour stay unchanged.
 - Verification: preview at 320/390/768/1440px with a card below confirmed the timezone list is portaled in body, z-50 fixed, fully visible, top option hit-tested as list, option click selects and closes; DatePicker stays inside viewport on a short 700px viewport (bottom 692) and follows scroll; Escape closes; no console errors; lint, 85 tests and production build pass.
 - Trade-offs: popovers are fixed-position and require scroll/resize listeners only while open. Revisit if anchored popovers need arrow keys across multiple open layers or native mobile pickers.
+
+
+### ADR-075 — Visual hierarchy pass with one hero per page [Adopt]
+- 2026-12-31. Review found the app had too many equally weighted glass cards, accent eyebrows, duplicate metrics and equal-weight action pills, flattening page hierarchy.
+- Dashboard: ChallengeSummaryCard keeps the ring/saved/target hero and milestone track, replacing boxed Stat tiles with one quiet hairline metadata row (Slots completed, Current streak + longest); completion state remains a separate hero card.
+- Challenges: removed the page eyebrow and long intro (one muted sentence), made Open dashboard/Set active the single filled jade primary action, Extend a secondary glass button, and Archive/Delete quiet text actions via new primaryPillButtonClass/quietActionClass and quiet props.
+- Reports: removed page/card accent eyebrows except the small muted Period report label, removed the duplicate Saved so far stat, added Target beside the headline total, made Stat unboxed hairline columns across Progress/Period/Activity, and unified card headings to text-xl while keeping the main metric text-3xl.
+- Settings: removed the page eyebrow/subtitle and duplicate Profile/Your account heading; kept Profile + defaults in one glass hero card and moved Data and account (Backup, Restore, Delete) to one plain column with hairline-divided sections. History now uses a muted context line instead of a jade eyebrow.
+- Verification: preview at 320/390/768/1440px light/dark showed no overflow; dashboard ring/metadata, primary-filled challenge action, 3-stat Reports progress, unboxed period/activity stats, and Settings plain data sections rendered as intended; temp preview removed. Lint, 85 tests and production build pass.
+- Trade-offs: fewer glass surfaces and boxed stats make Reports/Settings quieter but less card-like; no schema, RPC or behavior changes.
