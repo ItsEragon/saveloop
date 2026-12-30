@@ -33,7 +33,7 @@ import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
 const statusLabels = {
-  active: "Active",
+  active: "In progress",
   upcoming: "Upcoming",
   "past-due": "Past due",
   completed: "Completed",

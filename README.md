@@ -501,8 +501,10 @@ fixed challenge templates and multiple challenges:
   with the default ("30-Day Savings", "60-Day Savings", "90-Day Savings", "365-Day
   Savings") unless the user edits it.
 - **Challenges page:** the avatar menu now links to `/challenges`, grouping In progress,
-  Upcoming, Past due, Completed and Archived cards with progress, active marker,
-  Set active, Extend, Open dashboard and Delete (empty challenges only) actions.
+  Upcoming, Past due, Completed and Archived cards with progress, Set active, Extend,
+  Open dashboard, Archive and Delete (empty challenges only) actions. Timeline status
+  chips read **In progress**; the selected challenge is shown by its Open dashboard
+  action instead of a second status chip.
   `profiles.active_challenge_id` stores the single dashboard-active challenge
   (backfilled for existing challenges); Dashboard, History, Reports and CSV all follow
   it.

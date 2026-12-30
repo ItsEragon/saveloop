@@ -34,12 +34,10 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
 
   return (
     <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
-      <GlassSurface
-        className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}
-        contentClassName="p-6 text-center sm:p-8"
-      >
+      <div className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}>
+        <GlassSurface className="w-full" contentClassName="p-6 text-center sm:p-8">
         <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
-        <h1 className="mt-8 text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
 
         {pending ? (
           <>
@@ -85,7 +83,6 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
                 <TemplateBadge templateKey="starter_30" />
                 <span className="text-xs font-semibold tabular-nums opacity-65">7 / 30 saved</span>
               </div>
-              <p className="mt-3 text-sm font-bold">30-Day Savings</p>
               <div aria-hidden="true" className="mt-3 grid grid-cols-10 gap-1.5">
                 {Array.from({ length: 30 }, (_, index) => (
                   <span
@@ -104,9 +101,6 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
                   </span>
                 ))}
               </div>
-              <p className="mt-3 text-xs leading-relaxed opacity-70">
-                A small first win — save any amount, in any order.
-              </p>
             </div>
             <p className="mt-4 text-xs leading-relaxed opacity-70">
               A manual tracker for money you set aside yourself. Private to your account and never
@@ -114,9 +108,9 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }) {
             </p>
           </>
         ) : null}
-
-        <PublicFooterLinks className="mt-5" />
-      </GlassSurface>
+        </GlassSurface>
+        <PublicFooterLinks className="mt-4" />
+      </div>
     </main>
   );
 }

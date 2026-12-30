@@ -19,7 +19,7 @@ import TemplateBadge from "@/components/ui/TemplateBadge";
 import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const STATUS_LABELS = {
-  active: "Active",
+  active: "In progress",
   upcoming: "Upcoming",
   "past-due": "Past due",
   completed: "Completed",
@@ -127,11 +127,6 @@ export default function ChallengesView({ items, activeId = null }) {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        {isActive ? (
-                          <span className="inline-flex min-h-8 items-center rounded-pill border border-jade/25 bg-jade/10 px-3 text-xs font-semibold text-jade dark:border-mint/25 dark:bg-mint/10 dark:text-mint">
-                            Active on dashboard
-                          </span>
-                        ) : null}
                         <span className={`inline-flex min-h-8 items-center rounded-pill border px-3 text-xs font-semibold ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
                           {STATUS_LABELS[status] ?? status}
                         </span>

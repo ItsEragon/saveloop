@@ -24,7 +24,9 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   assert.match(authScreen, /<PublicFooterLinks /);
   assert.doesNotMatch(authScreen, /AppFooter/);
   assert.match(authScreen, /<CopyIdButton /);
-  assert.match(authScreen, /never\s+connected to your bank/);
+  assert.match(authScreen, /7 \/ 30 saved/);
+  assert.match(authScreen, /A manual tracker for money/);
+  assert.doesNotMatch(authScreen, /A small first win/);
 
   const supportPage = readFileSync("src/app/support/page.js", "utf8");
   assert.match(supportPage, /Add to Home Screen/);
