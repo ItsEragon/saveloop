@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import AnchoredPopover from "./AnchoredPopover";
+import GlassSurface from "./GlassSurface";
 import {
   describedBy,
   fieldBaseClass,
@@ -216,37 +217,52 @@ export default function SearchableSelect({
         </button>
         {open ? (
           <AnchoredPopover anchorRef={inputRef} offset={8}>
-            <ul
-              ref={listRef}
-              id={`${id}-listbox`}
-              role="listbox"
-              aria-label={label}
+            <div
               data-open={closing ? "false" : "true"}
-              className="app-scrollbar popover-panel max-h-72 w-full origin-top overflow-y-auto rounded-inset border border-deep-teal/10 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+              className="popover-panel w-full origin-top"
             >
-              {filtered.length === 0 ? (
-                <li role="presentation" className="px-3 py-3 text-sm opacity-70">
-                  No matches. Try a city, region or GMT offset.
-                </li>
-              ) : (
-                filtered.map((option, index) => (
-                  <li
-                    key={option.value}
-                    id={`${id}-option-${index}`}
-                    role="option"
-                    aria-selected={option.value === value}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => choose(option)}
-                    className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
-                      index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
-                    } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
-                  >
-                    {option.label}
-                  </li>
-                ))
-              )}
-            </ul>
+              <GlassSurface
+                radius={18}
+                blur={1}
+                refraction={110}
+                bezel={22}
+                frost={0.62}
+                elevated
+                className="w-full"
+                contentClassName="p-1.5"
+              >
+                <ul
+                  ref={listRef}
+                  id={`${id}-listbox`}
+                  role="listbox"
+                  aria-label={label}
+                  className="app-scrollbar max-h-72 w-full overflow-y-auto outline-none"
+                >
+                  {filtered.length === 0 ? (
+                    <li role="presentation" className="px-3 py-3 text-sm text-muted dark:text-muted-dark">
+                      No matches. Try a city, region or GMT offset.
+                    </li>
+                  ) : (
+                    filtered.map((option, index) => (
+                      <li
+                        key={option.value}
+                        id={`${id}-option-${index}`}
+                        role="option"
+                        aria-selected={option.value === value}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => choose(option)}
+                        className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
+                          index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
+                        } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
+                      >
+                        {option.label}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </GlassSurface>
+            </div>
           </AnchoredPopover>
         ) : null}
       </div>

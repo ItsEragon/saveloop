@@ -7,6 +7,7 @@ import type { SearchableOption } from "@/components/ui/SearchableSelect";
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
 import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
+import GlassAppearanceControl from "@/components/settings/GlassAppearanceControl";
 import PreferencesForm from "@/components/settings/PreferencesForm";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import GlassPill from "@/components/ui/GlassPill";
@@ -92,6 +93,10 @@ export default function SettingsView({
             currencyChoices={currencyChoices}
             timeZoneChoices={timeZoneChoices}
           />
+        </div>
+        <div className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10">
+          <h3 className="text-base font-bold">Appearance</h3>
+          <GlassAppearanceControl />
         </div>
       </GlassSurface>
 

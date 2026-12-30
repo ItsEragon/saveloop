@@ -13,6 +13,7 @@ import {
 } from "@/lib/savings/calendar";
 import { addDaysToDateString, formatSavedDate } from "@/lib/savings/dates";
 import AnchoredPopover from "./AnchoredPopover";
+import GlassSurface from "./GlassSurface";
 import { describedBy, fieldErrorClass } from "./fields";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -258,13 +259,25 @@ export default function DatePicker({
         {open ? (
           <AnchoredPopover anchorRef={triggerRef} align="center" width={304} offset={8}>
             <div
-              ref={panelRef}
-              id={`${id}-calendar`}
-              role="dialog"
-              aria-label={`Choose ${label.toLowerCase()}`}
               data-open={closing ? "false" : "true"}
-              className="popover-panel w-full origin-top rounded-inset border border-deep-teal/10 bg-white p-2.5 shadow-xl dark:border-white/15 dark:bg-deep-teal"
+              className="popover-panel w-full origin-top"
             >
+              <GlassSurface
+                radius={20}
+                blur={1}
+                refraction={110}
+                bezel={24}
+                frost={0.62}
+                elevated
+                className="w-full"
+                contentClassName="p-2.5"
+              >
+                <div
+                  ref={panelRef}
+                  id={`${id}-calendar`}
+                  role="dialog"
+                  aria-label={`Choose ${label.toLowerCase()}`}
+                >
             <div className="flex items-center justify-between px-1 pb-2">
               <button
                 type="button"
@@ -340,6 +353,8 @@ export default function DatePicker({
                 );
               })}
             </div>
+                </div>
+              </GlassSurface>
             </div>
           </AnchoredPopover>
         ) : null}

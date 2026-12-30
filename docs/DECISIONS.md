@@ -694,3 +694,12 @@ Record significant decisions, not every CSS class, variable name or routine impl
 - Standardized action buttons to 44px height, `text-sm`, `px-5` horizontal padding and pill radius across GlassPill, primary actions, dialog buttons, form submits and legal/auth CTAs; removed the mixed 48/52px heights and 13px dialog labels. MilestoneCelebration uses liqui Button; dialog popup radius aligned to 24px surface token.
 - Verification: typecheck, lint, 85 tests and production build pass; preview at 390px showed 44px pill buttons, no overflow, liqui glass menu opening in-viewport with no console errors.
 - Trade-offs: tab width and buttons remain content-sized where ungrouped; grouped mobile actions use equal grid columns. Slider/Switch/Select are registry-available but not added without a real product setting to control.
+
+
+### ADR-079 — Complete Liquid Glass controls: glass selects, date picker and appearance [Adopt]
+- 2026-12-31. Finished the pending glass implementation items on `liquid-glass`.
+- SearchableSelect and DatePicker popovers now render through GlassSurface inside their portal-anchored wrappers (radius 18–20, refraction 110, bezel 22–24, frost 0.62, elevated); keyboard/portal positioning, closing transitions and option/date behavior stay unchanged.
+- Installed liqui `lens.tsx`, `slider.tsx` and `switch.tsx` registry sources. Account settings gained an Appearance section with a Glass clarity slider (Clear ↔ Regular ↔ Tinted, persisted in localStorage, interpolating light/dark `--lq-tint` and `--lq-tint-deep` with a 220ms tint transition) and a Solid surfaces switch (`data-glass-solid` on html) that disables backdrop blur/refraction for maximum contrast.
+- CSS adds `data-glass-solid` solid-surface overrides (light/dark) and respects reduced motion on tint transitions. All appearance state is local-only, no database/schema impact.
+- Verification: typecheck, lint, 85 tests, production build; dev preview at 390px verified glass select panel (306×216) and calendar (298 wide, inside viewport), slider keyboard arrows updating tint/localStorage, switch toggling solid attribute/localStorage, no overflow or console errors; temp preview removed.
+- Trade-offs: LiquiBackdrop still unavailable in kernel 0.7.0, so Safari/Firefox continue using frost fallback. Slider/Switch lens refraction relies on the local lens helper and is disabled gracefully where refraction is unsupported.
