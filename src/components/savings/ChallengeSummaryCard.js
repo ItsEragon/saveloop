@@ -23,19 +23,19 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
     >
       <h2 id="summary-heading" className="sr-only">Progress summary</h2>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-5 sm:gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <ProgressRing percent={summary.percent} size={132} strokeWidth={10} label="complete" />
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-1 flex-col items-center text-center">
             <p className="text-sm text-muted dark:text-muted-dark">Saved so far</p>
             <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
               {formatMoney(summary.totalSavedMinor, challenge.currency)}
             </p>
-            <p className="mt-1 text-sm text-muted dark:text-muted-dark">
-              Target {formatMoney(summary.targetMinor, challenge.currency)} ·{" "}
-              <span className="whitespace-nowrap">
+            <div className="mt-1.5 text-sm leading-snug text-muted dark:text-muted-dark">
+              <p>Target {formatMoney(summary.targetMinor, challenge.currency)}</p>
+              <p className="tabular-nums">
                 {formatMoney(summary.remainingMinor, challenge.currency)} to go
-              </span>
-            </p>
+              </p>
+            </div>
           </div>
         </div>
 
@@ -61,11 +61,16 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-deep-teal/10 pt-5 dark:border-white/10">
-        <Stat label="Slots completed" value={`${summary.completedSlots} / ${challenge.slot_count}`} />
+        <Stat
+          label="Slots completed"
+          value={`${summary.completedSlots} / ${challenge.slot_count}`}
+          centered
+        />
         <Stat
           label="Current streak"
           value={pluralDays(streaks.currentStreak)}
           sub={`Longest ${pluralDays(streaks.longestStreak)}`}
+          centered
         />
       </dl>
     </GlassSurface>

@@ -141,11 +141,11 @@ async function Dashboard() {
               {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <p className="mt-1.5 text-sm text-muted dark:text-muted-dark">
+              {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
+            </p>
+            <div className="mt-3">
               <TemplateBadge templateKey={challenge.template_key} />
-              <p className="text-sm text-muted dark:text-muted-dark">
-                {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
-              </p>
             </div>
           </div>
           {showStatusPill || showHomeExtend ? (
