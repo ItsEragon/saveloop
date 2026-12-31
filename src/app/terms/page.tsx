@@ -2,8 +2,7 @@ import Link from "next/link";
 import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export const metadata = { title: `Terms — ${app.name}` };
@@ -83,11 +82,7 @@ export default function TermsPage() {
         </GlassSurface>
 
         <div className="mt-6 flex justify-center">
-          <GlassPill>
-            <Link href="/" className={glassPillButtonClass}>
-              Back to {app.name}
-            </Link>
-          </GlassPill>
+          <Button href="/">Back to {app.name}</Button>
         </div>
       </div>
       </main>

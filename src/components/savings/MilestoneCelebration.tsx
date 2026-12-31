@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { acknowledgeMilestonesAction } from "@/app/actions";
 import GlassAlertDialog from "@/components/ui/GlassAlertDialog";
-import { Button } from "@/components/ui/liqui/button";
+import Button from "@/components/ui/Button";
 import {
   AlertDialogActions,
   AlertDialogDescription,

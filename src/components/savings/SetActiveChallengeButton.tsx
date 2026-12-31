@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { setActiveChallengeAction } from "@/app/actions";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass, primaryPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -18,40 +17,27 @@ export default function SetActiveChallengeButton({
 }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(setActiveChallengeAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);
 
-  const padding = compact ? "px-2.5 min-[390px]:px-3 sm:px-5" : "";
-  const buttonClass = primary
-    ? `${primaryPillButtonClass} ${fill ? "w-full sm:w-auto" : ""} ${padding}`
-    : `${glassPillButtonClass} ${padding}`;
 
   return (
-    <form action={formAction} className={className}>
+    <form ref={formRef} action={formAction} className={className}>
       <input type="hidden" name="challengeId" value={challengeId} />
-      {primary ? (
-        <button
-          type="submit"
-          disabled={isPending || state.ok}
-          aria-busy={isPending}
-          className={buttonClass}
-        >
-          {state.ok || isPending ? "Setting active..." : label}
-        </button>
-      ) : (
-        <GlassPill className={className}>
-          <button
-            type="submit"
-            disabled={isPending || state.ok}
-            aria-busy={isPending}
-            className={buttonClass}
-          >
-            {state.ok || isPending ? "Setting active..." : label}
-          </button>
-        </GlassPill>
-      )}
+      <Button
+        type="button"
+        variant={primary ? "accent" : "glass"}
+        size={compact ? "sm" : "md"}
+        disabled={isPending || state.ok}
+        aria-busy={isPending}
+        className={fill ? "w-full sm:w-auto" : ""}
+        onClick={() => formRef.current?.requestSubmit()}
+      >
+        {state.ok || isPending ? "Setting active..." : label}
+      </Button>
       {state.status === "error" || state.status === "not_found" ? (
         <p role="alert" className="mt-2 max-w-sm text-sm font-medium text-red-700 dark:text-red-300">
           {state.message}

@@ -17,6 +17,7 @@ import {
 } from "@/lib/savings/dates";
 import type { ActionState } from "@/lib/types";
 import type { ChallengeTemplateKey } from "@/config/challenges";
+import Button from "@/components/ui/Button";
 import { TextField } from "@/components/ui/fields";
 import DatePicker from "@/components/ui/DatePicker";
 import SearchableSelect from "@/components/ui/SearchableSelect";
@@ -222,14 +223,9 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={isPending}
-        aria-busy={isPending}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
-      >
+      <Button type="submit" variant="accent" fullWidth disabled={isPending} aria-busy={isPending}>
         {isPending ? "Creating challenge..." : "Create challenge"}
-      </button>
+      </Button>
     </form>
   );
 }

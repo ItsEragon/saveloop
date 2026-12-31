@@ -3,15 +3,13 @@
 import { useActionState, useState } from "react";
 import { resetChallengeAction } from "@/app/actions";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
-import GlassPill from "@/components/ui/GlassPill";
-import { Button } from "@/components/ui/liqui/button";
 import {
   AlertDialogActions,
   AlertDialogClose,
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/liqui/alert-dialog";
-import { glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -60,25 +58,14 @@ export default function ResetChallengeButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      {quiet ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={quietActionClass}
-        >
-          {triggerLabel}
-        </button>
-      ) : (
-        <GlassPill>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className={glassPillButtonClass}
-          >
-            {triggerLabel}
-          </button>
-        </GlassPill>
-      )}
+      <Button
+        type="button"
+        variant={quiet ? "glass" : "danger"}
+        size={quiet ? "sm" : "md"}
+        onClick={() => setOpen(true)}
+      >
+        {triggerLabel}
+      </Button>
       {open ? (
         <ResetDialog
           key={expectedRevision}

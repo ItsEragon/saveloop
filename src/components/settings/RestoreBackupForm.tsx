@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { restoreBackupAction } from "@/app/settings/actions";
+import Button from "@/components/ui/Button";
 import { fieldBaseClass } from "@/components/ui/fields";
 
 const initialState = { ok: false, status: "idle", message: "" } as const;
@@ -34,14 +35,15 @@ export default function RestoreBackupForm() {
           {state.message}
         </p>
       ) : null}
-      <button
+      <Button
         type="submit"
+        variant="accent"
         disabled={isPending}
         aria-busy={isPending}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-pill bg-jade px-5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] sm:w-auto dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
+        className="w-full sm:w-auto"
       >
         {isPending ? "Restoring..." : "Restore backup"}
-      </button>
+      </Button>
     </form>
   );
 }

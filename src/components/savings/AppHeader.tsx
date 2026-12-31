@@ -3,9 +3,8 @@ import Link from "next/link";
 import { app } from "@/config/app";
 import AccountMenu from "@/components/savings/AccountMenu";
 import BrandLogo from "@/components/ui/BrandLogo";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 import GlassTabs from "@/components/ui/GlassTabs";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const sections = [
   { key: "app", href: "/", label: "Dashboard" },
@@ -17,7 +16,6 @@ export default function AppHeader({ active }) {
   const links = active === "setup" || active === "settings" || active === "challenges" || active === "public"
     ? []
     : sections.filter((section) => section.key !== active);
-  const linkClass = glassPillButtonClass;
 
   return (
     <header className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
@@ -36,11 +34,9 @@ export default function AppHeader({ active }) {
           {links.length ? (
             <nav aria-label="Sections" className="hidden items-center gap-2 sm:flex sm:gap-3">
               {links.map((section) => (
-                <GlassPill key={section.key}>
-                  <Link href={section.href} className={linkClass}>
-                    {section.label}
-                  </Link>
-                </GlassPill>
+                <Button key={section.key} href={section.href}>
+                  {section.label}
+                </Button>
               ))}
             </nav>
           ) : null}

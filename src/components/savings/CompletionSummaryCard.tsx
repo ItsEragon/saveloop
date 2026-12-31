@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { formatMoney } from "@/lib/savings/currency";
 import { summarizeCompletion } from "@/lib/savings/activity";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 function pluralDays(count) {
   return `${count} ${count === 1 ? "day" : "days"}`;
@@ -52,16 +50,8 @@ export default function CompletionSummaryCard({ challenge, entries, summary, tod
         </div>
       </dl>
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <GlassPill>
-          <Link href="/challenges/new" className={glassPillButtonClass}>
-            Start another challenge
-          </Link>
-        </GlassPill>
-        <GlassPill>
-          <Link href="/history" className={glassPillButtonClass}>
-            View history
-          </Link>
-        </GlassPill>
+        <Button href="/challenges/new">Start another challenge</Button>
+        <Button href="/history">View history</Button>
       </div>
     </GlassSurface>
   );

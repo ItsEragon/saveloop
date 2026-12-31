@@ -3,8 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updatePreferencesAction } from "@/app/settings/actions";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import SearchableSelect, { type SearchableOption } from "@/components/ui/SearchableSelect";
 
 interface PreferencesFormProps {
@@ -59,11 +58,9 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
           {state.message}
         </p>
       ) : null}
-      <GlassPill>
-        <button type="submit" disabled={isPending} aria-busy={isPending} className={glassPillButtonClass}>
-          {isPending ? "Saving..." : "Save defaults"}
-        </button>
-      </GlassPill>
+      <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+        {isPending ? "Saving..." : "Save defaults"}
+      </Button>
     </form>
   );
 }

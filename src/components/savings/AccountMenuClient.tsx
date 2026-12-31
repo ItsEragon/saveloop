@@ -11,9 +11,10 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/liqui/menu";
+import { Avatar, AvatarFallback } from "@/components/ui/liqui/avatar";
 
 const triggerClass =
-  "inline-flex size-11 aspect-square shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-pill border border-deep-teal/15 bg-white/80 text-sm font-bold text-deep-teal shadow-sm backdrop-blur-md transition duration-150 ease-[var(--ease-ios)] hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] data-[popup-open]:border-jade dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint dark:data-[popup-open]:border-mint";
+  "cursor-pointer rounded-full outline-none transition-transform duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:focus-visible:outline-mint";
 
 const itemClass = "min-h-11 rounded-compact px-3 text-sm leading-normal font-semibold";
 
@@ -41,14 +42,13 @@ export default function AccountMenuClient({
     <>
       <form id="account-signout-form" action={signOut} className="hidden" />
       <Menu modal={false}>
-        <MenuTrigger type="button" aria-label={triggerLabel} className={triggerClass}>
-          {initial ? (
-            <span aria-hidden="true" className="leading-none">
-              {initial}
-            </span>
-          ) : (
-            <UserIcon />
-          )}
+        <MenuTrigger
+          nativeButton={false}
+          aria-label={triggerLabel}
+          className={triggerClass}
+          render={<Avatar size={44} />}
+        >
+          <AvatarFallback delay={0}>{initial || <UserIcon />}</AvatarFallback>
         </MenuTrigger>
         <MenuContent
           align="end"
@@ -84,7 +84,10 @@ export default function AccountMenuClient({
             nativeButton
             closeOnClick={false}
             className={itemClass}
-            render={<button type="submit" form="account-signout-form" />}
+            onClick={() => {
+              const form = document.getElementById("account-signout-form");
+              if (form instanceof HTMLFormElement) form.requestSubmit();
+            }}
           >
             Sign out
           </MenuItem>

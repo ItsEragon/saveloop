@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 
 export default function CopyIdButton({ value }: { value: string | null | undefined }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -31,11 +30,9 @@ export default function CopyIdButton({ value }: { value: string | null | undefin
 
   return (
     <div className="mt-4">
-      <GlassPill>
-        <button type="button" onClick={handleCopy} className={glassPillButtonClass}>
-          {status === "copied" ? "Copied" : "Copy account ID"}
-        </button>
-      </GlassPill>
+      <Button type="button" onClick={handleCopy}>
+        {status === "copied" ? "Copied" : "Copy account ID"}
+      </Button>
       <span role="status" aria-live="polite" className="sr-only">
         {status === "copied" ? "Account ID copied" : ""}
       </span>

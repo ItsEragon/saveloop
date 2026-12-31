@@ -6,15 +6,13 @@ import { extendChallengeAction } from "@/app/actions";
 import { endDateForSlots, formatSavedDate } from "@/lib/savings/dates";
 import { localeForCurrency } from "@/lib/savings/currency";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
-import GlassPill from "@/components/ui/GlassPill";
-import { Button } from "@/components/ui/liqui/button";
+import Button from "@/components/ui/Button";
 import {
   AlertDialogActions,
   AlertDialogClose,
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/liqui/alert-dialog";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -75,15 +73,14 @@ export default function ExtendChallengeButton({
   if (!nextTemplate) return null;
   return (
     <>
-      <GlassPill className={className}>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={`${glassPillButtonClass} ${compact ? "px-2.5 min-[390px]:px-3 sm:px-5" : ""}`}
-        >
-          Extend to {nextTemplate.shortLabel}
-        </button>
-      </GlassPill>
+      <Button
+        type="button"
+        size={compact ? "sm" : "md"}
+        className={className}
+        onClick={() => setOpen(true)}
+      >
+        Extend to {nextTemplate.shortLabel}
+      </Button>
       {open ? (
         <ExtendDialog
           key={`${challenge.id}-${challenge.revision}`}

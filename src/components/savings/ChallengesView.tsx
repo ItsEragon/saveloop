@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { nextChallengeTemplate } from "@/config/challenges";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import {
@@ -13,10 +12,9 @@ import MilestoneTrack from "@/components/savings/MilestoneTrack";
 import ProgressRing from "@/components/savings/ProgressRing";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 import TemplateBadge from "@/components/ui/TemplateBadge";
-import { glassPillButtonClass, primaryPillButtonClass } from "@/components/ui/glassStyles";
 
 const STATUS_LABELS = {
   active: "In progress",
@@ -68,21 +66,15 @@ export default function ChallengesView({ items, activeId = null }) {
             Choose what appears on your dashboard and manage each challenge.
           </p>
         </div>
-        <GlassPill>
-          <Link href="/challenges/new" className={glassPillButtonClass}>
-            Start a new challenge
-          </Link>
-        </GlassPill>
+        <Button href="/challenges/new">Start a new challenge</Button>
       </section>
 
       {decorated.length === 0 ? (
         <GlassSurface className="mt-6" contentClassName="p-6 text-center">
           <p className="text-sm opacity-70">No challenges yet.</p>
-          <GlassPill className="mt-4">
-            <Link href="/challenges/new" className={glassPillButtonClass}>
-              Start a new challenge
-            </Link>
-          </GlassPill>
+          <Button href="/challenges/new" className="mt-4">
+            Start a new challenge
+          </Button>
         </GlassSurface>
       ) : null}
 
@@ -158,14 +150,14 @@ export default function ChallengesView({ items, activeId = null }) {
                         }
                       >
                         {isActive ? (
-                          <Link
+                          <Button
                             href="/"
-                            className={`${primaryPillButtonClass} ${
-                              canExtend ? "w-full px-2.5 min-[390px]:px-3 sm:w-auto sm:px-5" : ""
-                            }`}
+                            variant="accent"
+                            size={canExtend ? "sm" : "md"}
+                            className={canExtend ? "w-full sm:w-auto" : ""}
                           >
                             Open dashboard
-                          </Link>
+                          </Button>
                         ) : (
                           <SetActiveChallengeButton
                             challengeId={challenge.id}

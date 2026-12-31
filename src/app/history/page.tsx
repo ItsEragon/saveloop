@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { requirePageAccess } from "@/lib/auth/session";
@@ -9,8 +8,7 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import HistoryList from "@/components/savings/HistoryList";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 async function History() {
@@ -36,11 +34,7 @@ async function History() {
         {entries.length === 0 ? (
           <GlassSurface className="mt-6" contentClassName="p-8 text-center">
             <p className="text-sm opacity-70">No savings recorded yet.</p>
-            <GlassPill className="mt-4">
-              <Link href="/" className={glassPillButtonClass}>
-                Go to the grid
-              </Link>
-            </GlassPill>
+            <Button href="/" className="mt-4">Go to the grid</Button>
           </GlassSurface>
         ) : (
           <div className="mt-4">

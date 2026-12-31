@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { formatAccountDate } from "@/lib/savings/account";
 import { localeForCurrency } from "@/lib/savings/currency";
 import type { AccountDeletionStatus } from "@/lib/savings/account";
@@ -10,9 +9,8 @@ import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import GlassAppearanceControl from "@/components/settings/GlassAppearanceControl";
 import PreferencesForm from "@/components/settings/PreferencesForm";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const muted = "text-sm leading-relaxed text-muted dark:text-muted-dark";
 
@@ -119,11 +117,13 @@ export default function SettingsView({
               </p>
             </div>
             {challenge ? (
-              <GlassPill className="shrink-0 self-start sm:self-auto">
-                <a href="/settings/export" download className={glassPillButtonClass}>
-                  Download backup
-                </a>
-              </GlassPill>
+              <Button
+                href="/settings/export"
+                download
+                className="shrink-0 self-start sm:self-auto"
+              >
+                Download backup
+              </Button>
             ) : null}
           </div>
           {!challenge ? (
@@ -174,11 +174,9 @@ export default function SettingsView({
         </section>
       </GlassSurface>
 
-      <GlassPill className="mt-8">
-        <Link href={challenge ? "/" : "/setup"} className={glassPillButtonClass}>
-          {challenge ? "Back to dashboard" : "Go to setup"}
-        </Link>
-      </GlassPill>
+      <Button href={challenge ? "/" : "/setup"} className="mt-8">
+        {challenge ? "Back to dashboard" : "Go to setup"}
+      </Button>
     </main>
   );
 }

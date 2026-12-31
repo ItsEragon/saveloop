@@ -1,5 +1,4 @@
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 
 export default function LoadError({ retryHref = "/" }) {
@@ -10,11 +9,7 @@ export default function LoadError({ retryHref = "/" }) {
           We couldn&apos;t load your challenge. Check your connection and try again.
         </p>
       </GlassSurface>
-      <GlassPill className="mt-5">
-        <a href={retryHref} className={glassPillButtonClass}>
-          Try again
-        </a>
-      </GlassPill>
+      <Button href={retryHref} className="mt-5">Try again</Button>
     </main>
   );
 }

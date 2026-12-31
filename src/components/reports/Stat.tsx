@@ -12,7 +12,7 @@ export default function Stat({ label, value, sub, boxed = false, centered = fals
       className={`min-w-0 ${
         boxed
           ? `rounded-inset bg-deep-teal/[0.045] p-4 dark:bg-white/[0.055] ${
-              centered ? "flex flex-col items-center text-center" : ""
+              centered ? "flex flex-col items-center justify-center text-center" : ""
             }`
           : "border-t border-deep-teal/10 pt-3 dark:border-white/10"
       }`}

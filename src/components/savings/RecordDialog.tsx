@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { recordEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
-import { Button } from "@/components/ui/liqui/button";
+import Button from "@/components/ui/Button";
 import {
   AlertDialogActions,
   AlertDialogClose,

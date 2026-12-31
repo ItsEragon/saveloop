@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAuthEnabled } from "@/lib/auth/config";
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
@@ -27,10 +26,9 @@ import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 import TemplateBadge from "@/components/ui/TemplateBadge";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 import WelcomeScreen from "@/components/WelcomeScreen";
 
 const statusLabels = {
@@ -252,11 +250,7 @@ async function Dashboard() {
         >
           <span className="min-w-0 flex-1 basis-64">{callout}</span>
           {statusCode === "past-due" ? (
-            <GlassPill>
-              <Link href="/challenges/new" className={glassPillButtonClass}>
-                Start another challenge
-              </Link>
-            </GlassPill>
+            <Button href="/challenges/new">Start another challenge</Button>
           ) : null}
         </GlassSurface>
       ) : null}

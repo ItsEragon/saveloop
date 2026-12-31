@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { initialChallenge } from "@/config/savings";
 import { isAuthEnabled } from "@/lib/auth/config";
@@ -17,9 +16,8 @@ import AppSkeleton from "@/components/savings/AppSkeleton";
 import LoadError from "@/components/savings/LoadError";
 import SetupForm from "@/components/savings/SetupForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
-import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 
 async function Setup() {
   const { client, userId } = await requirePageAccess();
@@ -91,11 +89,7 @@ async function Setup() {
           />
         </GlassSurface>
         <div className="mt-6 flex justify-center">
-          <GlassPill>
-            <Link href="/settings#restore" className={glassPillButtonClass}>
-              Restore from backup
-            </Link>
-          </GlassPill>
+          <Button href="/settings#restore">Restore from backup</Button>
         </div>
     </main>
   );

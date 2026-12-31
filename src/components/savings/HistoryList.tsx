@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
+import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 import UndoDialog from "./UndoDialog";
 
@@ -33,14 +34,14 @@ export default function HistoryList({ challenge, entries }: { challenge: Challen
                   Slot {entry.slot_number} · Saved {formatSavedDate(entry.saved_on, locale)}
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={() => openUndo(entry)}
                 aria-label={`Undo saved slot ${entry.slot_number}, ${formatMoney(entry.amount_minor, challenge.currency)}`}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-pill border border-deep-teal/15 bg-white/80 px-4 text-sm font-semibold text-deep-teal shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition duration-150 ease-[var(--ease-ios)] hover:border-jade hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:border-mint dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 Undo
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

@@ -3,8 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateDisplayNameAction } from "@/app/settings/actions";
-import GlassPill from "@/components/ui/GlassPill";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import { TextField } from "@/components/ui/fields";
 
 const initialState = { ok: false, status: "idle", message: "", displayName: "" };
@@ -46,11 +45,9 @@ export default function DisplayNameForm({ initialName = "", googleName = "" }: {
           {state.message}
         </p>
       ) : null}
-      <GlassPill>
-        <button type="submit" disabled={isPending} aria-busy={isPending} className={glassPillButtonClass}>
-          {isPending ? "Saving..." : "Save name"}
-        </button>
-      </GlassPill>
+      <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+        {isPending ? "Saving..." : "Save name"}
+      </Button>
     </form>
   );
 }

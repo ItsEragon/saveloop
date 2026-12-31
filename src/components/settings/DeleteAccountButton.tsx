@@ -3,15 +3,13 @@
 import { useActionState, useState } from "react";
 import { requestAccountDeletionAction } from "@/app/settings/actions";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
-import GlassPill from "@/components/ui/GlassPill";
-import { Button } from "@/components/ui/liqui/button";
+import Button from "@/components/ui/Button";
 import {
   AlertDialogActions,
   AlertDialogClose,
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/liqui/alert-dialog";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -55,11 +53,9 @@ export default function DeleteAccountButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <GlassPill>
-        <button type="button" onClick={() => setOpen(true)} className={glassPillButtonClass}>
-          Delete account
-        </button>
-      </GlassPill>
+      <Button type="button" variant="danger" onClick={() => setOpen(true)}>
+        Delete account
+      </Button>
       {open ? <DeleteAccountDialog onClose={() => setOpen(false)} /> : null}
     </>
   );

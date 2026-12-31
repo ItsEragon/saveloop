@@ -1,5 +1,4 @@
-import Link from "next/link";
-import GlassPill from "@/components/ui/GlassPill";
+import Button from "@/components/ui/Button";
 
 function NavChevron({ direction }) {
   return (
@@ -35,15 +34,15 @@ export default function GlassArrowLink({ href, label, direction }) {
   }
 
   return (
-    <GlassPill className="shrink-0">
-      <Link
-        href={href}
-        scroll={false}
-        aria-label={label}
-        className="flex size-11 cursor-pointer items-center justify-center text-deep-teal outline-none transition-colors hover:text-jade dark:text-white dark:hover:text-mint"
-      >
-        <NavChevron direction={direction} />
-      </Link>
-    </GlassPill>
+    <Button
+      href={href}
+      scroll={false}
+      iconOnly
+      glass={{ radius: 22 }}
+      aria-label={label}
+      className="size-11 shrink-0"
+    >
+      <NavChevron direction={direction} />
+    </Button>
   );
 }

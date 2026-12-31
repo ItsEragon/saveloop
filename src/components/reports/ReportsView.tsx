@@ -11,10 +11,9 @@ import {
   summarizePace,
   summarizeReportPeriod,
 } from "@/lib/savings/reports";
-import GlassPill from "@/components/ui/GlassPill";
 import GlassSurface from "@/components/ui/GlassSurface";
 import GlassTabs from "@/components/ui/GlassTabs";
-import { glassPillButtonClass } from "@/components/ui/glassStyles";
+import Button from "@/components/ui/Button";
 import ActivityCard from "@/components/reports/ActivityCard";
 import GlassArrowLink from "@/components/reports/GlassArrowLink";
 import MilestonesCard from "@/components/reports/MilestonesCard";
@@ -183,11 +182,9 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             className="w-full md:w-[360px]"
           />
           <div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-end">
-            <GlassPill>
-              <a href={exportHref({ period, anchor })} download className={glassPillButtonClass}>
-                Export CSV
-              </a>
-            </GlassPill>
+            <Button href={exportHref({ period, anchor })} download>
+              Export CSV
+            </Button>
             <div className="flex items-center gap-2">
               <GlassArrowLink
                 href={navigation.previous ? hrefFor({ anchor: navigation.previous }) : null}
