@@ -100,3 +100,26 @@ The app has `cacheComponents: true` and `partialPrefetching: true`:
 ## Follow-up: neutral session gate
 
 `SectionsRedirect` originally rendered the dashboard skeleton while `router.replace` ran. It now renders a compact centered "Checking your session..." status (`role="status"`) instead, so unauthenticated visits do not flash fake page content. Load failures use route-aware `SectionsLoadError` copy and retry targets. See ADR-093.
+
+## Follow-up: iOS lift lens and cross-browser refraction (ADR-098)
+
+The first scrub release moved the pill and previewed tabs, but it still looked like a tinted capsule sliding behind the labels: the pill was below the text (`z-0` vs `z-1`), only scaled uniformly inside the 50px track, and relied on Chromium-only `backdrop-filter: url(#...)` for refraction.
+
+### What changed
+
+- **Lift state:** a dedicated `lift` spring (820/56) drives the pill from 44px to 58px local height (+18px width), the bar wrapper to 1.05x, and the `--bar-lift` track highlight. Release holds the lens for 180ms so quick taps still show the bubble. The pill moves above the labels only while lifted, keeping keyboard focus rings visible at rest.
+- **Lens copy:** `GlassTabs` renders a non-interactive copy of the tab row (`lensContent`) inside `GlassTabPill`. The copy sits on an opaque `--lq-track-solid` plate, is clipped to the capsule, and is run through the existing SVG `LensFilter` via CSS `filter: url(#...)` — supported by Chromium, WebKit and Firefox. Each paint inverse-transforms the copy so the lift scale cancels: labels stay 1:1 in place and the lens bends them instead of zooming them. Labels inside the lens use full ink at 1.12x; the rim's dispersion splits them into colour fringes as the capsule crosses them.
+- **Rest stays Liqui:** at rest the copy is hidden (`visibility: hidden`) and the pill renders only the original blur/saturate, tint gradient and rim behind the labels. Reduced-transparency, solid-surface and forced-colors modes hide the copy lens.
+- **Pointer mapping:** because the wrapper scales 1.05 while pressed, `GlassTabs` maps pointer coordinates into the track's unscaled layout coordinates (`listLocalX`) on every move and release. That keeps pill tracking, tab preview and release targeting correct even while the bar is growing or shrinking.
+
+### Verification
+
+- Chromium interaction suite: 14 combinations (390/768/1024px, light/dark, mouse/touch, reduced-motion passes) plus non-active-start and touch-cancel checks. Hold/drag/preview/release/cancel/click/keyboard/vertical-scroll all passed; mid-drag bounds account for the 1.05 bar scale.
+- Playwright WebKit 27.2 and Firefox 157: hold → drag → settle → click passed in light and dark; screenshots confirmed the SVG filter genuinely renders refracted, colour-fringed labels in both engines.
+- 320px and 1440px hold checks: pill stays within the viewport (`left` ~2.5px at 320px), `document.scrollWidth` equals the viewport, and no horizontal overflow appears.
+- Reduced-transparency, `data-glass-solid` and forced-colors CSS states checked in Chromium; the copy lens hides and the pill still expands with accessible labels.
+- Known limit: the lens plate uses a solid groove composite; over strongly tinted glass cards the plate may differ slightly from the live groove.
+
+### Takeaway
+
+True refraction is not a `backdrop-filter` trick on Safari. Rendering a filtered copy of the row inside the moving lens, and cancelling the lens transform on that copy, gives the same optical result across engines — and it makes the lens's content explicit, so the scene can be tuned without depending on browser-specific backdrop sampling.

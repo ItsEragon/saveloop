@@ -94,7 +94,8 @@ const GlassTabPill = React.forwardRef<GlassTabPillHandle, GlassTabPillProps>(
       stretch.target = Math.min(Math.abs(x.velocity) / STRETCH_SPEED, STRETCH_MAX);
       if (el) {
         const s = stretch.value;
-        const t = lift.value;
+        const lifted = lift.target > 0.5 || lift.value > 0.012;
+        const t = lifted ? lift.value : 0;
         const sx = (1 + (LIFT_EXTRA_WIDTH * t) / Math.max(w.value, 1)) * (1 + s);
         const sy = (1 + (LIFT_HEIGHT * t) / height) * (1 - s * 0.45);
         el.style.translate = `${x.value}px 0`;
@@ -106,7 +107,6 @@ const GlassTabPill = React.forwardRef<GlassTabPillHandle, GlassTabPillProps>(
         el.style.boxShadow =
           t > 0.001 ? `0 ${6 * t}px ${12 * t}px -3px rgba(0, 0, 0, ${0.32 * t})` : "none";
 
-        const lifted = lift.target > 0.5 || lift.value > 0.012;
         if (lifted !== liftedRef.current) {
           liftedRef.current = lifted;
           el.setAttribute("data-lifted", lifted ? "true" : "false");
@@ -129,15 +129,14 @@ const GlassTabPill = React.forwardRef<GlassTabPillHandle, GlassTabPillProps>(
           copyRef.current.style.transform = `translate(${-t0x / sx}px, ${-t0y / sy}px) scale(${1 / sx}, ${1 / sy})`;
         }
       }
+      const liftAmount = clamp(lift.target > 0.5 || lift.value > 0.012 ? lift.value : 0, 0, 1);
       if (tintRef.current) {
-        tintRef.current.style.opacity = `${clamp(lerp(REST_TINT, LIFT_TINT, lift.value), 0, 1)}`;
+        tintRef.current.style.opacity = `${lerp(REST_TINT, LIFT_TINT, liftAmount)}`;
       }
       if (specularRef.current) {
-        specularRef.current.style.opacity = `${clamp(lift.value, 0, 1)}`;
+        specularRef.current.style.opacity = `${liftAmount}`;
       }
-      scaleRef.current?.set(
-        PILL_PEAK * height * lerp(REST_LENS, LIFT_LENS, clamp(lift.value, 0, 1)),
-      );
+      scaleRef.current?.set(PILL_PEAK * height * lerp(REST_LENS, LIFT_LENS, liftAmount));
     }, [engine, height]);
 
     const paintRef = React.useRef(paint);
@@ -275,6 +274,7 @@ const GlassTabPill = React.forwardRef<GlassTabPillHandle, GlassTabPillProps>(
               className="pointer-events-none absolute inset-0"
               style={maps ? { filter: `url(#${filterId})` } : undefined}
             >
+              {/* shortcut: opaque groove composite; revisit if tabs sit over strongly tinted glass. */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute"

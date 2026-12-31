@@ -547,6 +547,11 @@ html[data-glass-solid="true"] .appearance-panel {
 
 .glass-tab-pill[data-lifted="true"] .glass-tab-lens {
   opacity: 1;
+  visibility: visible;
+}
+
+.glass-tab-lens {
+  visibility: hidden;
 }
 
 .glass-tabs-track::before {
@@ -569,4 +574,15 @@ html[data-glass-solid="true"] .appearance-panel {
 
 html[data-glass-solid="true"] .glass-tab-lens {
   display: none;
+}
+
+@media (forced-colors: active) {
+  .glass-tab-lens {
+    display: none !important;
+  }
+
+  .glass-tab-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
