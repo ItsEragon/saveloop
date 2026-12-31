@@ -19,8 +19,7 @@ export default function NotFound() {
           >
             404
           </div>
-          <p className="mt-6 text-sm font-semibold text-jade dark:text-mint">404 · Off the grid</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
             This page slipped through the loop.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
