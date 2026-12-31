@@ -42,12 +42,10 @@ export default function UndoDialog({
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <p className="mb-1.5 text-[13px] font-semibold text-jade tabular-nums dark:text-mint">
-        Slot {slotNumber} · {formatMoney(amountMinor, currency)}
-      </p>
       <AlertDialogTitle>Undo this saving?</AlertDialogTitle>
       <AlertDialogDescription>
-        This removes the saved entry for Slot {slotNumber} from your total. You can mark it saved again later.
+        This removes the saved {formatMoney(amountMinor, currency)} entry for Slot {slotNumber} from
+        your total. You can mark it saved again later.
       </AlertDialogDescription>
       {!state.close && state.message ? (
         <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">

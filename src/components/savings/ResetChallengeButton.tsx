@@ -24,7 +24,6 @@ function ResetDialog({ challengeId, expectedRevision, onClose, title, descriptio
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <p className="mb-1.5 text-[13px] font-semibold text-jade dark:text-mint">Empty challenge</p>
       <AlertDialogTitle>{title}</AlertDialogTitle>
       <AlertDialogDescription>{description}</AlertDialogDescription>
       {state.message ? (

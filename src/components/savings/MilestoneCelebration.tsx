@@ -49,8 +49,7 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
       <div className="flex size-16 items-center justify-center rounded-pill border border-jade/30 bg-jade/10 text-jade dark:border-mint/30 dark:bg-mint/10 dark:text-mint">
         <MedalIcon />
       </div>
-      <p className="mt-4 mb-1.5 text-[13px] font-semibold text-jade dark:text-mint">Milestone reached</p>
-      <AlertDialogTitle>{heading}</AlertDialogTitle>
+      <AlertDialogTitle className="mt-4">{heading}</AlertDialogTitle>
       {milestones.length === 1 ? (
         <AlertDialogDescription>{milestones[0].description}</AlertDialogDescription>
       ) : (

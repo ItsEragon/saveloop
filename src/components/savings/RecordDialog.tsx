@@ -41,10 +41,7 @@ export default function RecordDialog({
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <p className="mb-1.5 text-[13px] font-semibold text-jade tabular-nums dark:text-mint">
-        Slot {slotNumber} · {formatMoney(amountMinor, currency)}
-      </p>
-      <AlertDialogTitle>Mark as saved?</AlertDialogTitle>
+      <AlertDialogTitle>Mark Slot {slotNumber} as saved?</AlertDialogTitle>
       <AlertDialogDescription>
         This records that you set aside {formatMoney(amountMinor, currency)} elsewhere.
         SaveLoop doesn&apos;t move money.

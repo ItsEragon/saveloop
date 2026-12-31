@@ -35,9 +35,6 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <p className="mb-1.5 text-[13px] font-semibold text-jade dark:text-mint">
-        {challenge.slot_count} → {nextTemplate.slots} slots
-      </p>
       <AlertDialogTitle>Extend to {nextTemplate.label}?</AlertDialogTitle>
       <AlertDialogDescription>
         This adds {addedSlots} new slots ({challenge.slot_count + 1}–{nextTemplate.slots}) and moves
