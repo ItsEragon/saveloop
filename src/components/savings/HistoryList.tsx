@@ -36,7 +36,6 @@ export default function HistoryList({ challenge, entries }: { challenge: Challen
               </div>
               <Button
                 type="button"
-                size="sm"
                 onClick={() => openUndo(entry)}
                 aria-label={`Undo saved slot ${entry.slot_number}, ${formatMoney(entry.amount_minor, challenge.currency)}`}
               >
