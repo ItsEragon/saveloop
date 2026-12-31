@@ -115,7 +115,7 @@ export default function GlassAppearanceControl() {
   return (
     <div
       aria-busy={!ready}
-      className={`mt-5 max-w-xl space-y-5 ${ready ? "" : "invisible"}`}
+      className={`mt-5 space-y-5 ${ready ? "" : "invisible"}`}
     >
       <div>
         <Slider
