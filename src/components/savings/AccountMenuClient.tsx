@@ -81,7 +81,6 @@ export default function AccountMenuClient({
             Account settings
           </MenuLinkItem>
           <MenuItem
-            nativeButton
             closeOnClick={false}
             className={itemClass}
             onClick={() => {

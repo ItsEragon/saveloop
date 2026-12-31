@@ -13,14 +13,22 @@ import {
 } from "@/lib/savings/calendar";
 import { addDaysToDateString, formatSavedDate } from "@/lib/savings/dates";
 import { radii } from "@/config/radius";
+import { LiquiGlass } from "@liqui-design/glass";
+import { cn } from "@/lib/utils";
 import AnchoredPopover from "./AnchoredPopover";
 import GlassSurface from "./GlassSurface";
-import { describedBy, fieldErrorClass } from "./fields";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/liqui/field";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const CONTROL_GLASS = { radius: 9, blur: 1, refraction: 60, bezel: 12 };
 
 const triggerClass =
-  "flex min-h-12 w-full min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 rounded-inset border border-deep-teal/15 bg-white px-4 text-left text-base text-deep-teal shadow-sm outline-none transition duration-150 ease-[var(--ease-ios)] focus:border-jade focus:ring-3 focus:ring-jade/20 motion-safe:active:scale-[0.99] dark:border-white/15 dark:bg-white/5 dark:text-white dark:focus:border-mint dark:focus:ring-mint/20";
+  "flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-[9px] text-left text-base leading-6 text-[var(--lq-text)] outline-none sm:text-[13px] sm:leading-[18px]";
 
 function CalendarIcon() {
   return (
@@ -238,24 +246,34 @@ export default function DatePicker({
   }, [open, focusRequest]);
 
   return (
-    <div ref={containerRef} className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
-      <div className="relative mt-1.5">
+    <Field invalid={Boolean(error)} className="min-w-0">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <div ref={containerRef} className="relative min-w-0">
         <input type="hidden" name={name} value={value} />
-        <button
-          ref={triggerRef}
-          id={id}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={open && !closing}
-          aria-controls={`${id}-calendar`}
-          aria-describedby={describedBy(id, error, hint)}
-          onClick={() => (open && !closing ? closeCalendar() : openCalendar())}
-          className={`${triggerClass} ${error ? fieldErrorClass : ""}`}
+        <LiquiGlass
+          {...CONTROL_GLASS}
+          className={cn(
+            "w-full transition-shadow duration-150",
+            "has-[button:focus-visible]:shadow-[0_0_0_3.5px_color-mix(in_srgb,var(--lq-accent)_50%,transparent)]",
+            error && "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]",
+          )}
+          contentClassName="flex w-full items-center gap-2 px-3"
         >
-          <span className="truncate">{formatSavedDate(value, locale)}</span>
-          <CalendarIcon />
-        </button>
+          <button
+            ref={triggerRef}
+            id={id}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={open && !closing}
+            aria-controls={`${id}-calendar`}
+            aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+            onClick={() => (open && !closing ? closeCalendar() : openCalendar())}
+            className={triggerClass}
+          >
+            <span className="truncate">{formatSavedDate(value, locale)}</span>
+            <CalendarIcon />
+          </button>
+        </LiquiGlass>
 
         {open ? (
           <AnchoredPopover anchorRef={triggerRef} align="center" width={304} offset={8}>
@@ -362,10 +380,10 @@ export default function DatePicker({
       </div>
 
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700 dark:text-red-300">{error}</p>
+        <FieldError id={`${id}-error`} match>{error}</FieldError>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm opacity-70">{hint}</p>
+        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
       ) : null}
-    </div>
+    </Field>
   );
 }

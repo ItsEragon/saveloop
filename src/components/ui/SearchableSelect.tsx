@@ -6,10 +6,12 @@ import { radii } from "@/config/radius";
 import AnchoredPopover from "./AnchoredPopover";
 import GlassSurface from "./GlassSurface";
 import {
-  describedBy,
-  fieldBaseClass,
-  fieldErrorClass,
-} from "./fields";
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/liqui/field";
+import { Input } from "@/components/ui/liqui/input";
 
 export interface SearchableOption {
   value: string;
@@ -173,11 +175,11 @@ export default function SearchableSelect({
   }
 
   return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
-      <div ref={containerRef} className="relative mt-1.5 min-w-0">
+    <Field invalid={Boolean(error)} className="min-w-0">
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <div ref={containerRef} className="relative min-w-0">
         <input type="hidden" name={name} value={value} />
-        <input
+        <Input
           ref={inputRef}
           id={id}
           type="text"
@@ -187,7 +189,7 @@ export default function SearchableSelect({
           aria-autocomplete="list"
           aria-activedescendant={open && filtered[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
           aria-invalid={Boolean(error)}
-          aria-describedby={describedBy(id, error, hint)}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
           autoComplete="off"
           spellCheck={false}
           value={displayedValue}
@@ -195,27 +197,34 @@ export default function SearchableSelect({
           onClick={() => (open ? inputRef.current?.select() : openList())}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          className={`${fieldBaseClass} pr-11 ${error ? fieldErrorClass : ""}`}
+          className={
+            error
+              ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]"
+              : undefined
+          }
+          inputClassName="text-base leading-6 sm:text-[13px] sm:leading-[18px]"
+          end={
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={toggleList}
+              className="flex size-7 cursor-pointer items-center justify-center rounded-compact text-[var(--lq-text-dim)] outline-none transition-colors hover:text-[var(--lq-text)]"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className={`size-4 transition-transform duration-200 ease-[var(--ease-ios)] ${open ? "rotate-180" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          }
         />
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={toggleList}
-          className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-compact text-deep-teal/60 outline-none transition-colors hover:text-deep-teal dark:text-white/60 dark:hover:text-white"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className={`size-4 transition-transform duration-200 ease-[var(--ease-ios)] ${open ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
         {open ? (
           <AnchoredPopover anchorRef={inputRef} offset={8}>
             <div
@@ -268,10 +277,10 @@ export default function SearchableSelect({
         ) : null}
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-700 dark:text-red-300">{error}</p>
+        <FieldError id={`${id}-error`} match>{error}</FieldError>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm opacity-70">{hint}</p>
+        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
       ) : null}
-    </div>
+    </Field>
   );
 }

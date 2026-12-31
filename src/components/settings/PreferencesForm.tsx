@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { updatePreferencesAction } from "@/app/settings/actions";
 import Button from "@/components/ui/Button";
 import SearchableSelect, { type SearchableOption } from "@/components/ui/SearchableSelect";
+import { Form } from "@/components/ui/liqui/form";
 
 interface PreferencesFormProps {
   currency: string;
@@ -26,7 +27,7 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
   }, [state, router]);
 
   return (
-    <form action={formAction} className="mt-5 max-w-xl space-y-4">
+    <Form action={formAction} className="mt-5 max-w-xl">
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <SearchableSelect
           id="preferredCurrency"
@@ -58,9 +59,9 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+      <Button type="submit" variant="accent" className="self-start" disabled={isPending} aria-busy={isPending}>
         {isPending ? "Saving..." : "Save defaults"}
       </Button>
-    </form>
+    </Form>
   );
 }

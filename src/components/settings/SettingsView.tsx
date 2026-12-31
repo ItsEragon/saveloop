@@ -92,16 +92,19 @@ export default function SettingsView({
             timeZoneChoices={timeZoneChoices}
           />
         </div>
-        <div className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10">
-          <h3 className="text-base font-bold">Appearance</h3>
-          <GlassAppearanceControl />
-        </div>
       </GlassSurface>
+
+      <section aria-labelledby="appearance-heading" className="appearance-panel mt-6 p-5 sm:p-6">
+        <h2 id="appearance-heading" className="text-xl font-bold tracking-tight">
+          Appearance
+        </h2>
+        <GlassAppearanceControl />
+      </section>
 
       <GlassSurface
         role="region"
         aria-labelledby="data-heading"
-        className="mt-5"
+        className="mt-6"
         contentClassName="p-5 sm:p-6"
       >
         <h2 id="data-heading" className="text-xl font-bold tracking-tight">

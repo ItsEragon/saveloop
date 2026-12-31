@@ -18,9 +18,11 @@ import {
 import type { ActionState } from "@/lib/types";
 import type { ChallengeTemplateKey } from "@/config/challenges";
 import Button from "@/components/ui/Button";
-import { TextField } from "@/components/ui/fields";
 import DatePicker from "@/components/ui/DatePicker";
 import SearchableSelect from "@/components/ui/SearchableSelect";
+import { Form } from "@/components/ui/liqui/form";
+import { Fieldset, FieldsetLegend } from "@/components/ui/liqui/fieldset";
+import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/liqui/field";
 
 const initialState: ActionState = { ok: false, status: "idle", fieldErrors: {}, message: "", values: {} };
 
@@ -110,19 +112,20 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
   }
 
   return (
-    <form action={formAction} noValidate className="mt-7 space-y-5 text-left">
+    <Form action={formAction} errors={errors} noValidate className="mt-7 gap-5 text-left">
       <input type="hidden" name="mode" value={mode} />
       <input type="hidden" name="templateKey" value={templateKey} />
 
-      <fieldset aria-describedby={errors.templateKey ? "templateKey-error" : undefined}>
-        <legend className="text-sm font-semibold">Duration</legend>
+      <Field name="templateKey" invalid={Boolean(errors.templateKey)}>
+      <Fieldset aria-describedby={errors.templateKey ? "templateKey-error" : undefined}>
+        <FieldsetLegend>Duration</FieldsetLegend>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {CHALLENGE_TEMPLATES.map((option) => {
             const selected = option.key === templateKey;
             return (
               <label
                 key={option.key}
-                className={`relative flex min-h-14 cursor-pointer items-center justify-center rounded-inset border px-3 py-2.5 text-center transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
+                className={`relative flex min-h-14 cursor-pointer items-center justify-center rounded-inset border px-3 py-2.5 text-center transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
                   selected
                     ? "border-jade bg-jade/10 text-jade dark:border-mint dark:bg-mint/10 dark:text-mint"
                     : "border-deep-teal/15 bg-white hover:border-jade dark:border-white/15 dark:bg-white/5 dark:hover:border-mint"
@@ -142,26 +145,28 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           })}
         </div>
         {errors.templateKey ? (
-          <p id="templateKey-error" className="mt-1.5 text-sm font-medium text-red-700 dark:text-red-300">
-            {errors.templateKey}
-          </p>
+          <FieldError id="templateKey-error" match>{errors.templateKey}</FieldError>
         ) : null}
-      </fieldset>
+      </Fieldset>
+      </Field>
 
-      <TextField
-        id="name"
-        name="name"
-        label="Name"
-        value={name}
-        placeholder="e.g. 30-Day Savings"
-        onChange={(event) => {
-          nameTouchedRef.current = true;
-          setName(event.target.value);
-        }}
-        maxLength={80}
-        autoComplete="off"
-        error={errors.name}
-      />
+      <Field name="name" invalid={Boolean(errors.name)}>
+        <FieldLabel htmlFor="name">Name</FieldLabel>
+        <FieldControl
+          id="name"
+          name="name"
+          value={name}
+          placeholder="e.g. 30-Day Savings"
+          onChange={(event) => {
+            nameTouchedRef.current = true;
+            setName(event.target.value);
+          }}
+          maxLength={80}
+          autoComplete="off"
+          className="text-base leading-6 sm:text-[13px] sm:leading-[18px]"
+        />
+        {errors.name ? <FieldError match>{errors.name}</FieldError> : null}
+      </Field>
 
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         <SearchableSelect
@@ -226,6 +231,6 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
       <Button type="submit" variant="accent" fullWidth disabled={isPending} aria-busy={isPending}>
         {isPending ? "Creating challenge..." : "Create challenge"}
       </Button>
-    </form>
+    </Form>
   );
 }

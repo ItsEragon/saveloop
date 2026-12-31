@@ -4,7 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateDisplayNameAction } from "@/app/settings/actions";
 import Button from "@/components/ui/Button";
-import { TextField } from "@/components/ui/fields";
+import { Form } from "@/components/ui/liqui/form";
+import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/components/ui/liqui/field";
 
 const initialState = { ok: false, status: "idle", message: "", displayName: "" };
 
@@ -23,18 +24,21 @@ export default function DisplayNameForm({ initialName = "", googleName = "" }: {
     : "Leave empty to use your Google name.";
 
   return (
-    <form action={formAction} className="mt-5 max-w-md space-y-4">
-      <TextField
-        id="displayName"
-        name="displayName"
-        label="Display name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        maxLength={80}
-        autoComplete="nickname"
-        error={fieldError}
-        hint={hint}
-      />
+    <Form action={formAction} className="mt-5 max-w-md">
+      <Field name="displayName" invalid={Boolean(fieldError)}>
+        <FieldLabel htmlFor="displayName">Display name</FieldLabel>
+        <FieldControl
+          id="displayName"
+          name="displayName"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={80}
+          autoComplete="nickname"
+          className="text-base leading-6 sm:text-[13px] sm:leading-[18px]"
+        />
+        <FieldDescription>{hint}</FieldDescription>
+        {fieldError ? <FieldError match>{fieldError}</FieldError> : null}
+      </Field>
       {state.status === "saved" && state.message ? (
         <p role="status" className="text-sm font-medium text-jade dark:text-mint">
           {state.message}
@@ -45,9 +49,9 @@ export default function DisplayNameForm({ initialName = "", googleName = "" }: {
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+      <Button type="submit" variant="accent" className="self-start" disabled={isPending} aria-busy={isPending}>
         {isPending ? "Saving..." : "Save name"}
       </Button>
-    </form>
+    </Form>
   );
 }

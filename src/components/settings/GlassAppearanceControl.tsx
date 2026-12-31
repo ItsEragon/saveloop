@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Slider,
   SliderControl,
+  SliderLabel,
   SliderThumb,
   SliderTrack,
+  SliderValue,
 } from "@/components/ui/liqui/slider";
 import { Switch, SwitchLabel } from "@/components/ui/liqui/switch";
 import {
@@ -37,6 +39,15 @@ export default function GlassAppearanceControl() {
   const [tint, setTint] = useState(GLASS_TINT_DEFAULT);
   const [solid, setSolid] = useState(false);
   const [ready, setReady] = useState(false);
+  const pendingTintRef = useRef<number | null>(null);
+  const tintFrameRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (tintFrameRef.current !== null) window.cancelAnimationFrame(tintFrameRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -69,8 +80,21 @@ export default function GlassAppearanceControl() {
 
   function handleTintChange(next: number) {
     const value = clampGlassTint(Number(next));
-    setTint(value);
-    applyTint(value);
+    // Coalesce state + root token updates to one per frame so scrubbing stays fluid.
+    pendingTintRef.current = value;
+    if (tintFrameRef.current === null) {
+      tintFrameRef.current = window.requestAnimationFrame(() => {
+        tintFrameRef.current = null;
+        const pending = pendingTintRef.current;
+        if (pending === null) return;
+        setTint(pending);
+        applyTint(pending);
+      });
+    }
+  }
+
+  function handleTintCommit(next: number) {
+    const value = clampGlassTint(Number(next));
     try {
       window.localStorage.setItem(GLASS_TINT_KEY, String(value));
     } catch {
@@ -91,29 +115,28 @@ export default function GlassAppearanceControl() {
   return (
     <div className="mt-5 max-w-xl space-y-5">
       <div>
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="text-[13px] font-medium text-[var(--lq-text)]">Glass clarity</span>
-          <span className="text-xs font-medium text-muted dark:text-muted-dark">
-            {toneLabel(tint)}
-          </span>
-        </div>
-        <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
-          Slide toward Clear to see more of the backdrop, or Tinted for stronger contrast.
-        </p>
         <Slider
           value={tint}
           onValueChange={(next) => handleTintChange(Array.isArray(next) ? next[0] : next)}
+          onValueCommitted={(next) => handleTintCommit(Array.isArray(next) ? next[0] : next)}
           min={GLASS_TINT_MIN}
           max={GLASS_TINT_MAX}
           step={1}
           className="mt-3"
         >
+          <div className="flex items-baseline justify-between gap-4">
+            <SliderLabel>Glass clarity</SliderLabel>
+            <SliderValue>{(_, values) => toneLabel(values[0] ?? tint)}</SliderValue>
+          </div>
           <SliderControl>
             <SliderTrack>
               <SliderThumb aria-label="Glass clarity" />
             </SliderTrack>
           </SliderControl>
         </Slider>
+        <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
+          Slide toward Clear to see more of the backdrop, or Tinted for stronger contrast.
+        </p>
       </div>
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
         <SwitchLabel>

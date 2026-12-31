@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import { restoreBackupAction } from "@/app/settings/actions";
 import Button from "@/components/ui/Button";
-import { fieldBaseClass } from "@/components/ui/fields";
+import { Form } from "@/components/ui/liqui/form";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/liqui/field";
+import { Input } from "@/components/ui/liqui/input";
 
 const initialState = { ok: false, status: "idle", message: "" } as const;
 
@@ -11,12 +13,10 @@ export default function RestoreBackupForm() {
   const [state, formAction, isPending] = useActionState(restoreBackupAction, initialState);
 
   return (
-    <form action={formAction} noValidate className="mt-4 space-y-4">
-      <div className="min-w-0">
-        <label htmlFor="backupFile" className="block text-sm font-semibold">
-          Backup file
-        </label>
-        <input
+    <Form action={formAction} noValidate className="mt-4">
+      <Field name="backupFile" invalid={state.status === "invalid"}>
+        <FieldLabel htmlFor="backupFile">Backup file</FieldLabel>
+        <Input
           id="backupFile"
           name="backupFile"
           type="file"
@@ -24,13 +24,17 @@ export default function RestoreBackupForm() {
           required
           aria-invalid={state.status === "invalid"}
           aria-describedby="backupFile-hint"
-          className={`mt-1.5 cursor-pointer ${fieldBaseClass} py-2.5 text-sm file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-jade/10 file:px-3 file:py-1.5 file:font-semibold file:text-jade dark:file:bg-white/10 dark:file:text-mint`}
+          className={state.status === "invalid" ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]" : undefined}
+          inputClassName="cursor-pointer py-2 text-base leading-6 sm:text-[13px] sm:leading-[18px] file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-jade/10 file:px-3 file:py-1.5 file:font-semibold file:text-jade dark:file:bg-white/10 dark:file:text-mint"
         />
-        <p id="backupFile-hint" className="mt-1.5 text-sm opacity-70">
+        <FieldDescription id="backupFile-hint">
           Choose a SaveLoop JSON backup, up to 512 KB.
-        </p>
-      </div>
-      {state.message ? (
+        </FieldDescription>
+        {state.status === "invalid" && state.message ? (
+          <FieldError match>{state.message}</FieldError>
+        ) : null}
+      </Field>
+      {state.status !== "invalid" && state.message ? (
         <p role="alert" className="rounded-inset bg-red-50 p-4 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
         </p>
@@ -40,10 +44,10 @@ export default function RestoreBackupForm() {
         variant="accent"
         disabled={isPending}
         aria-busy={isPending}
-        className="w-full sm:w-auto"
+        className="w-full self-start sm:w-auto"
       >
         {isPending ? "Restoring..." : "Restore backup"}
       </Button>
-    </form>
+    </Form>
   );
 }
