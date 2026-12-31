@@ -276,7 +276,7 @@ export default function DatePicker({
         </LiquiGlass>
 
         {open ? (
-          <AnchoredPopover anchorRef={triggerRef} align="center" width={304} offset={8}>
+          <AnchoredPopover anchorRef={triggerRef} align="center" matchWidth={false} width={336} offset={8}>
             <div
               data-open={closing ? "false" : "true"}
               className="popover-panel w-full origin-top"
@@ -297,7 +297,7 @@ export default function DatePicker({
                   role="dialog"
                   aria-label={`Choose ${label.toLowerCase()}`}
                 >
-            <div className="flex items-center justify-between px-1 pb-2">
+            <div className="flex items-center justify-between gap-2 px-1 pb-2">
               <button
                 type="button"
                 aria-label="Previous month"
@@ -307,7 +307,7 @@ export default function DatePicker({
               >
                 <NavChevron direction="previous" />
               </button>
-              <p aria-live="polite" className="text-sm font-semibold">
+              <p aria-live="polite" className="whitespace-nowrap text-sm font-semibold">
                 {formatMonthLabel(visibleMonth, locale)}
               </p>
               <button
@@ -323,7 +323,7 @@ export default function DatePicker({
 
             <div
               aria-hidden="true"
-              className="grid grid-cols-7 gap-0.5 px-0.5 pb-1 text-center text-[11px] font-semibold opacity-55"
+              className="grid grid-cols-7 gap-1 px-1 pb-1.5 text-center text-[11px] font-semibold opacity-55"
             >
               {WEEKDAYS.map((day) => (
                 <span key={day} className="py-1">{day}</span>
@@ -334,7 +334,7 @@ export default function DatePicker({
               key={visibleMonth}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className={`grid grid-cols-7 gap-0 ${
+              className={`grid grid-cols-7 gap-1 ${
                 monthDirection === "next"
                   ? "calendar-slide-next"
                   : monthDirection === "prev"
@@ -357,7 +357,7 @@ export default function DatePicker({
                     tabIndex={cell.date === visibleFocusDate ? 0 : -1}
                     onClick={() => chooseDate(cell.date)}
                     onKeyDown={(event) => handleDayKeyDown(event, cell.date)}
-                    className={`flex size-10 items-center justify-center rounded-pill text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
+                    className={`flex h-10 w-full min-w-0 items-center justify-center rounded-pill text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
                       selected
                         ? "bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
                         : `hover:bg-jade/10 dark:hover:bg-white/10 ${
