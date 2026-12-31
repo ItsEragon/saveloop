@@ -31,10 +31,8 @@ export default function AppFooter({ width = "wide" }) {
           SaveLoop is a private manual tracker. It never connects to your bank or moves money.
         </p>
         <PublicFooterLinks className="mt-1" />
-        <p className="text-[11px] leading-relaxed text-muted dark:text-muted-dark">
-          © <Suspense fallback={null}><FooterYear /></Suspense> {app.name} · Made with{" "}
-          <span aria-hidden="true" className="text-jade dark:text-mint">♥</span>
-          <span className="sr-only">love</span> for calmer saving.
+        <p className="text-xs leading-relaxed text-muted dark:text-muted-dark">
+          ? <Suspense fallback={null}><FooterYear /></Suspense> {app.name} ? Built for calmer saving.
         </p>
       </div>
     </footer>

@@ -13,8 +13,8 @@ export default function WelcomeScreen() {
           <p className="mt-7 text-lg leading-relaxed text-balance">
             Pick any amount from your challenge. Set it aside, then mark it saved.
           </p>
-          <p className="mt-8 text-sm font-semibold text-jade dark:text-mint">
-            Coming soon
+          <p className="mt-8 text-sm font-medium text-muted dark:text-muted-dark">
+            Sign-in is not enabled on this deployment.
           </p>
         </GlassSurface>
       </main>

@@ -12,7 +12,7 @@ import UndoDialog from "./UndoDialog";
 
 function CheckIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M2 6.2 4.7 9 10 3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -57,11 +57,11 @@ const SlotCell = memo(function SlotCell({
           : "border-deep-teal/15 bg-white text-deep-teal hover:border-jade hover:bg-jade/5 disabled:border-deep-teal/10 disabled:bg-white/60 disabled:text-deep-teal/45 disabled:hover:border-deep-teal/10 disabled:hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-mint dark:hover:bg-white/10 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-white/5"
       }`}
     >
-      <span className="flex items-center gap-1 text-[11px] font-semibold leading-none tabular-nums opacity-85">
+      <span className="flex items-center gap-1 text-xs font-medium leading-none tabular-nums opacity-85">
         {entry ? <CheckIcon /> : null}
         <span>{slotNumber}</span>
       </span>
-      <span className="mt-1 text-[11px] font-bold leading-tight tabular-nums sm:text-xs">
+      <span className="mt-1 text-xs font-medium leading-tight tabular-nums sm:text-xs">
         {formatMoney(amountMinor, currency)}
       </span>
     </button>
@@ -146,7 +146,7 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
     <section aria-labelledby="slots-heading" className="mt-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="slots-heading" className="text-xl font-bold tracking-tight">Choose an amount</h2>
+          <h2 id="slots-heading" className="text-xl font-medium tracking-tight">Choose an amount</h2>
           <p className="mt-1 text-sm opacity-70">Select an unused slot when you have set the amount aside.</p>
         </div>
         <GlassTabs
@@ -157,12 +157,12 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
         />
       </div>
 
-      <div role="status" aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold text-jade dark:text-mint">
+      <div role="status" aria-live="polite" className="mt-3 min-h-6 text-sm font-medium text-jade dark:text-mint">
         {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
 
       {visibleSlots.length === 0 ? (
-        <p className="mt-4 rounded-inset border border-dashed border-deep-teal/15 p-6 text-center text-sm opacity-70 dark:border-white/15">
+        <p className="mt-4 rounded-inset bg-deep-teal/[0.045] p-6 text-center text-sm opacity-70 dark:bg-white/[0.055]">
           {filter === "saved" ? "No slots are saved yet." : "All slots are saved."}
         </p>
       ) : null}

@@ -14,11 +14,11 @@ export default function NotFound() {
         <GlassSurface className="w-full max-w-md" contentClassName="p-8 text-center">
           <p
             aria-hidden="true"
-            className="text-5xl font-bold tracking-tight tabular-nums text-deep-teal/30 sm:text-6xl dark:text-white/25"
+            className="text-5xl font-medium tracking-tight tabular-nums text-deep-teal/30 sm:text-6xl dark:text-white/25"
           >
             404
           </p>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-medium tracking-tight text-balance sm:text-3xl">
             This page slipped through the loop.
           </h1>
           <div className="mt-6">

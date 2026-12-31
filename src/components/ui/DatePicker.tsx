@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/liqui/field";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const CONTROL_GLASS = { radius: radii.inset, blur: 1, refraction: 60, bezel: 12 };
+const CONTROL_GLASS = { radius: radii.compact, blur: 1, refraction: 60, bezel: 12 };
 
 const triggerClass =
   "flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-[10px] text-left text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[13px] sm:text-[13px] sm:leading-[18px]";
@@ -38,7 +38,7 @@ function CalendarIcon() {
       className="size-4 shrink-0 text-deep-teal/60 dark:text-white/60"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.8"
     >
       <rect x="2" y="3" width="12" height="11" rx="2.5" />
       <path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4" strokeLinecap="round" />
@@ -307,7 +307,7 @@ export default function DatePicker({
               >
                 <NavChevron direction="previous" />
               </button>
-              <p aria-live="polite" className="whitespace-nowrap text-sm font-semibold">
+              <p aria-live="polite" className="whitespace-nowrap text-sm font-medium">
                 {formatMonthLabel(visibleMonth, locale)}
               </p>
               <button
@@ -323,7 +323,7 @@ export default function DatePicker({
 
             <div
               aria-hidden="true"
-              className="grid grid-cols-7 gap-1 px-1 pb-1.5 text-center text-[11px] font-semibold opacity-55"
+              className="grid grid-cols-7 gap-1 px-1 pb-1.5 text-center text-xs font-medium opacity-55"
             >
               {WEEKDAYS.map((day) => (
                 <span key={day} className="py-1">{day}</span>

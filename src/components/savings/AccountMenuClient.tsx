@@ -16,7 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/liqui/avatar";
 const triggerClass =
   "cursor-pointer rounded-full outline-none transition-transform duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:focus-visible:outline-mint";
 
-const itemClass = "min-h-11 rounded-compact px-3 text-sm leading-normal font-semibold";
+const itemClass = "min-h-11 rounded-compact px-3 text-sm leading-normal font-medium";
 
 function UserIcon() {
   return (
@@ -58,7 +58,7 @@ export default function AccountMenuClient({
           className="w-64 max-w-[calc(100vw-2rem)]"
         >
           <div className="px-3 py-2">
-            <p className="truncate text-sm font-bold text-[var(--lq-text)]">
+            <p className="truncate text-sm font-medium text-[var(--lq-text)]">
               {displayName || "Your account"}
             </p>
             {email ? (

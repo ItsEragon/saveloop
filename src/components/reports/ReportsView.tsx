@@ -95,7 +95,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Reports</h1>
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Reports</h1>
         <p className="mt-2 text-sm text-muted dark:text-muted-dark">
           {challenge.name} · {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
         </p>
@@ -109,7 +109,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <h2 id="progress-heading" className="text-3xl font-bold tracking-tight tabular-nums">
+            <h2 id="progress-heading" className="text-3xl font-medium tracking-tight tabular-nums">
               {formatMoney(series.totalMinor, challenge.currency)}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
@@ -163,7 +163,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       >
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted dark:text-muted-dark">Period report</p>
-          <h2 id="period-heading" className="mt-1 text-xl font-bold tracking-tight">
+          <h2 id="period-heading" className="mt-1 text-xl font-medium tracking-tight">
             {periodLabel(period, anchor, locale)}
           </h2>
           <p className="mt-1 text-sm text-muted dark:text-muted-dark">{coverageLabel}</p>

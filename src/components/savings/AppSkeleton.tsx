@@ -5,7 +5,7 @@ const widths = {
 };
 
 function Bar({ className }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-compact bg-deep-teal/10 motion-reduce:animate-none dark:bg-white/10 ${className}`} />;
+  return <div aria-hidden="true" className={`rounded-compact bg-deep-teal/10 dark:bg-white/10 ${className}`} />;
 }
 
 export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
@@ -22,24 +22,24 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
           <div className="mt-8 space-y-5">
             <div>
               <Bar className="h-4 w-28" />
-              <div aria-hidden="true" className="mt-2 h-12 animate-pulse rounded-inset border border-deep-teal/10 bg-white/70 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+              <div aria-hidden="true" className="mt-2 h-12 rounded-inset border border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5" />
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <Bar className="h-4 w-20" />
-                <div aria-hidden="true" className="mt-2 h-12 animate-pulse rounded-inset border border-deep-teal/10 bg-white/70 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+                <div aria-hidden="true" className="mt-2 h-12 rounded-inset border border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5" />
               </div>
               <div>
                 <Bar className="h-4 w-24" />
-                <div aria-hidden="true" className="mt-2 h-12 animate-pulse rounded-inset border border-deep-teal/10 bg-white/70 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+                <div aria-hidden="true" className="mt-2 h-12 rounded-inset border border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5" />
               </div>
             </div>
             <div>
               <Bar className="h-4 w-24" />
-              <div aria-hidden="true" className="mt-2 h-12 animate-pulse rounded-inset border border-deep-teal/10 bg-white/70 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+              <div aria-hidden="true" className="mt-2 h-12 rounded-inset border border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5" />
             </div>
-            <div aria-hidden="true" className="h-32 animate-pulse rounded-inset bg-jade/5 motion-reduce:animate-none dark:bg-white/5" />
-            <div aria-hidden="true" className="h-13 animate-pulse rounded-pill bg-jade/20 motion-reduce:animate-none dark:bg-mint/20" />
+            <div aria-hidden="true" className="h-32 rounded-inset bg-deep-teal/[0.045] dark:bg-white/[0.055]" />
+            <div aria-hidden="true" className="h-13 rounded-pill bg-deep-teal/10 dark:bg-white/10" />
           </div>
         </div>
       </main>
@@ -62,7 +62,7 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
           <div
             key={item}
             aria-hidden="true"
-            className="mt-5 h-44 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5"
+            className="mt-5 h-44 rounded-surface border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5"
           />
         ))}
       </main>
@@ -76,8 +76,8 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
         <Bar className="h-4 w-20" />
         <Bar className="mt-3 h-9 w-56 max-w-full" />
         <Bar className="mt-3 h-4 w-72 max-w-full" />
-        <div aria-hidden="true" className="mt-6 h-40 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
-        <div aria-hidden="true" className="mt-5 h-64 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+        <div aria-hidden="true" className="mt-6 h-40 rounded-surface border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5" />
+        <div aria-hidden="true" className="mt-5 h-64 rounded-surface border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5" />
       </main>
     );
   }
@@ -124,7 +124,7 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
             </div>
             <Bar className="h-11 w-full rounded-pill sm:w-64" />
           </div>
-          <div aria-hidden="true" className="mt-5 h-[220px] animate-pulse rounded-inset bg-deep-teal/[0.045] motion-reduce:animate-none sm:h-[260px] dark:bg-white/[0.055]" />
+          <div aria-hidden="true" className="mt-5 h-[220px] rounded-inset bg-deep-teal/[0.045] sm:h-[260px] dark:bg-white/[0.055]" />
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-deep-teal/10 pt-5 sm:grid-cols-4 dark:border-white/10">
             {Array.from({ length: 4 }, (_, index) => (
               <div key={index} className="rounded-inset bg-deep-teal/[0.045] p-4 dark:bg-white/[0.055]">
@@ -134,7 +134,7 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
             ))}
           </div>
         </div>
-        <div aria-hidden="true" className="mt-5 h-48 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+        <div aria-hidden="true" className="mt-5 h-48 rounded-surface border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5" />
       </main>
     );
   }
@@ -147,8 +147,8 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
         <Bar className="mt-3 h-10 w-2/3" />
         <Bar className="mt-3 h-4 w-1/2" />
       </div>
-      <div aria-hidden="true" className="mt-6 h-48 animate-pulse rounded-surface border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
-      <div aria-hidden="true" className="mt-5 h-13 animate-pulse rounded-inset border border-deep-teal/10 bg-white/80 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+      <div aria-hidden="true" className="mt-6 h-48 rounded-surface border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5" />
+      <div aria-hidden="true" className="mt-5 h-13 rounded-inset border border-deep-teal/10 bg-white/80 dark:border-white/10 dark:bg-white/5" />
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Bar className="h-6 w-44" />
@@ -158,7 +158,7 @@ export default function AppSkeleton({ width = "wide", variant = "dashboard" }) {
       </div>
       <div aria-hidden="true" className="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
         {Array.from({ length: 20 }, (_, index) => (
-          <div key={index} className="h-16 animate-pulse rounded-inset border border-deep-teal/10 bg-white/70 motion-reduce:animate-none dark:border-white/10 dark:bg-white/5" />
+          <div key={index} className="h-16 rounded-inset border border-deep-teal/10 bg-white/70 dark:border-white/10 dark:bg-white/5" />
         ))}
       </div>
     </main>

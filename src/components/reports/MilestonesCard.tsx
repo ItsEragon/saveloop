@@ -10,7 +10,7 @@ function CheckIcon() {
       className="size-3"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.8"
     >
       <path d="M2 6.2 4.7 9 10 3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -30,7 +30,7 @@ export default function MilestonesCard({ challenge, entries, locale }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="milestones-heading" className="text-xl font-bold tracking-tight">
+          <h2 id="milestones-heading" className="text-xl font-medium tracking-tight">
             Milestones
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
@@ -46,14 +46,10 @@ export default function MilestonesCard({ challenge, entries, locale }) {
         {milestones.map((item) => (
           <li
             key={item.id}
-            className={`min-w-0 rounded-inset border p-3 sm:p-4 ${
-              item.achieved
-                ? "border-jade/25 bg-jade/[0.07] dark:border-mint/25 dark:bg-mint/[0.07]"
-                : "border-transparent bg-deep-teal/[0.045] dark:bg-white/[0.055]"
-            }`}
+            className="min-w-0 rounded-inset border border-deep-teal/10 bg-deep-teal/[0.045] p-3 dark:border-white/10 dark:bg-white/[0.055] sm:p-4"
           >
             <div className="flex items-start justify-between gap-2">
-              <p className={`text-xs leading-tight font-semibold ${item.achieved ? "text-jade dark:text-mint" : ""}`}>
+              <p className={`text-xs leading-tight font-medium ${item.achieved ? "text-jade dark:text-mint" : ""}`}>
                 {item.title}
               </p>
               {item.achieved ? (
@@ -65,7 +61,7 @@ export default function MilestonesCard({ challenge, entries, locale }) {
               )}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted dark:text-muted-dark">{item.description}</p>
-            <p className="mt-2 text-[11px] leading-relaxed font-medium tabular-nums text-muted dark:text-muted-dark">
+            <p className="mt-2 text-xs leading-relaxed font-medium tabular-nums text-muted dark:text-muted-dark">
               {item.achieved && item.earnedOn ? `Earned ${formatSavedDate(item.earnedOn, locale)}` : "Not yet"}
             </p>
           </li>

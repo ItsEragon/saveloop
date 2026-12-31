@@ -21,7 +21,7 @@ export default function Stat({ label, value, sub, boxed = false, centered = fals
       }`}
     >
       <dt className="text-xs font-medium text-muted dark:text-muted-dark">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold tracking-tight break-words tabular-nums sm:text-xl">
+      <dd className="mt-1 text-lg font-medium tracking-tight break-words tabular-nums sm:text-xl">
         <span className="inline-flex items-center gap-1.5">
           {value}
           {valueIcon}

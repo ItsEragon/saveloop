@@ -154,7 +154,7 @@ export default function GlassTabs({
               <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap transition-[scale] duration-150">
                 <span>{item.label}</span>
                 {item.count !== undefined && item.count !== null ? (
-                  <span className="text-[11px] font-semibold tabular-nums opacity-70 sm:text-xs">
+                  <span className="text-xs font-medium tabular-nums opacity-70 sm:text-xs">
                     {item.count}
                   </span>
                 ) : null}

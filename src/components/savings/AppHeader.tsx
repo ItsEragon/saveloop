@@ -26,7 +26,7 @@ export default function AppHeader({ active, autoActive = false }: { active?: str
             fallback={
               <div
                 aria-hidden="true"
-                className="size-11 animate-pulse rounded-pill border border-deep-teal/10 bg-white/60 motion-reduce:animate-none dark:border-white/10 dark:bg-white/10"
+                className="size-11 rounded-pill border border-deep-teal/10 bg-white/60 dark:border-white/10 dark:bg-white/10"
               />
             }
           >

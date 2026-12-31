@@ -170,7 +170,7 @@ export function SliderValue({ className, ...props }: BaseSlider.Value.Props) {
   return (
     <BaseSlider.Value
       {...props}
-      className={cn('text-[12.5px] tabular-nums text-[var(--lq-text-dim)]', className)}
+      className={cn('text-xs tabular-nums text-[var(--lq-text-dim)]', className)}
     />
   );
 }

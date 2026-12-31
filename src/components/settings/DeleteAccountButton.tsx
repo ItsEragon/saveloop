@@ -28,7 +28,7 @@ function DeleteAccountDialog({ onClose }) {
       <AlertDialogTitle>Delete your account?</AlertDialogTitle>
       <AlertDialogDescription>
         Your data is not deleted immediately. You have 30 days to sign in again and choose{" "}
-        <span className="font-semibold text-deep-teal dark:text-white">Keep my account</span>. After 30 days, your account and all saved
+        <span className="font-medium text-deep-teal dark:text-white">Keep my account</span>. After 30 days, your account and all saved
         entries are permanently deleted. Download a backup first if you may want to restore it later.
       </AlertDialogDescription>
       {state.message ? (

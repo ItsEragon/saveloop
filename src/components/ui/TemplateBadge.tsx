@@ -8,7 +8,7 @@ function MedalIcon() {
       className="size-4 shrink-0"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.35"
+      strokeWidth="1.8"
     >
       <circle cx="8" cy="5.4" r="3.15" fill="currentColor" fillOpacity="0.14" />
       <path
@@ -27,7 +27,7 @@ export default function TemplateBadge({ templateKey, className = "" }) {
     <span
       className={`inline-flex items-center gap-1.5 text-xs font-medium text-muted dark:text-muted-dark ${className}`}
     >
-      <span className="text-jade dark:text-mint">
+      <span className="text-muted dark:text-muted-dark">
         <MedalIcon />
       </span>
       <span>

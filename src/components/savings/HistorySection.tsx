@@ -10,7 +10,7 @@ export default function HistorySection() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <div className="mt-2">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">History</h1>
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">History</h1>
         <p className="mt-2 text-sm text-muted dark:text-muted-dark">
           {challenge.name} · Newest savings first.
         </p>

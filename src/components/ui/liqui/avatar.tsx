@@ -122,7 +122,7 @@ export function AvatarFallback({ className, ...props }: BaseAvatar.Fallback.Prop
     <BaseAvatar.Fallback
       {...props}
       className={cn(
-        'lq-corner flex size-full items-center justify-center rounded-[var(--lq-item-radius)] text-[1em] leading-none font-semibold tracking-[0.02em] text-[var(--lq-text)] uppercase',
+        'lq-corner flex size-full items-center justify-center rounded-[var(--lq-item-radius)] text-[1em] leading-none font-medium tracking-[0.02em] text-[var(--lq-text)] uppercase',
         className,
       )}
     />

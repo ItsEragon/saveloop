@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { formatMoney, getCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
@@ -31,7 +31,6 @@ export default function ProgressChart({ data, currency, locale }) {
     const frame = window.requestAnimationFrame(() => setActiveIndex(null));
     return () => window.cancelAnimationFrame(frame);
   }, [pathname, data.start, data.end, data.label]);
-  const gradientId = `chart-area-${useId().replaceAll(":", "")}`;
   const points = data.points;
   const count = points.length;
   const lastIndex = count - 1;
@@ -111,7 +110,7 @@ export default function ProgressChart({ data, currency, locale }) {
 
   return (
     <div className="mt-5 min-w-0 select-none">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium opacity-70">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium opacity-70">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="size-1.5 rounded-pill bg-jade dark:bg-mint" />
           {data.isAll ? "Saved" : "Cumulative saved"}
@@ -129,7 +128,7 @@ export default function ProgressChart({ data, currency, locale }) {
           {GRID_PERCENTS.map((top, index) => (
             <span
               key={top}
-              className="absolute right-2 -translate-y-1/2 text-[11px] tabular-nums whitespace-nowrap opacity-60"
+              className="absolute right-2 -translate-y-1/2 text-xs tabular-nums whitespace-nowrap opacity-60"
               style={{ top: `${top}%` }}
             >
               {yLabels[index]}
@@ -168,12 +167,6 @@ export default function ProgressChart({ data, currency, locale }) {
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
           >
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--lq-accent)" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="var(--lq-accent)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
             {geometry.pacePath ? (
               <path
                 d={geometry.pacePath}
@@ -187,7 +180,12 @@ export default function ProgressChart({ data, currency, locale }) {
               />
             ) : null}
             {geometry.areaPath ? (
-              <path d={geometry.areaPath} fill={`url(#${gradientId})`} className="chart-area-in" />
+              <path
+                d={geometry.areaPath}
+                fill="var(--lq-accent)"
+                fillOpacity="0.1"
+                className="chart-area-in"
+              />
             ) : null}
             {geometry.linePath ? (
               <path
@@ -234,11 +232,11 @@ export default function ProgressChart({ data, currency, locale }) {
                 transform: `translateX(-${activeXPct}%)`,
               }}
             >
-              <p className="font-semibold">{formatSavedDate(activePoint.date, locale)}</p>
+              <p className="font-medium">{formatSavedDate(activePoint.date, locale)}</p>
               <dl className="mt-1.5 space-y-1 tabular-nums">
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="opacity-65">{data.isAll ? "Saved" : "In window"}</dt>
-                  <dd className="font-semibold">{formatMoney(activePoint.cumulativeMinor, currency)}</dd>
+                  <dd className="font-medium">{formatMoney(activePoint.cumulativeMinor, currency)}</dd>
                 </div>
                 {data.isAll ? (
                   <div className="flex items-baseline justify-between gap-4">
@@ -256,7 +254,7 @@ export default function ProgressChart({ data, currency, locale }) {
         </div>
       </div>
 
-      <div className="relative mt-2 ml-14 h-4 text-[11px] tabular-nums opacity-60 sm:ml-16">
+      <div className="relative mt-2 ml-14 h-4 text-xs tabular-nums opacity-60 sm:ml-16">
         {tickLabels.length === 1 ? (
           <span className="absolute left-1/2 -translate-x-1/2">{tickLabels[0]}</span>
         ) : tickLabels.length === 2 ? (

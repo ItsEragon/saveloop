@@ -40,9 +40,8 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   const footer = readFileSync("src/components/savings/AppFooter.tsx", "utf8");
   assert.match(footer, /PublicFooterLinks/);
   assert.match(footer, /new Date\(\)\.getFullYear\(\)/);
-  assert.match(footer, /Made with/);
-  assert.match(footer, /aria-hidden="true"[^>]*>♥/);
-  assert.match(footer, /<span className="sr-only">love<\/span>/);
+  assert.match(footer, /Built for calmer saving/);
+  assert.doesNotMatch(footer, /Made with/);
   const publicLinks = readFileSync("src/components/ui/PublicFooterLinks.tsx", "utf8");
   assert.match(publicLinks, /href: "\/privacy"/);
   assert.match(publicLinks, /href: "\/terms"/);

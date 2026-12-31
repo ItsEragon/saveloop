@@ -121,7 +121,7 @@ export function MenuGroupLabel({ className, ...props }: BaseMenu.GroupLabel.Prop
     <BaseMenu.GroupLabel
       {...props}
       className={cn(
-        'px-2 pt-[5px] pb-1 text-[13px] leading-4 font-bold text-[var(--lq-text-dim)]',
+        'px-2 pt-[5px] pb-1 text-[13px] leading-4 font-medium text-[var(--lq-text-dim)]',
         className,
       )}
     />
@@ -209,7 +209,7 @@ export function MenuSubTrigger({
         <path
           d="M1.5 1.5 6 6l-4.5 4.5"
           stroke="currentColor"
-          strokeWidth="1.6"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -252,14 +252,14 @@ export function MenuSubContent({
 
 const SearchIcon = (
   <svg viewBox="0 0 14 14" width="12" height="12" fill="none" aria-hidden>
-    <circle cx="6" cy="6" r="4.25" stroke="currentColor" strokeWidth="1.6" />
-    <path d="m9.2 9.2 3.3 3.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="6" cy="6" r="4.25" stroke="currentColor" strokeWidth="1.8" />
+    <path d="m9.2 9.2 3.3 3.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
 
 const ClearIcon = (
   <svg viewBox="0 0 10 10" width="7" height="7" fill="none" aria-hidden>
-    <path d="m2 2 6 6M8 2 2 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="m2 2 6 6M8 2 2 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
 

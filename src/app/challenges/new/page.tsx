@@ -51,7 +51,7 @@ async function NewChallenge() {
           className="mb-5"
           contentClassName="p-5 sm:p-6"
         >
-          <h2 id="deletion-new-heading" className="text-xl font-bold tracking-tight">
+          <h2 id="deletion-new-heading" className="text-xl font-medium tracking-tight">
             Account scheduled for deletion
           </h2>
           <p className="mt-2 text-sm leading-relaxed opacity-75">
@@ -62,7 +62,7 @@ async function NewChallenge() {
         </GlassSurface>
       ) : null}
       <GlassSurface contentClassName="p-5 sm:p-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
           Start another challenge
         </h1>
         <p className="mt-3 text-base leading-relaxed opacity-75">

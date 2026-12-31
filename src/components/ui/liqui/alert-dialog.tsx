@@ -56,7 +56,7 @@ export function AlertDialogTitle({ className, ...props }: BaseAlertDialog.Title.
   return (
     <BaseAlertDialog.Title
       {...props}
-      className={cn('text-base font-bold tracking-[-0.01em] text-[var(--lq-text)]', className)}
+      className={cn('text-base font-medium text-[var(--lq-text)]', className)}
     />
   );
 }

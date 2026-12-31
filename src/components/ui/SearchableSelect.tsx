@@ -264,7 +264,7 @@ export default function SearchableSelect({
                         onClick={() => choose(option)}
                         className={`cursor-pointer rounded-compact px-3 py-2 text-sm transition-colors duration-100 ${
                           index === activeIndex ? "bg-jade/10 dark:bg-white/10" : ""
-                        } ${option.value === value ? "font-bold text-jade dark:text-mint" : ""}`}
+                        } ${option.value === value ? "font-medium text-jade dark:text-mint" : ""}`}
                       >
                         {option.label}
                       </li>

@@ -4,12 +4,12 @@
 
 @theme {
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --color-deep-teal: #102e32;
+  --color-deep-teal: #182322;
   --color-jade: #008765;
   --color-mint: #42e5af;
   --color-gold: #ffb52b;
-  --color-muted: #486367;
-  --color-muted-dark: #b6c7c6;
+  --color-muted: #566665;
+  --color-muted-dark: #a7b6b5;
   /* Radius scale shared with src/config/radius.js; CSS pills are unbounded, Liqui uses numeric 999. */
   --radius-compact: 0.75rem;
   --radius-inset: 1rem;
@@ -17,26 +17,26 @@
   --radius-pill: calc(infinity * 1px);
 }
 
-/* Liqui's --lq-* tokens mapped to SaveLoop's palette for light mode. */
+/* Liqui's --lq-* tokens mapped to SaveLoop's neutral mist/ink ramp. */
 :root {
-  --lq-text: #102e32;
-  --lq-text-dim: rgba(16, 46, 50, 0.66);
+  --lq-text: #182322;
+  --lq-text-dim: rgba(24, 35, 34, 0.64);
   --lq-tint: rgba(255, 255, 255, 0.9);
   --lq-tint-deep: rgba(255, 255, 255, 0.6);
   --lq-rim-hi: rgba(255, 255, 255, 0.95);
-  --lq-rim-lo: rgba(16, 46, 50, 0.13);
-  --lq-shadow: 0 18px 44px rgba(16, 46, 50, 0.14), 0 2px 8px rgba(16, 46, 50, 0.07);
-  --lq-highlight: rgba(255, 255, 255, 0.6);
+  --lq-rim-lo: rgba(24, 35, 34, 0.12);
+  --lq-shadow: 0 18px 44px rgba(24, 35, 34, 0.12), 0 2px 8px rgba(24, 35, 34, 0.06);
+  --lq-highlight: rgba(255, 255, 255, 0.55);
   --lq-control: rgba(255, 255, 255, 0.8);
-  --lq-control-rim: rgba(16, 46, 50, 0.18);
+  --lq-control-rim: rgba(24, 35, 34, 0.18);
   --lq-accent: #008765;
   --system-red: #ff383c;
   --danger-glass-hi: var(--system-red);
   --danger-glass-lo: color-mix(in srgb, var(--system-red) 24%, #1a0203);
   --lq-danger: #dc2626;
   --lq-danger-text: #b42318;
-  --lq-scrim: rgba(16, 46, 50, 0.45);
-  --scrollbar-thumb: rgba(16, 46, 50, 0.28);
+  --lq-scrim: rgba(12, 20, 20, 0.45);
+  --scrollbar-thumb: rgba(24, 35, 34, 0.26);
   --scrollbar-thumb-hover: rgba(0, 135, 101, 0.6);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 150ms;
@@ -44,25 +44,25 @@
   --motion-dialog: 220ms;
 }
 
-/* Quiet single-hue studio light + fine grain. The broad angled bands give Liquid Glass edges to refract while staying calm behind body copy. */
+/* Subtle fading ledger grid + soft top glow; gives Liquid Glass edges to refract without busy blobs. */
 .app-ambient {
   position: relative;
   isolation: isolate;
-  background-color: #e9f1ed;
-  background-image: linear-gradient(180deg, #f7faf8 0%, #edf4f0 46%, #e4eeea 100%);
+  background-color: #eef4f2;
 }
 
 .app-ambient::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
-  background:
-    radial-gradient(56rem 38rem at 78% 10%, rgba(0, 135, 101, 0.18) 0%, rgba(0, 135, 101, 0.05) 38%, transparent 68%),
-    radial-gradient(48rem 36rem at 16% 30%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.4) 40%, transparent 68%),
-    radial-gradient(54rem 40rem at 72% 90%, rgba(16, 46, 50, 0.15) 0%, rgba(16, 46, 50, 0.04) 42%, transparent 68%),
-    radial-gradient(46rem 30rem at 18% 86%, rgba(0, 135, 101, 0.1) 0%, transparent 68%);
+  background-image:
+    linear-gradient(to right, rgba(16, 32, 32, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 32, 32, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
 }
 
 .app-ambient::after {
@@ -71,10 +71,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(255, 255, 255, 0.8), transparent 70%),
+    radial-gradient(55% 45% at 50% 0%, rgba(0, 135, 101, 0.08), transparent 75%);
 }
 
 .app-scrollbar::-webkit-scrollbar {
@@ -181,40 +180,15 @@
   animation: chart-area-in 600ms var(--ease-ios) both;
 }
 
-@keyframes streak-flame-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  35% {
-    transform: scale(1.04, 1.08) rotate(-1.5deg);
-  }
-  65% {
-    transform: scale(0.98, 1.03) rotate(1.5deg);
-  }
-}
-
-.streak-flame {
-  transform-origin: 50% 92%;
-}
-
-.streak-flame--active {
-  filter: drop-shadow(0 0 5px rgb(255 138 31 / 0.45));
-  animation: streak-flame-flicker 2.2s ease-in-out infinite;
-}
-
 @keyframes saved-slot-pop {
   0% {
     scale: 1;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-jade) 45%, transparent);
   }
   45% {
-    scale: 1.06;
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-jade) 0%, transparent);
+    scale: 1.04;
   }
   100% {
     scale: 1;
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 
@@ -232,28 +206,19 @@
 
 .appearance-panel {
   border-radius: var(--radius-surface);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background:
-    radial-gradient(28rem 18rem at 15% 0%, rgba(0, 135, 101, 0.16), transparent 62%),
-    radial-gradient(22rem 16rem at 88% 100%, rgba(16, 46, 50, 0.12), transparent 65%),
-    linear-gradient(145deg, rgba(238, 247, 243, 0.92), rgba(226, 242, 236, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: #eff5f3;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 18px 44px rgba(16, 46, 50, 0.14),
-    0 2px 8px rgba(16, 46, 50, 0.07);
+    0 18px 44px rgba(24, 35, 34, 0.1),
+    0 2px 8px rgba(24, 35, 34, 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   .appearance-panel {
-    border-color: rgba(255, 255, 255, 0.16);
-    background:
-      radial-gradient(28rem 18rem at 15% 0%, rgba(66, 229, 175, 0.13), transparent 62%),
-      radial-gradient(22rem 16rem at 88% 100%, rgba(0, 135, 101, 0.22), transparent 65%),
-      linear-gradient(145deg, rgba(30, 68, 68, 0.92), rgba(12, 41, 43, 0.94));
+    border-color: rgba(255, 255, 255, 0.1);
+    background: #122223;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.32),
-      inset -1px -1px 1px rgba(255, 255, 255, 0.06),
-      0 24px 56px rgba(0, 0, 0, 0.35);
+      0 24px 56px rgba(0, 0, 0, 0.32);
   }
 }
 
@@ -372,8 +337,7 @@
   .notice-in,
   .chart-line-in,
   .chart-area-in,
-  .card-enter,
-  .streak-flame--active {
+  .card-enter {
     animation: none;
   }
 
@@ -390,9 +354,13 @@
     --lens-filter-override: none;
   }
 
+  .app-ambient::after {
+    background: none;
+  }
+
   .liqui-glass {
-    --lq-tint: #eef3f0;
-    --lq-tint-deep: #e7efec;
+    --lq-tint: #eef1f0;
+    --lq-tint-deep: #e6ecea;
     --lq-specular: 0;
   }
 
@@ -405,7 +373,7 @@
   }
 
   .liqui-glass .liqui-glass__tint {
-    background: #eef3f0 !important;
+    background: #eff5f3 !important;
   }
 
   .liqui-glass .liqui-glass__specular {
@@ -417,23 +385,23 @@
   }
 
   .appearance-panel {
-    background: #eef3f0 !important;
+    background: #eff5f3 !important;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
   .liqui-glass .liqui-glass__tint {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 
   .appearance-panel {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 }
 
 html[data-glass-solid="true"] .liqui-glass {
-  --lq-tint: #eef3f0;
-  --lq-tint-deep: #e7efec;
+  --lq-tint: #eff5f3;
+  --lq-tint-deep: #eff5f3;
   --lq-specular: 0;
 }
 
@@ -446,7 +414,7 @@ html[data-glass-solid="true"] .liqui-glass .liqui-glass__refract {
 }
 
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__tint {
-  background: #eef3f0 !important;
+  background: #eff5f3 !important;
 }
 
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__specular {
@@ -457,21 +425,25 @@ html[data-glass-solid="true"] {
   --lens-filter-override: none;
 }
 
+html[data-glass-solid="true"] .app-ambient::after {
+  background: none;
+}
+
 html[data-glass-solid="true"] [data-lens-surface] {
   background-color: #ffffff !important;
 }
 
 html[data-glass-solid="true"] .appearance-panel {
-  background: #eef3f0 !important;
+  background: #eff5f3 !important;
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-glass-solid="true"] .liqui-glass .liqui-glass__tint {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 
   html[data-glass-solid="true"] .appearance-panel {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 }
 
@@ -488,7 +460,7 @@ html[data-glass-solid="true"] .appearance-panel {
 @media (prefers-contrast: more) {
   .liqui-glass {
     --lq-rim-hi: rgba(255, 255, 255, 1);
-    --lq-rim-lo: rgba(16, 46, 50, 0.45);
+    --lq-rim-lo: rgba(24, 35, 34, 0.45);
   }
 
   .liqui-glass .liqui-glass__tint {
@@ -522,14 +494,14 @@ html[data-glass-solid="true"] .appearance-panel {
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --lq-text: rgba(255, 255, 255, 0.96);
-    --lq-text-dim: rgba(255, 255, 255, 0.7);
+    --lq-text: #f1f4f3;
+    --lq-text-dim: rgba(241, 244, 243, 0.68);
     --lq-tint: rgba(80, 150, 140, 0.34);
     --lq-tint-deep: rgba(8, 32, 36, 0.55);
-    --lq-rim-hi: rgba(255, 255, 255, 0.36);
-    --lq-rim-lo: rgba(255, 255, 255, 0.1);
-    --lq-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.32);
-    --lq-highlight: rgba(255, 255, 255, 0.2);
+    --lq-rim-hi: rgba(255, 255, 255, 0.28);
+    --lq-rim-lo: rgba(255, 255, 255, 0.09);
+    --lq-shadow: 0 22px 55px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.28);
+    --lq-highlight: rgba(255, 255, 255, 0.16);
     --lq-control: rgba(255, 255, 255, 0.14);
     --lq-control-rim: rgba(255, 255, 255, 0.22);
     --lq-accent: #42e5af;
@@ -538,25 +510,23 @@ html[data-glass-solid="true"] .appearance-panel {
     --danger-glass-lo: color-mix(in srgb, var(--system-red) 30%, #1a0203);
     --lq-danger: #dc2626;
     --lq-danger-text: #ff8a8d;
-    --lq-scrim: rgba(4, 12, 14, 0.6);
-    --scrollbar-thumb: rgba(255, 255, 255, 0.28);
+    --lq-scrim: rgba(5, 8, 9, 0.62);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.24);
     --scrollbar-thumb-hover: rgba(66, 229, 175, 0.65);
   }
 
   .app-ambient {
-    background-color: #051215;
-    background-image: linear-gradient(180deg, #0b2427 0%, #071a1d 50%, #041013 100%);
+    background-color: #071415;
   }
 
   .app-ambient::before {
-    background:
-      radial-gradient(58rem 40rem at 78% 12%, rgba(66, 229, 175, 0.16) 0%, rgba(66, 229, 175, 0.04) 40%, transparent 68%),
-      radial-gradient(52rem 38rem at 14% 24%, rgba(46, 116, 108, 0.5) 0%, rgba(22, 62, 60, 0.2) 42%, transparent 68%),
-      radial-gradient(58rem 42rem at 70% 92%, rgba(0, 135, 101, 0.24) 0%, rgba(0, 135, 101, 0.05) 44%, transparent 70%),
-      radial-gradient(44rem 30rem at 20% 84%, rgba(0, 135, 101, 0.13) 0%, transparent 68%);
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
   }
 
   .app-ambient::after {
-    opacity: 0.07;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(66, 229, 175, 0.12), rgba(0, 135, 101, 0.04) 40%, transparent 72%);
   }
 }

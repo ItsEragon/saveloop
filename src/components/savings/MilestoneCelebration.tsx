@@ -22,7 +22,7 @@ function MedalIcon() {
       className="size-8"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.8"
     >
       <circle cx="12" cy="9" r="5" />
       <path d="M8.7 13.3 6.8 21l5.2-2.9L17.2 21l-1.9-7.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -46,7 +46,7 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
         if (!next) router.refresh();
       }}
     >
-      <div className="flex size-16 items-center justify-center rounded-pill border border-jade/30 bg-jade/10 text-jade dark:border-mint/30 dark:bg-mint/10 dark:text-mint">
+      <div className="flex size-16 items-center justify-center rounded-pill border border-deep-teal/10 bg-deep-teal/[0.045] text-jade dark:border-white/10 dark:bg-white/[0.055] dark:text-mint">
         <MedalIcon />
       </div>
       <AlertDialogTitle className="mt-4">{heading}</AlertDialogTitle>
@@ -55,8 +55,8 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
       ) : (
         <ul className="mt-2 space-y-2">
           {milestones.map((milestone) => (
-            <li key={milestone.id} className="rounded-inset bg-jade/5 px-3 py-2 dark:bg-white/5">
-              <p className="text-[13px] font-semibold">{milestone.title}</p>
+            <li key={milestone.id} className="rounded-inset bg-deep-teal/[0.045] px-3 py-2 dark:bg-white/[0.055]">
+              <p className="text-[13px] font-medium">{milestone.title}</p>
               <p className="text-xs leading-relaxed text-[var(--lq-text-dim)]">{milestone.description}</p>
             </li>
           ))}
