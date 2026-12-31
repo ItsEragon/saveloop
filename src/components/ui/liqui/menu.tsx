@@ -70,12 +70,13 @@ export function MenuContent({
   children,
   glass,
   className,
+  contentClassName,
   // Clears the trigger's bezel. A glass popup that lands on a glass button
   // refracts the button rather than the page — see the note above.
   sideOffset = 8,
   align = 'start',
   ...positionerProps
-}: BaseMenu.Positioner.Props & { glass?: Partial<LiquiGlassProps> }) {
+}: BaseMenu.Positioner.Props & { glass?: Partial<LiquiGlassProps>; contentClassName?: string }) {
   return (
     <BaseMenu.Portal keepMounted>
       <BaseMenu.Positioner
@@ -89,7 +90,7 @@ export function MenuContent({
           className={cn(popupClass, className)}
           render={<LiquiGlass {...POPUP_GLASS} {...glass} />}
         >
-          <div className="flex flex-col p-1.5 lq-nest [--lq-inset:6px] [--lq-item-h:24px]">{children}</div>
+          <div className={cn('flex flex-col p-1.5 lq-nest [--lq-inset:6px] [--lq-item-h:24px]', contentClassName)}>{children}</div>
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
@@ -111,8 +112,8 @@ export function MenuItem({
 
 const separatorClass = 'mx-2 my-[5px] h-px bg-[color-mix(in_srgb,var(--lq-text)_12%,transparent)]';
 
-export function MenuSeparator() {
-  return <BaseMenu.Separator className={separatorClass} />;
+export function MenuSeparator({ className }: { className?: string }) {
+  return <BaseMenu.Separator className={cn(separatorClass, className)} />;
 }
 
 export function MenuGroupLabel({ className, ...props }: BaseMenu.GroupLabel.Props) {
