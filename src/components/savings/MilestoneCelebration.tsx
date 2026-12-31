@@ -3,13 +3,13 @@
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { acknowledgeMilestonesAction } from "@/app/actions";
-import GlassAlertDialog from "@/components/ui/GlassAlertDialog";
-import Button from "@/components/ui/Button";
+import AppAlertDialog from "@/components/ui/AppDialog";
 import {
-  AlertDialogActions,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/liqui/alert-dialog";
+  GlassDialogClose,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import type { Milestone } from "@/lib/types";
 
 const initialState = { ok: false, status: "idle", message: "" };
@@ -40,7 +40,7 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
     : `${milestones.length} milestones reached`;
 
   return (
-    <GlassAlertDialog
+    <AppAlertDialog
       open={!state.ok}
       onOpenChangeComplete={(next) => {
         if (!next) router.refresh();
@@ -49,9 +49,9 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
       <div className="flex size-16 items-center justify-center rounded-pill border border-deep-teal/10 bg-deep-teal/[0.045] text-jade dark:border-white/10 dark:bg-white/[0.055] dark:text-mint">
         <MedalIcon />
       </div>
-      <AlertDialogTitle className="mt-4">{heading}</AlertDialogTitle>
+      <GlassDialogTitle className="mt-4">{heading}</GlassDialogTitle>
       {milestones.length === 1 ? (
-        <AlertDialogDescription>{milestones[0].description}</AlertDialogDescription>
+        <GlassDialogDescription>{milestones[0].description}</GlassDialogDescription>
       ) : (
         <ul className="mt-2 space-y-2">
           {milestones.map((milestone) => (
@@ -72,12 +72,12 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
         {milestones.map((milestone) => (
           <input key={milestone.id} type="hidden" name="milestoneKey" value={milestone.id} />
         ))}
-        <AlertDialogActions className="flex-wrap">
-          <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+        <GlassDialogFooter>
+          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Saving..." : "Keep going"}
-          </Button>
-        </AlertDialogActions>
+          </GlassDialogClose>
+        </GlassDialogFooter>
       </form>
-    </GlassAlertDialog>
+    </AppAlertDialog>
   );
 }

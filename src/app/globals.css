@@ -2,6 +2,13 @@
 @import "@fontsource-variable/dm-sans";
 @import "@liqui-design/glass/tokens.css";
 
+/* Kit canvases carry slack outside their hosts for rim light and shadows; never let that
+   slack turn into a horizontal scrollbar. `clip` avoids creating a scroll container. */
+html,
+body {
+  overflow-x: clip;
+}
+
 @theme {
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --color-deep-teal: #182322;
@@ -41,15 +48,15 @@
   --scrollbar-thumb-hover: rgba(0, 135, 101, 0.6);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 150ms;
-  --motion-popover: 180ms;
-  --motion-dialog: 220ms;
 }
 
-/* Subtle fading ledger grid + soft top glow; gives Liquid Glass edges to refract without busy blobs. */
+/* Liquid-glass ambient: a fading ledger grid over defined brand-colour fields and discs,
+   so card rims and lenses have real colour and edges to refract. */
 .app-ambient {
   position: relative;
   isolation: isolate;
-  background-color: #eef4f2;
+  background-color: #e9f3ef;
+  background-image: linear-gradient(180deg, #f3faf7 0%, #e8f2ee 48%, #deece7 100%);
 }
 
 .app-ambient::before {
@@ -59,11 +66,11 @@
   z-index: -2;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(16, 32, 32, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 32, 32, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
+    linear-gradient(to right, rgba(16, 32, 32, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 32, 32, 0.065) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 28%, #000 34%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 86% at 50% 28%, #000 34%, transparent 100%);
 }
 
 .app-ambient::after {
@@ -73,8 +80,19 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 50% at 50% 0%, rgba(255, 255, 255, 0.8), transparent 70%),
-    radial-gradient(55% 45% at 50% 0%, rgba(0, 135, 101, 0.08), transparent 75%);
+    radial-gradient(circle at 84% 14%, rgba(0, 135, 101, 0.22) 0 9rem, transparent 9.1rem),
+    radial-gradient(circle at 10% 72%, rgba(66, 229, 175, 0.24) 0 11rem, transparent 11.1rem),
+    radial-gradient(60rem 42rem at 72% 12%, rgba(0, 135, 101, 0.2), transparent 66%),
+    radial-gradient(44rem 36rem at 16% 28%, rgba(66, 229, 175, 0.28), transparent 68%),
+    linear-gradient(
+      118deg,
+      transparent 0 16%,
+      rgba(0, 135, 101, 0.1) 16% 28%,
+      transparent 28% 58%,
+      rgba(66, 229, 175, 0.14) 58% 72%,
+      transparent 72% 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 42%);
 }
 
 .app-scrollbar::-webkit-scrollbar {
@@ -240,83 +258,6 @@
   }
 }
 
-/* Base UI alert dialog enter/exit: stays mounted while closing so the transition finishes. */
-.glass-alert-dialog {
-  translate: -50% -50%;
-  scale: 1;
-  opacity: 1;
-  transform-origin: center;
-  transition:
-    opacity 180ms ease-out,
-    translate var(--motion-dialog) var(--ease-ios),
-    scale var(--motion-dialog) var(--ease-ios);
-}
-
-.glass-alert-dialog[data-starting-style],
-.glass-alert-dialog[data-ending-style] {
-  opacity: 0;
-  translate: -50% calc(-50% + 6px);
-  scale: 0.9;
-}
-
-.glass-alert-dialog[data-ending-style] {
-  transition-duration: 160ms, 180ms, 200ms;
-}
-
-@starting-style {
-  .glass-alert-dialog {
-    opacity: 0;
-    translate: -50% calc(-50% + 6px);
-    scale: 0.9;
-  }
-}
-
-.glass-alert-dialog-backdrop {
-  opacity: 1;
-  transition: opacity 200ms ease-out;
-}
-
-.glass-alert-dialog-backdrop[data-starting-style],
-.glass-alert-dialog-backdrop[data-ending-style] {
-  opacity: 0;
-}
-
-.glass-alert-dialog-backdrop[data-ending-style] {
-  transition-duration: 160ms;
-}
-
-@starting-style {
-  .glass-alert-dialog-backdrop {
-    opacity: 0;
-  }
-}
-
-.popover-panel {
-  opacity: 0;
-  scale: 0.97;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity var(--motion-fast) ease-out,
-    scale var(--motion-popover) var(--ease-ios),
-    visibility 0s linear var(--motion-popover);
-}
-
-.popover-panel[data-open="true"] {
-  opacity: 1;
-  scale: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-
-@starting-style {
-  .popover-panel[data-open="true"] {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
-
 @keyframes card-enter {
   from {
     opacity: 0;
@@ -342,11 +283,6 @@
     animation: none;
   }
 
-  .glass-alert-dialog,
-  .glass-alert-dialog-backdrop,
-  .popover-panel {
-    transition: none;
-  }
 }
 
 /* Apple accessibility states for Liquid Glass. */
@@ -518,18 +454,30 @@ html[data-glass-solid="true"] .appearance-panel {
   }
 
   .app-ambient {
-    background-color: #071415;
+    background-color: #041012;
+    background-image: linear-gradient(180deg, #0a2426 0%, #061618 50%, #030c0e 100%);
   }
 
   .app-ambient::before {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
   }
 
   .app-ambient::after {
     background:
-      radial-gradient(60% 50% at 50% 0%, rgba(66, 229, 175, 0.12), rgba(0, 135, 101, 0.04) 40%, transparent 72%);
+      radial-gradient(circle at 84% 14%, rgba(66, 229, 175, 0.24) 0 9rem, transparent 9.1rem),
+      radial-gradient(circle at 10% 72%, rgba(0, 135, 101, 0.34) 0 11rem, transparent 11.1rem),
+      radial-gradient(60rem 42rem at 72% 12%, rgba(0, 135, 101, 0.34), transparent 66%),
+      radial-gradient(44rem 36rem at 16% 28%, rgba(66, 229, 175, 0.22), transparent 68%),
+      linear-gradient(
+        118deg,
+        transparent 0 16%,
+        rgba(66, 229, 175, 0.12) 16% 28%,
+        transparent 28% 58%,
+        rgba(0, 135, 101, 0.22) 58% 72%,
+        transparent 72% 100%
+      );
   }
 }
 
@@ -584,5 +532,171 @@ html[data-glass-solid="true"] .glass-tab-lens {
   .glass-tab-pill {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* Solid-surfaces mode for the vendored liquid-glass kit: hide its canvases and use
+   flat fallbacks while the glass controls and cards keep their layout. */
+html[data-glass-solid="true"] [data-glass-host] > canvas,
+html[data-glass-solid="true"] [data-glass-popup] canvas {
+  display: none !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready] {
+  background: #f2f7f5 !important;
+  border: 1px solid rgba(24, 35, 34, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(24, 35, 34, 0.08) !important;
+  color: #182322 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-jade {
+  background: #008765 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-red-600 {
+  background: #dc2626 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-solid="true"] [data-glass-popup] {
+  background: #f2f7f5 !important;
+  border: 1px solid rgba(24, 35, 34, 0.12) !important;
+  box-shadow: 0 16px 40px rgba(24, 35, 34, 0.14) !important;
+  color: #182322 !important;
+}
+
+html[data-glass-solid="true"] [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+  opacity: 1 !important;
+  translate: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-mint,
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready][class~="dark:bg-mint"] {
+    background: #42e5af !important;
+    border-color: transparent !important;
+    color: #102e32 !important;
+  }
+
+  html[data-glass-solid="true"] [data-glass-popup] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-ambient::after {
+    background: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html [data-glass-host] > canvas,
+  html [data-glass-popup] canvas {
+    display: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready] {
+    background: #f2f7f5 !important;
+    border: 1px solid rgba(24, 35, 34, 0.12) !important;
+    box-shadow: 0 8px 24px rgba(24, 35, 34, 0.08) !important;
+    color: #182322 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-jade {
+    background: #008765 !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-red-600 {
+    background: #dc2626 !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  html [data-glass-popup] {
+    background: #f2f7f5 !important;
+    border: 1px solid rgba(24, 35, 34, 0.12) !important;
+    box-shadow: 0 16px 40px rgba(24, 35, 34, 0.14) !important;
+    color: #182322 !important;
+  }
+
+  html [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  html [data-glass-host][data-glass-ready] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-mint,
+  html [data-glass-host][data-glass-ready][class~="dark:bg-mint"] {
+    background: #42e5af !important;
+    border-color: transparent !important;
+    color: #102e32 !important;
+  }
+
+  html [data-glass-popup] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html [data-glass-host] > canvas,
+  html [data-glass-popup] canvas {
+    display: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready] {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html [data-glass-popup] {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+  }
+
+  html [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
   }
 }

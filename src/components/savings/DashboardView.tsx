@@ -16,7 +16,7 @@ import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeBut
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 
 const statusLabels = {
@@ -131,7 +131,7 @@ export default function DashboardView() {
       />
 
       {deletion.scheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="deletion-notice-heading"
           blur={1}
@@ -151,11 +151,11 @@ export default function DashboardView() {
             </p>
           </div>
           <KeepAccountButton />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {showStartedPrompt && startedScheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="scheduled-started-heading"
           blur={1}
@@ -177,7 +177,7 @@ export default function DashboardView() {
             </p>
           </div>
           <SetActiveChallengeButton challengeId={startedScheduled.id} label="Make active" />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {statusCode === "completed" ? (
@@ -198,7 +198,7 @@ export default function DashboardView() {
       )}
 
       {callout ? (
-        <GlassSurface
+        <AppCard
           blur={1}
           refraction={50}
           bezel={14}
@@ -210,13 +210,13 @@ export default function DashboardView() {
           {statusCode === "past-due" ? (
             <Button href="/challenges/new">Start another challenge</Button>
           ) : null}
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
 
       {summary.completedSlots === 0 ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="reset-heading"
           blur={2}
@@ -237,7 +237,7 @@ export default function DashboardView() {
             expectedRevision={challenge.revision}
             triggerLabel="Delete empty challenge"
           />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
     </main>

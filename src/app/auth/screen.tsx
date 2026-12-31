@@ -1,6 +1,6 @@
 import { app } from "@/config/app";
 import BrandLogo from "@/components/ui/BrandLogo";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import PublicFooterLinks from "@/components/ui/PublicFooterLinks";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 import { signIn, signOut } from "./actions";
@@ -35,7 +35,7 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
   return (
     <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
       <div className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}>
-        <GlassSurface className="w-full" contentClassName="p-6 text-center sm:p-8">
+        <AppCard className="w-full" contentClassName="p-6 text-center sm:p-8">
         <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mt-6 text-2xl font-medium tracking-tight sm:text-3xl">{title}</h1>
 
@@ -91,7 +91,7 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
             </p>
           </>
         ) : null}
-        </GlassSurface>
+        </AppCard>
         <PublicFooterLinks className="mt-4" />
       </div>
     </main>

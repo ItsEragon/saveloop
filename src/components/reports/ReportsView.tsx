@@ -11,7 +11,7 @@ import {
   summarizePace,
   summarizeReportPeriod,
 } from "@/lib/savings/reports";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import GlassTabs from "@/components/ui/GlassTabs";
 import Button from "@/components/ui/Button";
 import ActivityCard from "@/components/reports/ActivityCard";
@@ -101,7 +101,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         </p>
       </section>
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="progress-heading"
         className="mt-6"
@@ -153,9 +153,9 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           />
           <Stat label={remainingLabel} value={remainingValue} sub={remainingSub} />
         </dl>
-      </GlassSurface>
+      </AppCard>
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="period-heading"
         className="mt-6"
@@ -223,7 +223,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             ? ` ${formatMoney(summary.averagePerSavingDayMinor, challenge.currency)} per saving day.`
             : ""}
         </p>
-      </GlassSurface>
+      </AppCard>
 
       <ActivityCard
         challenge={challenge}

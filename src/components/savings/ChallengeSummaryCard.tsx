@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/savings/currency";
 import { summarizeStreaks } from "@/lib/savings/activity";
 import { nextMilestone } from "@/lib/savings/milestones";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import MilestoneTrack from "@/components/savings/MilestoneTrack";
 import ProgressRing from "@/components/savings/ProgressRing";
 import Stat from "@/components/reports/Stat";
@@ -16,7 +16,7 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
   const next = nextMilestone(milestones);
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="summary-heading"
       className="mt-6"
@@ -76,6 +76,6 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
           centered
         />
       </dl>
-    </GlassSurface>
+    </AppCard>
   );
 }

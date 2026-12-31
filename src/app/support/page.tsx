@@ -3,7 +3,7 @@ import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 export const metadata = { title: `Support — ${app.name}` };
 
@@ -44,7 +44,7 @@ export default function SupportPage() {
       <AppHeader active="public" />
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <GlassSurface contentClassName="p-6 sm:p-8">
+        <AppCard contentClassName="p-6 sm:p-8">
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">How can we help?</h1>
           <p className="mt-4 text-base leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is a small manual savings tracker. If something is unclear, or you want to report
@@ -81,7 +81,7 @@ export default function SupportPage() {
               </div>
             ))}
           </dl>
-        </GlassSurface>
+        </AppCard>
 
         <div className="mt-6 flex justify-center">
           <Button href="/">Back to {app.name}</Button>

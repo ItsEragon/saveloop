@@ -1,6 +1,6 @@
 import { summarizeMilestones } from "@/lib/savings/milestones";
 import { formatSavedDate } from "@/lib/savings/dates";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 function CheckIcon() {
   return (
@@ -22,7 +22,7 @@ export default function MilestonesCard({ challenge, entries, locale }) {
   const achievedCount = milestones.filter((item) => item.achieved).length;
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="milestones-heading"
       className="mt-6"
@@ -67,6 +67,6 @@ export default function MilestonesCard({ challenge, entries, locale }) {
           </li>
         ))}
       </ul>
-    </GlassSurface>
+    </AppCard>
   );
 }

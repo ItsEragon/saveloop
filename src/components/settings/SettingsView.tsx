@@ -2,7 +2,7 @@ import { formatAccountDate } from "@/lib/savings/account";
 import { localeForCurrency } from "@/lib/savings/currency";
 import type { AccountDeletionStatus } from "@/lib/savings/account";
 import type { Challenge, Profile } from "@/lib/types";
-import type { SearchableOption } from "@/components/ui/SearchableSelect";
+import type { GlassSelectOption as SearchableOption } from "@/components/ui/GlassSelectField";
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
 import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
@@ -10,7 +10,7 @@ import GlassAppearanceControl from "@/components/settings/GlassAppearanceControl
 import PreferencesForm from "@/components/settings/PreferencesForm";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 const muted = "text-sm leading-relaxed text-muted dark:text-muted-dark";
 
@@ -48,7 +48,7 @@ export default function SettingsView({
       </section>
 
       {deletion.scheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="deletion-scheduled-heading"
           className="mt-6"
@@ -62,10 +62,10 @@ export default function SettingsView({
             <span className="font-medium">Keep my account</span> to cancel and keep your progress.
           </p>
           <KeepAccountButton className="mt-4" />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="profile-heading"
         className="mt-6"
@@ -91,7 +91,7 @@ export default function SettingsView({
             timeZoneChoices={timeZoneChoices}
           />
         </div>
-      </GlassSurface>
+      </AppCard>
 
       <section aria-labelledby="appearance-heading" className="appearance-panel mt-6 p-5 sm:p-6">
         <h2 id="appearance-heading" className="text-xl font-medium tracking-tight">
@@ -100,7 +100,7 @@ export default function SettingsView({
         <GlassAppearanceControl />
       </section>
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="data-heading"
         className="mt-6"
@@ -167,7 +167,7 @@ export default function SettingsView({
             </div>
           )}
         </section>
-      </GlassSurface>
+      </AppCard>
 
       <Button href={challenge ? "/" : "/setup"} className="mt-8">
         {challenge ? "Back to dashboard" : "Go to setup"}

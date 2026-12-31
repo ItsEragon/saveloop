@@ -5,7 +5,7 @@ import {
 import { formatMonthLabel, formatFullDate } from "@/lib/savings/calendar";
 import { formatMoney } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import GlassArrowLink from "./GlassArrowLink";
 import Stat from "./Stat";
 import StreakFlame from "@/components/ui/StreakFlame";
@@ -44,7 +44,7 @@ export default function ActivityCard({
     : "No savings recorded this month";
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="activity-heading"
       className="mt-6"
@@ -134,6 +134,6 @@ export default function ActivityCard({
           </div>
         </div>
       </div>
-    </GlassSurface>
+    </AppCard>
   );
 }

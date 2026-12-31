@@ -1,22 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { signOut } from "@/app/auth/actions";
-import { radii } from "@/config/radius";
 import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuLinkItem,
-  MenuSeparator,
-  MenuTrigger,
-} from "@/components/ui/liqui/menu";
-import { Avatar, AvatarFallback } from "@/components/ui/liqui/avatar";
-
-const triggerClass =
-  "cursor-pointer rounded-full outline-none transition-transform duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:focus-visible:outline-mint";
-
-const itemClass = "min-h-11 rounded-compact px-3 text-sm leading-normal font-medium";
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuGroup,
+  GlassMenuItem,
+  GlassMenuLabel,
+  GlassMenuSeparator,
+  GlassMenuTrigger,
+} from "@/components/liquid-glass/glass-menu";
 
 function UserIcon() {
   return (
@@ -36,62 +31,64 @@ export default function AccountMenuClient({
   email: string | null;
   initial: string;
 }) {
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
   const triggerLabel = displayName ? `Account menu for ${displayName}` : "Account menu";
+  const avatar = initial ? initial : <UserIcon />;
 
   return (
     <>
       <form id="account-signout-form" action={signOut} className="hidden" />
-      <Menu modal={false}>
-        <MenuTrigger
-          nativeButton={false}
-          aria-label={triggerLabel}
-          className={triggerClass}
-          render={<Avatar size={44} />}
+      <div className="relative inline-flex size-12 shrink-0 items-center justify-center">
+        <GlassMenu
+          modal={false}
+          onOpenChange={(open) => {
+            if (open) setMenuOpen(true);
+          }}
+          onOpenChangeComplete={(open) => {
+            if (!open) setMenuOpen(false);
+          }}
         >
-          <AvatarFallback delay={0}>{initial || <UserIcon />}</AvatarFallback>
-        </MenuTrigger>
-        <MenuContent
-          align="end"
-          sideOffset={8}
-          glass={{ radius: radii.surface }}
-          contentClassName="p-2"
-          className="w-64 max-w-[calc(100vw-2rem)]"
-        >
-          <div className="px-3 py-2">
-            <p className="truncate text-sm font-medium text-[var(--lq-text)]">
-              {displayName || "Your account"}
-            </p>
-            {email ? (
-              <p className="mt-0.5 truncate text-xs text-[var(--lq-text-dim)]">{email}</p>
-            ) : null}
-          </div>
-          <MenuSeparator className="mx-0 my-1" />
-          <MenuLinkItem
-            closeOnClick
-            render={<Link href="/challenges" scroll={false} />}
-            className={itemClass}
-          >
+          <GlassMenuTrigger aria-label={triggerLabel} className="w-12 !px-0 text-base">
+            {avatar}
+          </GlassMenuTrigger>
+          <GlassMenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
+          <GlassMenuGroup>
+            <GlassMenuLabel className="py-2 text-sm font-medium tracking-normal opacity-100">
+              <span className="block truncate">{displayName || "Your account"}</span>
+              {email ? (
+                <span className="mt-0.5 block truncate text-xs font-medium text-[var(--lq-text-dim)]">
+                  {email}
+                </span>
+              ) : null}
+            </GlassMenuLabel>
+          </GlassMenuGroup>
+          <GlassMenuSeparator />
+          <GlassMenuItem onSelect={() => router.push("/challenges", { scroll: false })}>
             Challenges
-          </MenuLinkItem>
-          <MenuLinkItem
-            closeOnClick
-            render={<Link href="/settings" scroll={false} />}
-            className={itemClass}
-          >
+          </GlassMenuItem>
+          <GlassMenuItem onSelect={() => router.push("/settings", { scroll: false })}>
             Account settings
-          </MenuLinkItem>
-          <MenuItem
-            closeOnClick={false}
-            className={itemClass}
-            onClick={() => {
+          </GlassMenuItem>
+          <GlassMenuItem
+            onSelect={() => {
               const form = document.getElementById("account-signout-form");
               if (form instanceof HTMLFormElement) form.requestSubmit();
             }}
           >
             Sign out
-          </MenuItem>
-        </MenuContent>
-      </Menu>
+          </GlassMenuItem>
+          </GlassMenuContent>
+        </GlassMenu>
+        {menuOpen ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-full border border-black/10 bg-white/60 text-base font-medium text-neutral-900 backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white"
+          >
+            {avatar}
+          </span>
+        ) : null}
+      </div>
     </>
   );
 }

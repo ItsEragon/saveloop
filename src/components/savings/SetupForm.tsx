@@ -18,8 +18,8 @@ import {
 import type { ActionState } from "@/lib/types";
 import type { ChallengeTemplateKey } from "@/config/challenges";
 import Button from "@/components/ui/Button";
-import DatePicker from "@/components/ui/DatePicker";
-import SearchableSelect from "@/components/ui/SearchableSelect";
+import GlassDateReelField from "@/components/ui/GlassDateReelField";
+import GlassSelectField from "@/components/ui/GlassSelectField";
 import { Form } from "@/components/ui/liqui/form";
 import { Fieldset, FieldsetLegend } from "@/components/ui/liqui/fieldset";
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/liqui/field";
@@ -191,7 +191,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
       </Field>
 
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-        <SearchableSelect
+        <GlassSelectField
           id="currency"
           name="currency"
           label="Currency"
@@ -202,28 +202,32 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           }}
           options={currencyChoices}
           error={errors.currency}
+          search="Search currency"
+          placeholder="Choose a currency"
         />
-        <DatePicker
-          id="startDate"
-          name="startDate"
-          label="Start date"
-          value={startDate}
-          minDate={today}
-          locale={locale}
-          onChange={handleStartDateChange}
-          error={errors.startDate}
+        <GlassSelectField
+          id="timezone"
+          name="timezone"
+          label="Time zone"
+          value={timezone}
+          onChange={handleTimezoneChange}
+          options={timeZoneChoices}
+          error={errors.timezone}
+          hint="Search by city, region or GMT offset. Used for saving dates and reports."
+          search="Search time zones"
+          placeholder="Choose a time zone"
         />
       </div>
 
-      <SearchableSelect
-        id="timezone"
-        name="timezone"
-        label="Time zone"
-        value={timezone}
-        onChange={handleTimezoneChange}
-        options={timeZoneChoices}
-        error={errors.timezone}
-        hint="Search by city, region or GMT offset. Used for saving dates and reports."
+      <GlassDateReelField
+        id="startDate"
+        name="startDate"
+        label="Start date"
+        value={startDate}
+        minDate={today}
+        locale={locale}
+        onChange={handleStartDateChange}
+        error={errors.startDate}
       />
 
       <div className="rounded-inset border border-deep-teal/10 bg-deep-teal/[0.045] p-4 dark:border-white/10 dark:bg-white/[0.055]">

@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/savings/currency";
 import { summarizeCompletion } from "@/lib/savings/activity";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 function pluralDays(count) {
   return `${count} ${count === 1 ? "day" : "days"}`;
@@ -11,7 +11,7 @@ export default function CompletionSummaryCard({ challenge, entries, summary, tod
   const completion = summarizeCompletion({ entries, challenge, today });
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="completion-heading"
       className="card-enter mt-6"
@@ -52,6 +52,6 @@ export default function CompletionSummaryCard({ challenge, entries, summary, tod
         <Button href="/challenges/new">Start another challenge</Button>
         <Button href="/history">View history</Button>
       </div>
-    </GlassSurface>
+    </AppCard>
   );
 }

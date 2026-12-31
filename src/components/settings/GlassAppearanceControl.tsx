@@ -1,15 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Slider,
-  SliderControl,
-  SliderLabel,
-  SliderThumb,
-  SliderTrack,
-  SliderValue,
-} from "@/components/ui/liqui/slider";
-import { Switch, SwitchLabel } from "@/components/ui/liqui/switch";
+import RangeSlider from "@/components/liquid-glass/controls/RangeSlider";
+import Switch from "@/components/liquid-glass/controls/Switch";
 import {
   clampGlassTint,
   GLASS_SOLID_KEY,
@@ -102,6 +95,10 @@ export default function GlassAppearanceControl() {
     }
   }
 
+  function commitTint() {
+    handleTintCommit(pendingTintRef.current ?? tint);
+  }
+
   function handleSolidChange(next: boolean) {
     setSolid(next);
     applySolid(next);
@@ -117,45 +114,35 @@ export default function GlassAppearanceControl() {
       aria-busy={!ready}
       className={`mt-5 space-y-5 ${ready ? "" : "invisible"}`}
     >
-      <div>
-        <Slider
+      <div
+        className="mt-3"
+        onPointerUpCapture={commitTint}
+        onKeyUpCapture={commitTint}
+        onBlurCapture={commitTint}
+      >
+        <RangeSlider
+          label="Glass clarity"
+          showValue={false}
           value={tint}
-          onValueChange={(next) => handleTintChange(Array.isArray(next) ? next[0] : next)}
-          onValueCommitted={(next) => handleTintCommit(Array.isArray(next) ? next[0] : next)}
+          onChange={handleTintChange}
           min={GLASS_TINT_MIN}
           max={GLASS_TINT_MAX}
           step={1}
-          thumbAlignment="edge"
-          className="mt-3"
-        >
-          <div className="flex items-baseline justify-between gap-4">
-            <SliderLabel>Glass clarity</SliderLabel>
-            <SliderValue>{(_, values) => toneLabel(values[0] ?? tint)}</SliderValue>
-          </div>
-          <SliderControl>
-            <SliderTrack>
-              <SliderThumb aria-label="Glass clarity" />
-            </SliderTrack>
-          </SliderControl>
-        </Slider>
+          color="#008765"
+        />
         <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
-          Slide toward Clear to see more of the backdrop, or Tinted for stronger contrast.
+          <span className="font-medium text-[var(--lq-text)]">{toneLabel(tint)}.</span> Slide toward
+          Clear to see more of the backdrop, or Tinted for stronger contrast.
         </p>
       </div>
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
-        <SwitchLabel>
-          <span>
-            Solid surfaces
-            <span className="mt-0.5 block text-sm font-normal text-muted dark:text-muted-dark">
-              Turn off transparency, blur and refraction for maximum contrast.
-            </span>
-          </span>
-          <Switch
-            checked={solid}
-            onCheckedChange={(checked) => handleSolidChange(Boolean(checked))}
-            aria-label="Solid surfaces"
-          />
-        </SwitchLabel>
+        <Switch
+          label="Solid surfaces"
+          description="Turn off transparency, blur and refraction for maximum contrast."
+          checked={solid}
+          onChange={handleSolidChange}
+          color="#008765"
+        />
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 export const metadata = { title: `Privacy — ${app.name}` };
 
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <AppHeader active="public" />
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <GlassSurface contentClassName="p-6 sm:p-8">
+        <AppCard contentClassName="p-6 sm:p-8">
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">A simple note about your data</h1>
 
           <p className="mt-5 text-base leading-relaxed text-muted dark:text-muted-dark">
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             terms. SaveLoop does not store those messages. Don&apos;t send passwords, bank details or
             sensitive financial information.
           </p>
-        </GlassSurface>
+        </AppCard>
 
         <div className="mt-6 flex justify-center">
           <Button href="/">Back to {app.name}</Button>

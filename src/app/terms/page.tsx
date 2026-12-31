@@ -3,7 +3,7 @@ import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 export const metadata = { title: `Terms — ${app.name}` };
 
@@ -13,7 +13,7 @@ export default function TermsPage() {
       <AppHeader active="public" />
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <GlassSurface contentClassName="p-6 sm:p-8">
+        <AppCard contentClassName="p-6 sm:p-8">
           <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
             A simple note about using {app.name}
           </h1>
@@ -76,7 +76,7 @@ export default function TermsPage() {
             availability is not guaranteed. We work to keep data safe and accurate, but cannot promise
             uninterrupted access or recovery without a backup.
           </p>
-        </GlassSurface>
+        </AppCard>
 
         <div className="mt-6 flex justify-center">
           <Button href="/">Back to {app.name}</Button>

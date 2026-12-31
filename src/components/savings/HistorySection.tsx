@@ -3,7 +3,7 @@
 import HistoryList from "@/components/savings/HistoryList";
 import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 export default function HistorySection() {
   const { challenge, entries } = useSavingsBootstrap();
@@ -17,10 +17,10 @@ export default function HistorySection() {
       </div>
 
       {entries.length === 0 ? (
-        <GlassSurface className="mt-6" contentClassName="p-6 text-center">
+        <AppCard className="mt-6" contentClassName="p-6 text-center">
           <p className="text-sm opacity-70">No savings recorded yet.</p>
           <Button href="/" className="mt-4">Go to the grid</Button>
-        </GlassSurface>
+        </AppCard>
       ) : (
         <div className="mt-4">
           <HistoryList challenge={challenge} entries={entries} />

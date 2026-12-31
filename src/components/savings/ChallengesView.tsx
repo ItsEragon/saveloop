@@ -13,7 +13,7 @@ import ProgressRing from "@/components/savings/ProgressRing";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 
 const STATUS_LABELS = {
@@ -70,12 +70,12 @@ export default function ChallengesView({ items, activeId = null }) {
       </section>
 
       {decorated.length === 0 ? (
-        <GlassSurface className="mt-6" contentClassName="p-6 text-center">
+        <AppCard className="mt-6" contentClassName="p-6 text-center">
           <p className="text-sm opacity-70">No challenges yet.</p>
           <Button href="/challenges/new" className="mt-4">
             Start a new challenge
           </Button>
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {GROUPS.map((group) => {
@@ -95,7 +95,7 @@ export default function ChallengesView({ items, activeId = null }) {
               {groupItems.map(({ challenge, summary, status, nextTemplate, canExtend, isActive }) => {
                 const locale = localeForCurrency(challenge.currency);
                 return (
-                  <GlassSurface
+                  <AppCard
                     key={challenge.id}
                     role="region"
                     aria-labelledby={`challenge-title-${challenge.id}`}
@@ -178,7 +178,7 @@ export default function ChallengesView({ items, activeId = null }) {
                         />
                       ) : null}
                     </div>
-                  </GlassSurface>
+                  </AppCard>
                 );
               })}
             </div>

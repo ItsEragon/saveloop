@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { AlertDialog, AlertDialogContent } from "@/components/ui/liqui/alert-dialog";
+import { GlassDialog, GlassDialogContent } from "@/components/liquid-glass/glass-dialog";
 
-export function useGlassDialog(onClose?: () => void) {
+/** Shared open state for conditionally mounted SaveLoop dialogs. */
+export function useAppDialog(onClose?: () => void) {
   const [open, setOpen] = useState(true);
   const handleOpenChange = useCallback((next: boolean) => setOpen(next), []);
   const handleOpenChangeComplete = useCallback(
@@ -20,7 +21,8 @@ export function useGlassDialog(onClose?: () => void) {
   };
 }
 
-export default function GlassAlertDialog({
+/** SaveLoop's alert dialog shell on the liquid-glass kit's GlassDialog. */
+export default function AppAlertDialog({
   open,
   onOpenChange,
   onOpenChangeComplete,
@@ -32,15 +34,13 @@ export default function GlassAlertDialog({
   children: ReactNode;
 }) {
   return (
-    <AlertDialog
+    <GlassDialog
+      alert
       open={open}
-      onOpenChange={(next, details) => {
-        if (!next && (details?.reason === "escape-key" || details?.reason === "outside-press")) return;
-        onOpenChange?.(next, details);
-      }}
+      onOpenChange={(next, details) => onOpenChange?.(next, details as { reason?: string })}
       onOpenChangeComplete={onOpenChangeComplete}
     >
-      <AlertDialogContent>{children}</AlertDialogContent>
-    </AlertDialog>
+      <GlassDialogContent>{children}</GlassDialogContent>
+    </GlassDialog>
   );
 }
