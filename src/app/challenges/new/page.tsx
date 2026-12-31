@@ -63,8 +63,7 @@ async function NewChallenge() {
         </GlassSurface>
       ) : null}
       <GlassSurface contentClassName="p-5 sm:p-6">
-        <p className="text-sm font-semibold text-jade dark:text-mint">New challenge</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Start another challenge
         </h1>
         <p className="mt-3 text-base leading-relaxed opacity-75">

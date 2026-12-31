@@ -227,7 +227,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
       />
 
       <div className="rounded-inset bg-jade/5 p-4 dark:bg-white/5">
-        <p className="text-sm font-semibold text-jade dark:text-mint">Preview</p>
+        <p className="text-sm font-semibold text-muted dark:text-muted-dark">Preview</p>
         {template ? (
           <>
             <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatMoney(targetMinor, currency)}</p>
