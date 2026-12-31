@@ -50,8 +50,8 @@ const glassButtonContentVariants = cva(
   {
     variants: {
       size: {
-        sm: 'gap-1.5 px-3.5 py-1.5 text-[13px]',
-        md: 'gap-[7px] px-[18px] py-[10px] text-[13px]',
+        sm: 'gap-1.5 px-3.5 py-1.5 text-[13px] leading-4',
+        md: 'gap-[7px] px-[18px] py-[10px] text-[13px] leading-4',
       },
     },
     defaultVariants: { size: 'md' },
@@ -93,8 +93,8 @@ const solidButtonVariants = cva(
         ),
       },
       size: {
-        sm: 'gap-1.5 px-3.5 py-1.5 text-[13px] leading-tight',
-        md: 'gap-[7px] px-[18px] py-[10px] text-[13px] leading-tight',
+        sm: 'gap-1.5 px-3.5 py-1.5 text-[13px] leading-4',
+        md: 'gap-[7px] px-[18px] py-[10px] text-[13px] leading-4',
       },
     },
     defaultVariants: { variant: 'accent', size: 'md' },

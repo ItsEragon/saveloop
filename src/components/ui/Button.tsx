@@ -37,8 +37,8 @@ type ButtonProps = NativeButtonProps | NativeLinkProps;
 const BUTTON_GLASS = { radius: 14, blur: 1, refraction: 45, bezel: 11 };
 const SOLID_HEIGHT = { sm: 28, md: 36 } as const;
 const GLASS_CONTENT = {
-  sm: "gap-1.5 px-3.5 py-1.5 text-[13px] leading-tight",
-  md: "gap-[7px] px-[18px] py-[10px] text-[13px] leading-tight",
+  sm: "gap-1.5 px-3.5 py-1.5 text-[13px] leading-4",
+  md: "gap-[7px] px-[18px] py-[10px] text-[13px] leading-4",
 } as const;
 
 function isLinkProps(props: ButtonProps): props is NativeLinkProps {
