@@ -59,7 +59,6 @@ export const config = {
   matcher: [
     "/",
     "/login",
-    "/pending",
     "/setup",
     "/history",
     "/challenges",

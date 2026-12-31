@@ -9,9 +9,6 @@ insert into auth.users (id) values
   ('40000000-0000-0000-0000-000000000002'),
   ('40000000-0000-0000-0000-000000000003');
 
-insert into public.beta_admissions (user_id) values
-  ('40000000-0000-0000-0000-000000000001'),
-  ('40000000-0000-0000-0000-000000000002');
 
 insert into public.challenges (
   id, user_id, name, template_key, template_version, currency, currency_exponent,
@@ -283,26 +280,17 @@ set local role authenticated;
 set local request.jwt.claim.sub = '40000000-0000-0000-0000-000000000003';
 
 do $$
+declare
+  created jsonb;
 begin
-  assert not public.is_admitted();
+  assert public.is_admitted();
   assert (select count(*) = 0 from public.profiles);
   assert (select count(*) = 0 from public.challenges);
   assert (select count(*) = 0 from public.savings_entries);
-  begin
-    perform public.create_initial_challenge('Nope', 'INR', 'Asia/Kolkata', current_date, 'nope');
-    raise exception 'Unexpected unapproved challenge creation';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.record_savings_entry('50000000-0000-0000-0000-000000000001', 3, 5);
-    raise exception 'Unexpected unapproved record';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.undo_savings_entry('50000000-0000-0000-0000-000000000001', gen_random_uuid(), 5);
-    raise exception 'Unexpected unapproved undo';
-  exception when insufficient_privilege then null;
-  end;
+  created := public.create_initial_challenge('Open signup', 'INR', 'Asia/Kolkata', current_date, 'open-signup');
+  assert created->>'name' = 'Open signup';
+  assert (select count(*) = 1 from public.profiles where id = auth.uid());
+  assert (select count(*) = 1 from public.challenges where user_id = auth.uid());
 end;
 $$;
 

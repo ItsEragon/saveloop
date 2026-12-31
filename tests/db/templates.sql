@@ -11,12 +11,6 @@ insert into auth.users (id) values
   ('b2000000-0000-0000-0000-000000000004'),
   ('b2000000-0000-0000-0000-000000000005'),
   ('b2000000-0000-0000-0000-000000000006');
-insert into public.beta_admissions (user_id) values
-  ('b2000000-0000-0000-0000-000000000001'),
-  ('b2000000-0000-0000-0000-000000000002'),
-  ('b2000000-0000-0000-0000-000000000003'),
-  ('b2000000-0000-0000-0000-000000000004'),
-  ('b2000000-0000-0000-0000-000000000005');
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'b2000000-0000-0000-0000-000000000001';
@@ -173,22 +167,15 @@ set local role authenticated;
 set local request.jwt.claim.sub = 'b2000000-0000-0000-0000-000000000006';
 
 do $$
+declare
+  result jsonb;
 begin
-  begin
-    perform public.create_challenge('No', 'INR', 'UTC', current_date, 'starter_30', 'initial');
-    raise exception 'Unexpected unapproved create';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.extend_challenge('b2000000-0000-0000-0000-000000000099', 0);
-    raise exception 'Unexpected unapproved extend';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.set_active_challenge('b2000000-0000-0000-0000-000000000099');
-    raise exception 'Unexpected unapproved active';
-  exception when insufficient_privilege then null;
-  end;
+  result := public.create_challenge('Open user', 'INR', 'UTC', current_date, 'starter_30', null);
+  assert result->>'id' is not null;
+  result := public.extend_challenge('b2000000-0000-0000-0000-000000000099', 0);
+  assert result->>'status' = 'not_found';
+  result := public.set_active_challenge('b2000000-0000-0000-0000-000000000099');
+  assert result->>'status' = 'not_found';
 end;
 $$;
 

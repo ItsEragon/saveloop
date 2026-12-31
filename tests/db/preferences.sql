@@ -8,9 +8,6 @@ insert into auth.users (id) values
   ('c6000000-0000-0000-0000-000000000001'),
   ('c6000000-0000-0000-0000-000000000002'),
   ('c6000000-0000-0000-0000-000000000003');
-insert into public.beta_admissions (user_id) values
-  ('c6000000-0000-0000-0000-000000000001'),
-  ('c6000000-0000-0000-0000-000000000002');
 
 set local role authenticated;
 set local request.jwt.claim.sub = 'c6000000-0000-0000-0000-000000000001';
@@ -76,17 +73,18 @@ begin
 end;
 $$;
 
--- Unapproved users are rejected.
+-- New authenticated users can set preferences without manual approval.
 set local role authenticated;
 set local request.jwt.claim.sub = 'c6000000-0000-0000-0000-000000000003';
 do $$
 begin
-  begin
-    perform public.update_profile_preferences('INR', 'Asia/Kolkata');
-    raise exception 'Expected not admitted rejection';
-  exception when sqlstate '42501' then null;
-  end;
-  assert not exists (select 1 from public.profiles where id = auth.uid());
+  perform public.update_profile_preferences('INR', 'Asia/Kolkata');
+  assert exists (
+    select 1 from public.profiles
+    where id = auth.uid()
+      and preferred_currency = 'INR'
+      and timezone = 'Asia/Kolkata'
+  );
 end;
 $$;
 

@@ -26,7 +26,6 @@ export async function GET(request) {
 
   const context = await getAuthContext();
   if (context.state === "anonymous") return textResponse("Unauthorized", 401);
-  if (context.state === "pending") return textResponse("Forbidden", 403);
   if (context.state !== "signed-in") return textResponse("Unavailable", 503);
 
   try {

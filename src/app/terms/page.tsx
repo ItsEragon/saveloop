@@ -37,10 +37,8 @@ export default function TermsPage() {
 
           <h2 className="mt-6 text-lg font-bold">Using your account</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
-            Sign-in uses Google. SaveLoop is currently an invite-only beta: new accounts need owner
-            approval before any data is accessible. Keep access to your Google account secure and use
-            your own account only. You are responsible for activity performed through your signed-in
-            session.
+            Sign-in uses Google. Keep access to your Google account secure and use your own account
+            only. You are responsible for activity performed through your signed-in session.
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Acceptable use</h2>

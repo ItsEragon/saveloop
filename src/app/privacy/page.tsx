@@ -40,9 +40,7 @@ export default function PrivacyPage() {
             download a JSON backup or request account deletion. Deleting your account starts a 30-day
             grace period: signing in again and choosing Keep my account cancels
             deletion. After 30 days your account, profile, challenges and saved entries are permanently
-            deleted, along with your admission row. Private audit rows keep only your random account ID
-            and the action taken. Signing out clears the session on this device but keeps your saved
-            records.
+            deleted. Signing out clears the session on this device but keeps your saved records.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Empty accounts with no challenge are removed after 6 months without signing in. If you delete

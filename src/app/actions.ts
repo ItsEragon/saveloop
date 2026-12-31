@@ -85,7 +85,7 @@ export async function createChallengeAction(previousState: ActionState | undefin
   }
 
   if (result.error) {
-    if ((result.error as RpcError).code === "42501") redirect("/pending");
+    if ((result.error as RpcError).code === "42501") redirect("/login");
     if ((result.error as RpcError).code === "54000") {
       return {
         ok: false,
@@ -152,7 +152,7 @@ export async function extendChallengeAction(previousState: ActionState | undefin
     };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -234,7 +234,7 @@ export async function acknowledgeMilestonesAction(previousState: ActionState | u
     return { ok: false, status: "error", message: "We could not save that milestone update. Try again." };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -271,7 +271,7 @@ export async function setChallengeArchivedAction(previousState: ActionState | un
     };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -337,7 +337,7 @@ export async function setActiveChallengeAction(previousState: ActionState | unde
     };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -384,7 +384,7 @@ export async function recordEntryAction(previousState: ActionState | undefined, 
   const elapsed = Math.round(performance.now() - startedAt);
   if (result.error) {
     console.info(`[timing] record rpc ${elapsed} ms (error ${(result.error as RpcError).code ?? (result.error as RpcError).status ?? "unknown"})`);
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -441,7 +441,7 @@ export async function resetChallengeAction(previousState: ActionState | undefine
     return { ok: false, status: "error", message: "We could not reach SaveLoop. Nothing was changed. Try again." };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501") redirect("/pending");
+    if ((result.error as RpcError).code === "42501") redirect("/login");
     return {
       ok: false,
       status: "error",
@@ -498,7 +498,7 @@ export async function undoEntryAction(previousState: ActionState | undefined, fo
   const elapsed = Math.round(performance.now() - startedAt);
   if (result.error) {
     console.info(`[timing] undo rpc ${elapsed} ms (error ${(result.error as RpcError).code ?? (result.error as RpcError).status ?? "unknown"})`);
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     return {
       ok: false,
       status: "error",

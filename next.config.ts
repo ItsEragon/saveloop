@@ -48,6 +48,7 @@ const nextConfig = {
       { source: "/app/setup", destination: "/setup", permanent: false },
       { source: "/app/history", destination: "/history", permanent: false },
       { source: "/app", destination: "/", permanent: false },
+      { source: "/pending", destination: "/", permanent: false },
     ];
   },
   turbopack: {

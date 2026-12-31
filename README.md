@@ -38,7 +38,7 @@ The development app callback is `http://localhost:3000/auth/callback`.
 Google's redirect URI will be the callback supplied by Supabase, typically
 `https://<project-ref>.supabase.co/auth/v1/callback`. Keep the Google client secret in Supabase only.
 
-## Local Google sign-in and beta approval
+## Local Google sign-in
 
 1. Use a development [Google web client](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
    with origin `http://localhost:3000` and the Supabase callback above. Enable Google
@@ -46,55 +46,21 @@ Google's redirect URI will be the callback supplied by Supabase, typically
 2. Run `npm run dev` on port 3000 and visit http://localhost:3000/login. Use the
    same browser and hostname throughout. Supabase pairs a temporary verifier cookie
    with a single-use code (PKCE). Restart sign-in if it expires.
-3. A first-time Google account creates a Supabase Auth user but is not authorized
-   yet. `/` redirects it to `/pending`, which shows its Supabase user ID and a
-   sign-out button. No private tables are readable by that account.
-4. The owner approves or revokes that user ID in the Supabase SQL Editor:
+3. Sign-up is open: any Google account creates a Supabase Auth user and is signed
+   in immediately. With no challenge yet, `/` sends the account to `/setup`.
+4. Reload keeps the session, and signing out returns to login. Opening `/` while
+   signed out requires authentication. Old `/pending` links redirect to `/`.
+5. RLS and ownership checks isolate every private row. To block an abusive account,
+   use Supabase Dashboard -> Authentication -> Users (ban or delete); no app-level
+   admission row is required.
 
-   ```sql
-   -- Approve after the first Google sign-in
-   insert into public.beta_admissions (user_id)
-   values ('<supabase-user-uuid>');
-
-   -- Revoke access without deleting saved records
-   update public.beta_admissions
-   set revoked_at = clock_timestamp()
-   where user_id = '<supabase-user-uuid>';
-
-   -- Restore access
-   update public.beta_admissions
-   set revoked_at = null
-   where user_id = '<supabase-user-uuid>';
-   ```
-
-   Copy the UUID from `/pending` or from **Authentication -> Users**. UUIDs are
-   identifiers, not secrets; never share passwords or tokens in chat.
-5. After approval, refreshing `/pending` opens `/` without another Google
-   sign-in. Reload keeps the session, and signing out returns to login. Opening
-   `/` while signed out requires authentication.
-6. Revocation hides all application rows immediately through RLS. The next `/`
-   request returns the account to `/pending`; its Supabase Auth session remains
-   valid until sign-out or expiry.
-
-If sign-out feels slow, compare the development terminal's `[auth]` duration
-with the total POST time for the current page. The former measures the server's Supabase
-sign-out step. The latter includes Next.js preparing the login page.
 Keep the session check behind `await io()` inside Suspense so Supabase checks
-expiry at request time, outside prerendering.
-
-Local verification included a real Google sign-in and sign-out. In one run,
-the owner reported 8 ms for the sign-in action and 248 ms for the sign-out
-action. These timings exclude the interactive Google flow. Isolated browser
-tests with simulated Auth and admission responses cover pending, approved,
-revoked, unavailable and signed-out routes. No email allowlist is used; approval
-is stored in PostgreSQL (ADR-045).
-
-Authenticated routes are controlled by the explicit `SAVELOOP_AUTH_ENABLED=true`
-flag, not `NODE_ENV`. Without it (or without `SAVELOOP_APP_ORIGIN`), production
-serves the welcome page and protected routes redirect to `/`. Supabase can still
-create Auth users; only database admission and RLS authorize application records.
-OAuth redirects use the configured `SAVELOOP_APP_ORIGIN`; request host headers are
-never used to build redirect destinations (ADR-048).
+expiry at request time, outside prerendering. Authenticated routes are controlled
+by the explicit `SAVELOOP_AUTH_ENABLED=true` flag, not `NODE_ENV`. Without it
+(or without `SAVELOOP_APP_ORIGIN`), production serves the welcome page and
+protected routes redirect to `/`. OAuth redirects use the configured
+`SAVELOOP_APP_ORIGIN`; request host headers are never used to build redirect
+destinations (ADR-048).
 
 ## Architecture
 
@@ -107,9 +73,8 @@ and a shared footer; mutations refresh that cache through `router.refresh()`.
 Under `src/lib/supabase`, import createClient from client.ts for browser use or
 await createClient from server.ts inside a cookie-writable Server Action or
 Route Handler. Configuration is checked only when creating a client.
-Proxy refreshes cookies. Protected pages verify the user with Supabase Auth and
-call the security-invoker `public.is_admitted()` function. Database RLS enforces
-which rows each authenticated user can access.
+Proxy refreshes cookies. Protected pages verify the user with Supabase Auth. Database RLS enforces which
+rows each authenticated user can access; ownership checks use `auth.uid()`.
 
 See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) and the [persistent tabs & caching case study](docs/CASE-STUDY-persistent-tabs-and-caching.md).
 
@@ -176,7 +141,7 @@ role and cascade checks. The history query used its composite index. The
 five-row challenge fixture used a sequential scan. These plans describe only
 the local fixture.
 
-### Phase 1.5 beta admission and read-only RLS
+### Phase 1.5 beta admission and read-only RLS (superseded by open signup, ADR-096)
 
 The [admission migration](supabase/migrations/20261228000200_beta_admission_rls.sql)
 adds the following:
@@ -263,23 +228,23 @@ The authenticated app now has four main routes:
 | Route | Behaviour |
 | --- | --- |
 | `/setup` | First-login form for name, currency (INR/USD/EUR/GBP), start date (defaults to today in the selected time zone, refreshes across midnight while open; past dates are disabled and rejected server-side) and searchable time zone. Previews the target (`₹66,795` equivalent) before creating the standard 365-slot challenge via `create_initial_challenge`. |
-| `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (progress ring, milestone track, next milestone, streak stats, saved/target/remaining and status), filterable slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**. Account email/sign-out live in the avatar menu and time zone in the challenge header. Redirects to `/setup` when no active challenge exists; anonymous visitors redirect to `/login`; pending accounts redirect to `/pending`. When zero entries exist, an action deletes the empty challenge. |
+| `/` | Authenticated home when `SAVELOOP_AUTH_ENABLED=true` (public welcome when disabled). Dashboard summary (progress ring, milestone track, next milestone, streak stats, saved/target/remaining and status), filterable slot grid, confirmation dialogs for **Mark as saved** and **Undo saving**. Account email/sign-out live in the avatar menu and time zone in the challenge header. Redirects to `/setup` when no active challenge exists; anonymous visitors redirect to `/login`. When zero entries exist, an action deletes the empty challenge. |
 | `/history` | Newest-first saved entries with exact-entry undo and a calm empty state. |
 | `/reports` | Insights derived from canonical entries: custom glass progress chart with `7D / 15D / 1M / 3M / 6M / All` range, linear pace comparison, calendar period report (`Day / Week / Month / Quarter / Year`) with previous/next navigation, and authenticated CSV export at `/reports/export`. |
 
-Old `/app`, `/app/setup` and `/app/history` URLs redirect to `/`, `/setup` and
-`/history`. Server Components read through the cookie-scoped Supabase client, so RLS
-applies. Create/reset Server Actions in `src/app/actions.js` validate hidden form
-fields, check session and admission, call the Phase 1.6 RPCs and revalidate `/`
+Old `/app`, `/app/setup`, `/app/history` and `/pending` URLs redirect to `/`,
+`/setup`, `/history` and `/`. Server Components read through the cookie-scoped Supabase client, so RLS
+applies. Create/reset Server Actions in `src/app/actions.ts` validate hidden form
+fields, check the session, call the Phase 1.6 RPCs and revalidate `/`
 plus `/history` and `/reports`; record/undo call `createActionClient()` and rely on the
-security-definer savings RPCs for session, admission and ownership checks (42501/401
-redirects to `/pending`, which sends anonymous sessions to `/login`). No UI state
+security-definer savings RPCs for session and ownership checks (42501/401 redirects
+to `/login`). No UI state
 reports a save until the database response arrives. Record/undo revalidation is scheduled
 after the response (`after()`), the dialog closes on the confirmed write, and the client
 calls `router.refresh()` in the background to reload server data; lightweight `[timing]`
-logs report RPC, auth/admission and query durations. Page auth and admission checks run in
-parallel, and dashboard/history load challenge plus entries in one embedded query
-(ADR-052). The client only handles grid filters, dialogs, form state and pending labels.
+logs report RPC, auth and query durations. Dashboard/history load challenge plus
+entries in one embedded query
+(ADR-052). The client only handles grid filters, dialogs, form state and loading labels.
 
 Forms use Liqui `Form`/`Field`/`Fieldset`/`Input` primitives: labels, descriptions, errors and focus/invalid rings live on glass field surfaces; inputs use 16px text on mobile (preventing iOS zoom) and 13px from `sm`. The Currency and Time zone fields use the reusable searchable combobox (`SearchableSelect`) with city, region, GMT-offset and alias matching; Start date uses `DatePicker` with keyboard navigation, disabled past days, hidden `YYYY-MM-DD` submission and midnight rollover. `validateChallengeSetup` rejects a past start date server-side.
 Currency formatting uses deterministic locales per supported currency to avoid

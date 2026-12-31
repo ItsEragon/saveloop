@@ -23,7 +23,7 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   assert.match(authScreen, /<TemplateBadge /);
   assert.match(authScreen, /<PublicFooterLinks /);
   assert.doesNotMatch(authScreen, /AppFooter/);
-  assert.match(authScreen, /<CopyIdButton /);
+  assert.doesNotMatch(authScreen, /Approval needed|CopyIdButton/);
   assert.match(authScreen, /7 \/ 30 saved/);
   assert.match(authScreen, /A manual tracker for money/);
   assert.doesNotMatch(authScreen, /A small first win/);

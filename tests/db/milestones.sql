@@ -8,9 +8,6 @@ insert into auth.users (id) values
   ('c3000000-0000-0000-0000-000000000001'),
   ('c3000000-0000-0000-0000-000000000002'),
   ('c3000000-0000-0000-0000-000000000003');
-insert into public.beta_admissions (user_id) values
-  ('c3000000-0000-0000-0000-000000000001'),
-  ('c3000000-0000-0000-0000-000000000002');
 
 insert into public.challenges (
   id, user_id, name, template_key, template_version, currency, currency_exponent,
@@ -89,15 +86,14 @@ $$;
 set local request.jwt.claim.sub = 'c3000000-0000-0000-0000-000000000003';
 
 do $$
+declare
+  result jsonb;
 begin
-  begin
-    perform public.acknowledge_milestones(
-      'd3000000-0000-0000-0000-000000000001',
-      array['first_entry']
-    );
-    raise exception 'Unexpected unapproved acknowledgement';
-  exception when insufficient_privilege then null;
-  end;
+  result := public.acknowledge_milestones(
+    'd3000000-0000-0000-0000-000000000001',
+    array['first_entry']
+  );
+  assert result->>'status' = 'not_found';
 end;
 $$;
 

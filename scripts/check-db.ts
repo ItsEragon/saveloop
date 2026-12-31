@@ -89,7 +89,6 @@ async function testConcurrency() {
   const challenge = "70000000-0000-0000-0000-000000000001";
   sql(db, `
     insert into auth.users (id) values ('${user}');
-    insert into public.beta_admissions (user_id) values ('${user}');
     insert into public.challenges (
       id, user_id, name, template_key, template_version, currency, currency_exponent,
       timezone, start_date, end_date, minimum_amount_minor, increment_minor,

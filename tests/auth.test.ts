@@ -1,19 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admissionState, finishSignIn } from "../src/lib/auth/policy.js";
-
-test("maps database admission results safely", () => {
-  assert.equal(admissionState({ data: true, error: null }), "signed-in");
-  assert.equal(admissionState({ data: false, error: null }), "pending");
-  for (const result of [
-    undefined,
-    { data: true, error: new Error("offline") },
-    { data: null },
-    { data: "true" },
-  ]) {
-    assert.equal(admissionState(result), "unavailable");
-  }
-});
+import { finishSignIn } from "../src/lib/auth/policy.js";
 
 test("rejects cancelled, missing and ambiguous callbacks before exchange", async () => {
   for (const query of [
@@ -62,7 +49,7 @@ test("single-use callback ignores external next and handles replay", async () =>
   assert.equal(await finishSignIn(params, auth), "/login?error=callback");
 });
 
-test("callback leaves admission to the database and does not sign out", async () => {
+test("callback accepts any verified session without signing out", async () => {
   let signedOut = false;
   const path = await finishSignIn(new URLSearchParams("code=once"), {
     async exchangeCodeForSession(code) {

@@ -1,12 +1,3 @@
-export type AdmissionState = "signed-in" | "pending" | "unavailable";
-
-export function admissionState(
-  result: { data?: unknown; error?: unknown } | null | undefined,
-): AdmissionState {
-  if (result?.error || typeof result?.data !== "boolean") return "unavailable";
-  return result.data ? "signed-in" : "pending";
-}
-
 interface SignInAuth {
   exchangeCodeForSession(code: string): Promise<{
     data?: { session?: unknown; user?: unknown } | null;

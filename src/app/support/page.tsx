@@ -25,8 +25,8 @@ const faqs = [
     "In Account settings choose Delete account. You get a 30-day grace period: sign in again and choose Keep my account to cancel. After 30 days the account and data are permanently deleted. Download a backup first if you may want to restore it later.",
   ],
   [
-    "Why do I see “Approval needed”?",
-    "SaveLoop is in a private beta. After signing in with Google, send the account ID shown on that page to the owner through Telegram, then check the page again.",
+    "How do I sign in?",
+    "Choose Continue with Google on the sign-in page. Your SaveLoop account is created automatically and your data stays private to that Google account.",
   ],
   [
     "Who can see my entries?",

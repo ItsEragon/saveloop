@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { app } from "@/config/app";
 import BrandLogo from "@/components/ui/BrandLogo";
-import CopyIdButton from "@/components/ui/CopyIdButton";
 import GlassSurface from "@/components/ui/GlassSurface";
 import PublicFooterLinks from "@/components/ui/PublicFooterLinks";
 import TemplateBadge from "@/components/ui/TemplateBadge";
@@ -18,28 +16,21 @@ const messages = {
   scheduled: "Your account is scheduled for deletion in 30 days. Sign in again before then and choose Keep my account to cancel.",
 };
 
-const linkClass =
-  "rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint";
-
 interface AuthScreenProps {
   signedIn?: boolean;
-  pendingUserId?: string | null;
   error?: string | null;
 }
 
-export default function AuthScreen({ signedIn = false, pendingUserId, error }: AuthScreenProps) {
-  const pending = Boolean(pendingUserId);
+export default function AuthScreen({ signedIn = false, error }: AuthScreenProps) {
   const errorKey = typeof error === "string" ? error : "";
   const message = errorKey && Object.hasOwn(messages, errorKey)
     ? messages[errorKey as keyof typeof messages]
     : null;
-  const signOutStep = signedIn || pending || error === "logout";
-  const showWelcome = !pending && !signedIn && !error;
-  const title = pending
-    ? "Approval needed"
-    : signedIn || error === "logout"
-      ? "Your account"
-      : `Sign in to ${app.name}`;
+  const signOutStep = signedIn || error === "logout";
+  const showWelcome = !signedIn && !error;
+  const title = signedIn || error === "logout"
+    ? "Your account"
+    : `Sign in to ${app.name}`;
 
   return (
     <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
@@ -48,24 +39,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }: A
         <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mt-6 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
 
-        {pending ? (
-          <>
-            <p className="mt-4 text-balance leading-relaxed">
-              Your Google account is signed in, but it hasn&apos;t been approved for {app.name} yet.
-            </p>
-            <p className="mt-4 text-sm leading-relaxed">
-              Send this account ID to the owner through{" "}
-              <Link href="/support" className={linkClass}>
-                Support
-              </Link>
-              , then check this page again.
-            </p>
-            <code className="mt-3 block break-all rounded-inset bg-white/80 p-3 text-sm font-semibold text-deep-teal dark:bg-white/10 dark:text-white">
-              {pendingUserId}
-            </code>
-            <CopyIdButton value={pendingUserId} />
-          </>
-        ) : message ? (
+        {message ? (
           <p role="alert" className="mt-4 rounded-inset bg-gold/15 p-4 text-sm">{message}</p>
         ) : signedIn ? (
           <p className="mt-3 text-balance leading-relaxed">

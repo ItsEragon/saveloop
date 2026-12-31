@@ -18,7 +18,6 @@ function SectionsFallback() {
 async function SectionsShell({ children }: { children: ReactNode }) {
   const context = await getAuthContext();
   if (context.state === "anonymous") return <SectionsRedirect href="/login" />;
-  if (context.state === "pending") return <SectionsRedirect href="/pending" />;
   if (context.state !== "signed-in") {
     return <SectionsRedirect href={`/login?error=${context.state}`} />;
   }

@@ -9,9 +9,6 @@ insert into auth.users (id) values
   ('80000000-0000-0000-0000-000000000002'),
   ('80000000-0000-0000-0000-000000000003');
 
-insert into public.beta_admissions (user_id) values
-  ('80000000-0000-0000-0000-000000000001'),
-  ('80000000-0000-0000-0000-000000000002');
 
 insert into public.challenges (
   id, user_id, name, template_key, template_version, currency, currency_exponent,
@@ -112,12 +109,12 @@ $$;
 set local request.jwt.claim.sub = '80000000-0000-0000-0000-000000000003';
 
 do $$
+declare
+  result jsonb;
 begin
-  begin
-    perform public.reset_empty_initial_challenge('90000000-0000-0000-0000-000000000004', 0);
-    raise exception 'Unexpected unapproved reset';
-  exception when insufficient_privilege then null;
-  end;
+  result := public.reset_empty_initial_challenge('90000000-0000-0000-0000-000000000004', 0);
+  assert result->>'status' = 'reset';
+  assert not exists (select 1 from public.challenges where id = '90000000-0000-0000-0000-000000000004');
 end;
 $$;
 
@@ -140,7 +137,7 @@ do $$
 declare
   fn constant text := 'public.reset_empty_initial_challenge(uuid,bigint)';
 begin
-  assert exists (select 1 from public.challenges where id = '90000000-0000-0000-0000-000000000004');
+  assert not exists (select 1 from public.challenges where id = '90000000-0000-0000-0000-000000000004');
   assert exists (select 1 from public.challenges where id = '90000000-0000-0000-0000-000000000002');
   assert (select count(*) = 1 from public.savings_entries where challenge_id = '90000000-0000-0000-0000-000000000002');
   assert (select prosecdef from pg_proc where oid = to_regprocedure(fn));

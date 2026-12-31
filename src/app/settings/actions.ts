@@ -10,7 +10,7 @@ import type { ActionState } from "@/lib/types";
 type RpcError = { code?: string; status?: number };
 
 function rpcFailureMessage(error: RpcError | null | undefined, fallback: string): string {
-  if (error?.code === "42501" || error?.status === 401) redirect("/pending");
+  if (error?.code === "42501" || error?.status === 401) redirect("/login");
   if (error?.code === "22023" || error?.code === "22P02") {
     return "This backup file contains invalid data. Nothing was changed.";
   }
@@ -127,7 +127,7 @@ export async function updateDisplayNameAction(previousState: ActionState | undef
     };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     if ((result.error as RpcError).code === "22023" || (result.error as RpcError).code === "22P02") {
       return { ok: false, status: "invalid", message: "Use 80 characters or fewer for your display name." };
     }
@@ -177,7 +177,7 @@ export async function updatePreferencesAction(previousState: ActionState | undef
     };
   }
   if (result.error) {
-    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/pending");
+    if ((result.error as RpcError).code === "42501" || (result.error as RpcError).status === 401) redirect("/login");
     if ((result.error as RpcError).code === "22023" || (result.error as RpcError).code === "22P02") {
       return { ok: false, status: "error", message: "Choose a supported currency and time zone." };
     }
