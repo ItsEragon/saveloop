@@ -2,7 +2,7 @@
 
 import { useId, useState, useSyncExternalStore } from "react";
 import Button from "@/components/ui/Button";
-import { AppDialogClose, AppDialogFooter } from "@/components/ui/AppDialog";
+import { AppDialogClose, AppDialogFooter, DIALOG_SURFACE_OPTICS } from "@/components/ui/AppDialog";
 import GlassDateReel from "@/components/liquid-glass/glass-date-reel";
 import {
   GlassDialog,
@@ -97,7 +97,7 @@ export default function GlassDateReelField({
       ) : null}
 
       <GlassDialog open={open} onOpenChange={setOpen}>
-        <GlassDialogContent className="rounded-[24px]!">
+        <GlassDialogContent className="rounded-[24px]!" optics={DIALOG_SURFACE_OPTICS}>
           <GlassDialogTitle>{label}</GlassDialogTitle>
           <div className="flex min-w-0 justify-center overflow-x-auto py-1">
             {mounted ? (

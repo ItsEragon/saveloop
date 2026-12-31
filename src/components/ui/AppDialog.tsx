@@ -9,6 +9,9 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 import { cn } from "@/lib/utils";
 
+/** Dialog panes are containers: pressing empty pane space must not light the glass. */
+export const DIALOG_SURFACE_OPTICS = { pointerLight: false, cursorLight: false };
+
 /** Shared open state for conditionally mounted SaveLoop dialogs. */
 export function useAppDialog(onClose?: () => void) {
   const [open, setOpen] = useState(true);
@@ -82,7 +85,9 @@ export default function AppAlertDialog({
       onOpenChange={(next, details) => onOpenChange?.(next, details as { reason?: string })}
       onOpenChangeComplete={onOpenChangeComplete}
     >
-      <GlassDialogContent className="rounded-[24px]!">{children}</GlassDialogContent>
+      <GlassDialogContent className="rounded-[24px]!" optics={DIALOG_SURFACE_OPTICS}>
+        {children}
+      </GlassDialogContent>
     </GlassDialog>
   );
 }

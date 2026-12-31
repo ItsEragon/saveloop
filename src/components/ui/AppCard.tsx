@@ -4,6 +4,9 @@ import type { HTMLAttributes, ReactNode } from "react";
 import GlassCard, { type GlassCardProps } from "@/components/liquid-glass/glass-card";
 import { cn } from "@/lib/utils";
 
+/** Cards are containers, not controls: a click on empty card space must not light the glass. */
+const CARD_SURFACE_OPTICS = { pointerLight: false, cursorLight: false };
+
 /** Legacy LiquiGlass tuning props kept so existing call sites compile while cards migrate to GlassCard. */
 type LegacyGlassProps = {
   blur?: number;
@@ -40,6 +43,8 @@ export default function AppCard({
   radius: _radius,
   glass: _glass,
   tint: _tint,
+  surface,
+  optics,
   ...rest
 }: AppCardProps) {
   void _blur;
@@ -53,7 +58,12 @@ export default function AppCard({
   void _glass;
   void _tint;
   return (
-    <GlassCard {...rest} className={cn("relative rounded-surface", className)}>
+    <GlassCard
+      {...rest}
+      surface={surface ?? "frosted"}
+      optics={{ ...CARD_SURFACE_OPTICS, ...optics }}
+      className={cn("relative rounded-surface", className)}
+    >
       <div className={contentClassName}>{children}</div>
     </GlassCard>
   );
