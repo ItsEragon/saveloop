@@ -142,8 +142,7 @@ export default function DashboardView() {
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div className="min-w-0 flex-1 basis-64">
-            <p className="text-sm font-semibold text-red-700 dark:text-red-300">Scheduled deletion</p>
-            <h2 id="deletion-notice-heading" className="mt-1 text-base font-bold">
+            <h2 id="deletion-notice-heading" className="text-base font-bold">
               Account scheduled for deletion
             </h2>
             <p className="mt-1 text-sm leading-relaxed opacity-75">
@@ -167,8 +166,7 @@ export default function DashboardView() {
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div className="min-w-0 flex-1 basis-64">
-            <p className="text-sm font-semibold text-jade dark:text-mint">Scheduled challenge started</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <TemplateBadge templateKey={startedScheduled.template_key} />
               <h2 id="scheduled-started-heading" className="text-base font-bold">
                 {startedScheduled.name} is ready

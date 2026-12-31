@@ -56,8 +56,7 @@ async function Setup() {
             className="mb-5"
             contentClassName="p-5 sm:p-6"
           >
-            <p className="text-sm font-semibold text-red-700 dark:text-red-300">Scheduled deletion</p>
-            <h2 id="deletion-setup-heading" className="mt-1 text-xl font-bold tracking-tight">
+            <h2 id="deletion-setup-heading" className="text-xl font-bold tracking-tight">
               Account scheduled for deletion
             </h2>
             <p className="mt-2 text-sm leading-relaxed opacity-75">

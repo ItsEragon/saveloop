@@ -17,8 +17,7 @@ export default function CompletionSummaryCard({ challenge, entries, summary, tod
       className="card-enter mt-6"
       contentClassName="p-5 sm:p-6"
     >
-      <p className="text-sm font-semibold text-jade dark:text-mint">Challenge completed</p>
-      <h2 id="completion-heading" className="mt-1 text-2xl font-bold tracking-tight">
+      <h2 id="completion-heading" className="text-2xl font-bold tracking-tight">
         Every slot is saved
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">

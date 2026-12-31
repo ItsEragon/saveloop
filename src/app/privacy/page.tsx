@@ -14,8 +14,7 @@ export default function PrivacyPage() {
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-5xl">
         <GlassSurface contentClassName="p-6 sm:p-8">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Privacy &amp; manual tracker</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">A simple note about your data</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">A simple note about your data</h1>
 
           <p className="mt-5 text-base leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is a manual tracker. It does not connect to your bank, hold money or move funds.

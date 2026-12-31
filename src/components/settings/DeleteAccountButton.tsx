@@ -24,7 +24,6 @@ function DeleteAccountDialog({ onClose }) {
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <p className="mb-1.5 text-[13px] font-semibold text-red-700 dark:text-red-300">Account deletion</p>
       <AlertDialogTitle>Delete your account?</AlertDialogTitle>
       <AlertDialogDescription>
         Your data is not deleted immediately. You have 30 days to sign in again and choose{" "}

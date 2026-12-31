@@ -14,8 +14,7 @@ export default function TermsPage() {
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-5xl">
         <GlassSurface contentClassName="p-6 sm:p-8">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Terms</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             A simple note about using {app.name}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted dark:text-muted-dark">

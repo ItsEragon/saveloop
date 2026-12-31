@@ -45,15 +45,14 @@ export default function SupportPage() {
       <main className="flex-1 px-4 pb-10 pt-2 sm:px-6">
       <div className="mx-auto w-full max-w-5xl">
         <GlassSurface contentClassName="p-6 sm:p-8">
-          <p className="text-sm font-semibold text-jade dark:text-mint">Support</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">How can we help?</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">How can we help?</h1>
           <p className="mt-4 text-base leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is a small manual savings tracker. If something is unclear, or you want to report
             a problem or share an idea, message the owner on Telegram.
           </p>
 
           <div className="mt-5 rounded-inset bg-jade/5 p-4 dark:bg-white/5">
-            <p className="text-sm font-semibold text-jade dark:text-mint">Talk to the owner</p>
+            <p className="text-sm font-bold">Talk to the owner</p>
             <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
               Telegram is where support happens for now. It opens in the Telegram app or website.
             </p>

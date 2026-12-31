@@ -42,7 +42,7 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
         <div className="min-w-0 flex-1 lg:pl-2">
           {next ? (
             <p>
-              <span className="text-xs font-semibold text-jade dark:text-mint">Next milestone</span>
+              <span className="text-xs font-semibold text-muted dark:text-muted-dark">Next milestone</span>
               <span className="mt-0.5 block text-base font-bold">{next.title}</span>
               <span className="mt-0.5 block text-sm leading-relaxed text-muted dark:text-muted-dark">
                 {next.description}
