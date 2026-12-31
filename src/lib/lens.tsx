@@ -426,6 +426,13 @@ export interface LensFilterProps {
   /** Chromatic aberration, 0–1. See `LensOptics.dispersion`. */
   dispersion?: number;
   scaleRef?: React.Ref<LensScale>;
+  /** Optional filter region, for lenses whose source extends past their box. */
+  region?: {
+    x: string | number;
+    y: string | number;
+    width: string | number;
+    height: string | number;
+  };
 }
 
 /** Multiple of the scale each displacement pass runs at, red-green-blue. */
@@ -469,6 +476,7 @@ export function LensFilter({
   specularSaturation,
   dispersion = 0,
   scaleRef,
+  region,
 }: LensFilterProps) {
   const passes = React.useRef<(SVGFEDisplacementMapElement | null)[]>([]);
   const spread = passSpread(dispersion);
@@ -503,7 +511,14 @@ export function LensFilter({
   return (
     <svg aria-hidden className="pointer-events-none absolute size-0" focusable="false">
       <defs>
-        <filter id={id} colorInterpolationFilters="sRGB">
+        <filter
+          id={id}
+          colorInterpolationFilters="sRGB"
+          x={region?.x}
+          y={region?.y}
+          width={region?.width}
+          height={region?.height}
+        >
           <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="softened" />
           <feImage href={maps.displacement} x={0} y={0} width={width} height={height} result="map" />
           {dispersion > 0 ? (

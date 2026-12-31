@@ -30,6 +30,7 @@
   --lq-control: rgba(255, 255, 255, 0.8);
   --lq-control-rim: rgba(24, 35, 34, 0.18);
   --lq-accent: #008765;
+  --lq-track-solid: #d9dfdd;
   --system-red: #ff383c;
   --danger-glass-hi: var(--system-red);
   --danger-glass-lo: color-mix(in srgb, var(--system-red) 24%, #1a0203);
@@ -505,6 +506,7 @@ html[data-glass-solid="true"] .appearance-panel {
     --lq-control: rgba(255, 255, 255, 0.14);
     --lq-control-rim: rgba(255, 255, 255, 0.22);
     --lq-accent: #42e5af;
+    --lq-track-solid: #1e2a2b;
     --system-red: #ff4245;
     --danger-glass-hi: var(--system-red);
     --danger-glass-lo: color-mix(in srgb, var(--system-red) 30%, #1a0203);
@@ -529,4 +531,42 @@ html[data-glass-solid="true"] .appearance-panel {
     background:
       radial-gradient(60% 50% at 50% 0%, rgba(66, 229, 175, 0.12), rgba(0, 135, 101, 0.04) 40%, transparent 72%);
   }
+}
+
+/* GlassTabs: soft native blur at rest, an explicit refracted copy of the row
+   while lifted so every browser renders the same lens. */
+.glass-tab-pill {
+  -webkit-backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
+  backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
+}
+
+.glass-tab-pill[data-lifted="true"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-tab-pill[data-lifted="true"] .glass-tab-lens {
+  opacity: 1;
+}
+
+.glass-tabs-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--lq-highlight);
+  opacity: calc(var(--bar-lift, 0) * 0.32);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-tab-lens {
+    display: none;
+  }
+}
+
+html[data-glass-solid="true"] .glass-tab-lens {
+  display: none;
 }

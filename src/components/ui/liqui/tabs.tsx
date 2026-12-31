@@ -93,7 +93,7 @@ export function TabsTab({ className, ...props }: BaseTabs.Tab.Props) {
         'rounded-[var(--lq-tab-r)] [corner-shape:var(--lq-tab-corner)] border-none bg-transparent px-3.5 py-[7px]',
         'font-[inherit] text-[13px] leading-tight font-medium whitespace-nowrap',
         'text-[var(--lq-text-dim)] outline-none transition-colors duration-150',
-        'hover:text-[var(--lq-text)] data-[active]:text-[var(--lq-text)]',
+        'hover:text-[var(--lq-text)] data-[active]:text-[var(--lq-text)] data-[scrub-over]:text-[var(--lq-text)]',
         'data-[orientation=vertical]:justify-start',
         'focus-visible:shadow-[inset_0_0_0_2px_var(--lq-accent)]',
         'data-[disabled]:cursor-not-allowed data-[disabled]:text-[var(--lq-text-dim)] data-[disabled]:opacity-45',
