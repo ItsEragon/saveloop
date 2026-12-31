@@ -11,9 +11,7 @@ export default function SetActiveChallengeButton({
   challengeId,
   label = "Set active",
   className = "",
-  compact = false,
   primary = false,
-  fill = false,
 }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(setActiveChallengeAction, initialState);
@@ -30,10 +28,8 @@ export default function SetActiveChallengeButton({
       <Button
         type="button"
         variant={primary ? "accent" : "glass"}
-        size={compact ? "sm" : "md"}
         disabled={isPending || state.ok}
         aria-busy={isPending}
-        className={fill ? "w-full sm:w-auto" : ""}
         onClick={() => formRef.current?.requestSubmit()}
       >
         {state.ok || isPending ? "Setting active..." : label}

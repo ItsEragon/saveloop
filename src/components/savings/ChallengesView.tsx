@@ -142,52 +142,26 @@ export default function ChallengesView({ items, activeId = null }) {
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <div
-                        className={
-                          canExtend
-                            ? "grid w-full grid-cols-1 gap-2 min-[375px]:grid-cols-2 sm:flex sm:w-auto"
-                            : "flex flex-wrap items-center gap-2"
-                        }
-                      >
-                        {isActive ? (
-                          <Button
-                            href="/"
-                            variant="accent"
-                            size={canExtend ? "sm" : "md"}
-                            className={canExtend ? "w-full sm:w-auto" : ""}
-                          >
-                            Open dashboard
-                          </Button>
-                        ) : (
-                          <SetActiveChallengeButton
-                            challengeId={challenge.id}
-                            className={canExtend ? "w-full sm:w-auto" : ""}
-                            compact={canExtend}
-                            primary
-                            fill={canExtend}
-                          />
-                        )}
-                        {canExtend ? (
-                          <ExtendChallengeButton
-                            challenge={challenge}
-                            nextTemplate={nextTemplate}
-                            className="w-full sm:w-auto"
-                            compact
-                          />
-                        ) : null}
-                      </div>
+                      {isActive ? (
+                        <Button href="/" variant="accent">
+                          Open dashboard
+                        </Button>
+                      ) : (
+                        <SetActiveChallengeButton challengeId={challenge.id} primary />
+                      )}
+                      {canExtend ? (
+                        <ExtendChallengeButton challenge={challenge} nextTemplate={nextTemplate} />
+                      ) : null}
                       {challenge.archived_at ? (
                         <ArchiveChallengeButton
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
                           archived
-                          quiet
                         />
                       ) : summary.completedSlots >= challenge.slot_count ? (
                         <ArchiveChallengeButton
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
-                          quiet
                         />
                       ) : null}
                       {summary.completedSlots === 0 ? (

@@ -63,22 +63,12 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
   );
 }
 
-export default function ExtendChallengeButton({
-  challenge,
-  nextTemplate,
-  className = "",
-  compact = false,
-}) {
+export default function ExtendChallengeButton({ challenge, nextTemplate, className = "" }) {
   const [open, setOpen] = useState(false);
   if (!nextTemplate) return null;
   return (
     <>
-      <Button
-        type="button"
-        size={compact ? "sm" : "md"}
-        className={className}
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" className={className} onClick={() => setOpen(true)}>
         Extend to {nextTemplate.shortLabel}
       </Button>
       {open ? (

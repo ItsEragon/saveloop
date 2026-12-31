@@ -11,7 +11,6 @@ export default function ArchiveChallengeButton({
   challengeId,
   expectedRevision,
   archived = false,
-  quiet = false,
 }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(setChallengeArchivedAction, initialState);
@@ -34,7 +33,6 @@ export default function ArchiveChallengeButton({
       <input type="hidden" name="archived" value={archived ? "true" : "false"} />
       <Button
         type="button"
-        size={quiet ? "sm" : "md"}
         disabled={isPending || state.ok}
         aria-busy={isPending}
         onClick={() => formRef.current?.requestSubmit()}

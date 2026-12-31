@@ -61,7 +61,6 @@ export default function ResetChallengeButton({
       <Button
         type="button"
         variant={quiet ? "glass" : "danger"}
-        size={quiet ? "sm" : "md"}
         onClick={() => setOpen(true)}
       >
         {triggerLabel}
