@@ -1,23 +1,11 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { isAuthEnabled } from "@/lib/auth/config";
+"use client";
+
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
-import { requirePageAccess } from "@/lib/auth/session";
-import {
-  loadActiveChallengeWithEntries,
-  loadChallenges,
-  loadMilestoneAcknowledgements,
-  loadProfile,
-} from "@/lib/savings/data";
 import { localeForCurrency } from "@/lib/savings/currency";
 import { challengeStatusCode, summarizeChallenge } from "@/lib/savings/calculations";
 import { findNewMilestones, summarizeMilestones } from "@/lib/savings/milestones";
 import { formatSavedDate, localDateInTimeZone } from "@/lib/savings/dates";
-import { formatAccountDate, getGreetingName, loadAccountDeletionStatus } from "@/lib/savings/account";
-import AppHeader from "@/components/savings/AppHeader";
-import AppFooter from "@/components/savings/AppFooter";
-import AppSkeleton from "@/components/savings/AppSkeleton";
-import LoadError from "@/components/savings/LoadError";
+import { formatAccountDate } from "@/lib/savings/account";
 import ChallengeSummaryCard from "@/components/savings/ChallengeSummaryCard";
 import CompletionSummaryCard from "@/components/savings/CompletionSummaryCard";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
@@ -26,10 +14,10 @@ import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
+import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
 import GlassSurface from "@/components/ui/GlassSurface";
 import TemplateBadge from "@/components/ui/TemplateBadge";
-import WelcomeScreen from "@/components/WelcomeScreen";
 
 const statusLabels = {
   active: "In progress",
@@ -39,40 +27,12 @@ const statusLabels = {
   archived: "Archived",
 };
 
-async function Dashboard() {
-  const { client, userId, userMetadata } = await requirePageAccess();
-  let challenge;
-  let entries;
-  let deletion;
-  let profile;
-  let challenges;
-  try {
-    const [loaded, deletionStatus, profileRow, challengeList] = await Promise.all([
-      loadActiveChallengeWithEntries(client, userId),
-      loadAccountDeletionStatus(client),
-      loadProfile(client, userId),
-      loadChallenges(client, userId),
-    ]);
-    challenge = loaded.challenge;
-    entries = loaded.entries;
-    deletion = deletionStatus;
-    profile = profileRow;
-    challenges = challengeList;
-  } catch {
-    return <LoadError retryHref="/" />;
-  }
-  if (!challenge) redirect("/setup");
-
-  let acknowledged;
-  try {
-    acknowledged = await loadMilestoneAcknowledgements(client, challenge.id);
-  } catch {
-    return <LoadError retryHref="/" />;
-  }
+export default function DashboardView() {
+  const { challenge, entries, deletion, challenges, acknowledged, greetingName } = useSavingsBootstrap();
+  const acknowledgedSet = new Set(acknowledged);
   const milestones = summarizeMilestones({ challenge, entries });
-  const newMilestones = findNewMilestones(milestones, acknowledged);
+  const newMilestones = findNewMilestones(milestones, acknowledgedSet);
 
-  const greetingName = getGreetingName({ displayName: profile?.display_name, userMetadata });
   const summary = summarizeChallenge(challenge, entries);
   const today = localDateInTimeZone(challenge.timezone);
   const statusCode = challengeStatusCode(challenge, today, summary.completedSlots);
@@ -195,7 +155,7 @@ async function Dashboard() {
         </GlassSurface>
       ) : null}
 
-      {showStartedPrompt ? (
+      {showStartedPrompt && startedScheduled ? (
         <GlassSurface
           role="region"
           aria-labelledby="scheduled-started-heading"
@@ -283,18 +243,5 @@ async function Dashboard() {
       ) : null}
 
     </main>
-  );
-}
-
-export default function Page() {
-  if (!isAuthEnabled()) return <WelcomeScreen />;
-  return (
-    <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
-      <AppHeader active="app" />
-      <Suspense fallback={<AppSkeleton width="wide" variant="dashboard" />}>
-        <Dashboard />
-      </Suspense>
-      <AppFooter width="wide" />
-    </div>
   );
 }

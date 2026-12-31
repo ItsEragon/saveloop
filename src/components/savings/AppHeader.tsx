@@ -2,21 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { app } from "@/config/app";
 import AccountMenu from "@/components/savings/AccountMenu";
+import { HeaderMobileTabs, HeaderNavLinks } from "@/components/savings/HeaderSections";
 import BrandLogo from "@/components/ui/BrandLogo";
-import Button from "@/components/ui/Button";
-import GlassTabs from "@/components/ui/GlassTabs";
 
-const sections = [
-  { key: "app", href: "/", label: "Dashboard" },
-  { key: "reports", href: "/reports", label: "Reports" },
-  { key: "history", href: "/history", label: "History" },
-];
-
-export default function AppHeader({ active }) {
-  const links = active === "setup" || active === "settings" || active === "challenges" || active === "public"
-    ? []
-    : sections.filter((section) => section.key !== active);
-
+export default function AppHeader({ active, autoActive = false }: { active?: string; autoActive?: boolean }) {
+  const resolved = active ?? "app";
   return (
     <header className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
       <div className="flex items-center justify-between gap-2 sm:gap-3">
@@ -31,41 +21,20 @@ export default function AppHeader({ active }) {
           />
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          {links.length ? (
-            <nav aria-label="Sections" className="hidden items-center gap-2 sm:flex sm:gap-3">
-              {links.map((section) => (
-                <Button key={section.key} href={section.href}>
-                  {section.label}
-                </Button>
-              ))}
-            </nav>
-          ) : null}
+          <HeaderNavLinks active={resolved} autoActive={autoActive} />
           <Suspense
-            fallback={(
+            fallback={
               <div
                 aria-hidden="true"
                 className="size-11 animate-pulse rounded-pill border border-deep-teal/10 bg-white/60 motion-reduce:animate-none dark:border-white/10 dark:bg-white/10"
               />
-            )}
+            }
           >
             <AccountMenu />
           </Suspense>
         </div>
       </div>
-      {links.length ? (
-        <div className="mt-3 sm:hidden">
-          <GlassTabs
-            value={sections.some((section) => section.key === active) ? active : "app"}
-            items={sections.map((section) => ({
-              value: section.key,
-              label: section.label,
-              href: section.href,
-            }))}
-            label="Sections"
-            linkScroll
-          />
-        </div>
-      ) : null}
+      <HeaderMobileTabs active={resolved} autoActive={autoActive} />
     </header>
   );
 }

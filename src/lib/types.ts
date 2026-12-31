@@ -74,3 +74,13 @@ export interface ActionState {
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
 }
+
+export interface SectionsBootstrapData {
+  greetingName: string;
+  challenge: Challenge;
+  entries: SavingsEntry[];
+  challenges: Challenge[];
+  deletion: { scheduled: boolean; purgeAfter: string | null };
+  acknowledged: string[];
+  updatedAt: number;
+}
