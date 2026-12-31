@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
@@ -70,10 +71,22 @@ const SlotCell = memo(function SlotCell({
 export default function SavingsGrid({ challenge, entries, canSave }: { challenge: Challenge; entries: SavingsEntry[]; canSave: boolean }) {
   const [filter, setFilter] = useState<GridFilter>("pending");
   const [selected, setSelected] = useState<SelectedSlot | null>(null);
+  const pathname = usePathname();
   const [notice, setNotice] = useState("");
   const [celebratingSlot, setCelebratingSlot] = useState<number | null>(null);
   const previousSlotsRef = useRef<Set<number> | null>(null);
   const handleNotice = useCallback((message: string) => setNotice(message), []);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setNotice(""));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const entryBySlot = useMemo(
     () => new Map(entries.map((entry) => [entry.slot_number, entry])),

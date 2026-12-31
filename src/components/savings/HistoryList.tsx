@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
@@ -9,10 +10,22 @@ import GlassSurface from "@/components/ui/GlassSurface";
 import UndoDialog from "./UndoDialog";
 
 export default function HistoryList({ challenge, entries }: { challenge: Challenge; entries: SavingsEntry[] }) {
+  const pathname = usePathname();
   const [selected, setSelected] = useState<{ entry: SavingsEntry; expectedRevision: number } | null>(null);
   const [notice, setNotice] = useState("");
   const handleNotice = useCallback((message) => setNotice(message), []);
   const locale = localeForCurrency(challenge.currency);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setNotice(""));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   function openUndo(entry: SavingsEntry) {
     setNotice("");
