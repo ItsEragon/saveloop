@@ -53,7 +53,7 @@ export default function DisplayNameForm({ initialName = "", googleName = "" }: {
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="accent" className="self-start" disabled={isPending} aria-busy={isPending}>
+      <Button type="submit" variant="glass" className="self-start" disabled={isPending} aria-busy={isPending}>
         {isPending ? "Saving..." : "Save name"}
       </Button>
     </Form>

@@ -80,6 +80,9 @@ function NativeButton({
   fullWidth,
   ...props
 }: NativeButtonProps) {
+  const { onClick, disabled, type } = props;
+  // Glass buttons render a div (role="button"), so they cannot submit natively.
+  const isGlassSubmit = variant === "glass" && type === "submit";
   return (
     <LiquiButton
       variant={variant}
@@ -96,6 +99,12 @@ function NativeButton({
         className,
       )}
       {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        if (isGlassSubmit && !disabled && !event.defaultPrevented) {
+          event.currentTarget.closest("form")?.requestSubmit();
+        }
+      }}
     >
       {children}
     </LiquiButton>

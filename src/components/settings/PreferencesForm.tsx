@@ -59,7 +59,7 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="accent" className="self-start" disabled={isPending} aria-busy={isPending}>
+      <Button type="submit" variant="glass" className="self-start" disabled={isPending} aria-busy={isPending}>
         {isPending ? "Saving..." : "Save defaults"}
       </Button>
     </Form>
