@@ -15,9 +15,14 @@ export default function NotFound() {
         <GlassSurface className="w-full max-w-md" contentClassName="p-8 text-center">
           <div
             aria-hidden="true"
-            className="mx-auto flex size-16 items-center justify-center rounded-inset border border-dashed border-deep-teal/25 bg-white/50 text-sm font-bold tabular-nums text-muted dark:border-white/25 dark:bg-white/5 dark:text-muted-dark"
+            className="mx-auto flex size-16 flex-col items-center justify-center rounded-inset bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
           >
-            404
+            <span className="text-[11px] font-semibold leading-none tabular-nums opacity-85">
+              404
+            </span>
+            <span className="mt-1 text-[11px] font-bold leading-none">
+              Not found
+            </span>
           </div>
           <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
             This page slipped through the loop.
