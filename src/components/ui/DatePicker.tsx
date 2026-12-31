@@ -28,7 +28,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const CONTROL_GLASS = { radius: radii.inset, blur: 1, refraction: 60, bezel: 12 };
 
 const triggerClass =
-  "flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-[6px] text-left text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[9px] sm:text-[13px] sm:leading-[18px]";
+  "flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-[10px] text-left text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[13px] sm:text-[13px] sm:leading-[18px]";
 
 function CalendarIcon() {
   return (
@@ -303,7 +303,7 @@ export default function DatePicker({
                 aria-label="Previous month"
                 disabled={!canGoPrevious}
                 onClick={() => changeMonth(-1)}
-                className="flex size-10 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="previous" />
               </button>
@@ -315,7 +315,7 @@ export default function DatePicker({
                 aria-label="Next month"
                 disabled={!canGoNext}
                 onClick={() => changeMonth(1)}
-                className="flex size-10 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="next" />
               </button>
@@ -357,7 +357,7 @@ export default function DatePicker({
                     tabIndex={cell.date === visibleFocusDate ? 0 : -1}
                     onClick={() => chooseDate(cell.date)}
                     onKeyDown={(event) => handleDayKeyDown(event, cell.date)}
-                    className={`flex h-10 w-full min-w-0 items-center justify-center rounded-pill text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
+                    className={`flex h-11 w-full min-w-0 items-center justify-center rounded-pill text-sm font-medium outline-none transition duration-150 ease-[var(--ease-ios)] focus-visible:ring-2 focus-visible:ring-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:focus-visible:ring-mint ${
                       selected
                         ? "bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
                         : `hover:bg-jade/10 dark:hover:bg-white/10 ${

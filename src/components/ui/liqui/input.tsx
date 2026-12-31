@@ -82,7 +82,7 @@ export function Input({ glass, className, inputClassName, start, end, ...props }
       <BaseInput
         {...props}
         className={cn(
-          'min-w-0 flex-1 border-none bg-transparent py-[6px] font-[inherit] text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[9px] sm:text-[13px] sm:leading-[18px]',
+          'min-w-0 flex-1 border-none bg-transparent py-[10px] font-[inherit] text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[13px] sm:text-[13px] sm:leading-[18px]',
           'placeholder:text-[var(--lq-text-dim)]',
           'data-[disabled]:cursor-not-allowed',
           inputClassName,

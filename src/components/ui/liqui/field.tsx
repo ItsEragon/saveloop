@@ -73,7 +73,7 @@ export function FieldControl({
       <BaseField.Control
         {...props}
         className={cn(
-          'block w-full border-none bg-transparent px-3 py-[6px] font-[inherit] text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[9px] sm:text-[13px] sm:leading-[18px]',
+          'block w-full border-none bg-transparent px-3 py-[10px] font-[inherit] text-base leading-6 text-[var(--lq-text)] outline-none sm:py-[13px] sm:text-[13px] sm:leading-[18px]',
           'placeholder:text-[var(--lq-text-dim)]',
           'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55',
           className,

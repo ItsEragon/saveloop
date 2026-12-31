@@ -146,7 +146,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
             return (
               <label
                 key={option.key}
-                className={`touch-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill border px-3 text-center text-[13px] font-semibold leading-4 transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
+                className={`touch-target relative flex h-11 cursor-pointer items-center justify-center rounded-pill border px-3 text-center text-[13px] font-semibold leading-4 transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
                   selected
                     ? "border-jade bg-jade/10 text-jade dark:border-mint dark:bg-mint/10 dark:text-mint"
                     : "border-deep-teal/15 bg-white hover:border-jade dark:border-white/15 dark:bg-white/5 dark:hover:border-mint"

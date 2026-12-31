@@ -51,7 +51,7 @@ const glassButtonContentVariants = cva(
     variants: {
       size: {
         sm: 'gap-1.5 px-3.5 py-1.5 text-[13px] leading-4',
-        md: 'gap-[7px] px-[18px] py-[10px] text-[13px] leading-4',
+        md: 'gap-[7px] px-[22px] py-[14px] text-[13px] leading-4',
       },
     },
     defaultVariants: { size: 'md' },
@@ -94,7 +94,7 @@ const solidButtonVariants = cva(
       },
       size: {
         sm: 'gap-1.5 px-3.5 py-1.5 text-[13px] leading-4',
-        md: 'gap-[7px] px-[18px] py-[10px] text-[13px] leading-4',
+        md: 'gap-[7px] px-[22px] py-[14px] text-[13px] leading-4',
       },
     },
     defaultVariants: { variant: 'accent', size: 'md' },
@@ -106,7 +106,7 @@ const solidButtonVariants = cva(
  * one to know where the corner turns into a capsule, which the kernel measures
  * for on the glass variant.
  */
-const SOLID_HEIGHT = { sm: 28, md: 36 } as const;
+const SOLID_HEIGHT = { sm: 28, md: 44 } as const;
 
 /**
  * Apple draws its Large (28) and Extra Large (36) buttons as capsules, and
@@ -115,7 +115,7 @@ const SOLID_HEIGHT = { sm: 28, md: 36 } as const;
  * a circle — which is also what Apple draws.
  */
 const BUTTON_GLASS = {
-  radius: 14,
+  radius: 22,
   blur: 1,
   refraction: 45,
   bezel: 11,
