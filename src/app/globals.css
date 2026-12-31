@@ -311,6 +311,28 @@ body {
   animation-duration: 0s;
 }
 
+/* The tab bar lives in the persistent layout, so it is not part of a
+   ViewTransition wrapper. Name it explicitly so the browser paints its
+   snapshot above content snapshots instead of letting faded data cross over
+   the fixed bar; the live bar resumes when the transition finishes. */
+.section-tab-bar {
+  view-transition-name: section-tab-bar;
+}
+
+::view-transition-group(section-tab-bar) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(section-tab-bar) {
+  display: none;
+}
+
+::view-transition-new(section-tab-bar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .calendar-slide-next,
   .calendar-slide-prev,
