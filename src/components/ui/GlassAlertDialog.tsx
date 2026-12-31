@@ -1,9 +1,24 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { AlertDialog, AlertDialogContent } from "@/components/ui/liqui/alert-dialog";
 
-export { useGlassDialog } from "@/components/ui/GlassDialog";
+export function useGlassDialog(onClose?: () => void) {
+  const [open, setOpen] = useState(true);
+  const handleOpenChange = useCallback((next: boolean) => setOpen(next), []);
+  const handleOpenChangeComplete = useCallback(
+    (next: boolean) => {
+      if (!next) onClose?.();
+    },
+    [onClose],
+  );
+  return {
+    open,
+    setOpen,
+    onOpenChange: handleOpenChange,
+    onOpenChangeComplete: handleOpenChangeComplete,
+  };
+}
 
 export default function GlassAlertDialog({
   open,

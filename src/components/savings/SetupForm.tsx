@@ -53,7 +53,18 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
   const [timezone, setTimezone] = useState(defaults.timezone);
   const [startDate, setStartDate] = useState(defaults.startDate);
   const [state, formAction, isPending] = useActionState(createChallengeAction, initialState);
-  const errors: Record<string, string> = state?.fieldErrors ?? {};
+  const [clearedErrors, setClearedErrors] = useState<ReadonlySet<string>>(new Set());
+  const errors: Record<string, string> = Object.fromEntries(
+    Object.entries(state?.fieldErrors ?? {}).filter(([key]) => !clearedErrors.has(key)),
+  );
+  function clearError(key: string) {
+    setClearedErrors((current) => {
+      if (current.has(key)) return current;
+      const next = new Set(current);
+      next.add(key);
+      return next;
+    });
+  }
   const template = getChallengeTemplate(templateKey);
   const targetMinor = template ? totalTargetMinor(100, 100, template.slots) : null;
   const endDate = template ? endDateForSlots(startDate, template.slots) : null;
@@ -85,6 +96,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
   }, [timezone, today]);
 
   function handleTimezoneChange(nextTimezone: string) {
+    clearError("timezone");
     setTimezone(nextTimezone);
     const nextToday = localDateInTimeZone(nextTimezone);
     if (nextToday !== today) {
@@ -97,10 +109,13 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
 
   function handleStartDateChange(nextDate: string) {
     followsTodayRef.current = false;
+    clearError("startDate");
     setStartDate(nextDate);
   }
 
   function handleTemplateChange(nextKey: string) {
+    clearError("templateKey");
+    clearError("name");
     const next = getChallengeTemplate(nextKey);
     if (!next) return;
     const previous = getChallengeTemplate(templateKey);
@@ -112,7 +127,13 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
   }
 
   return (
-    <Form action={formAction} errors={errors} noValidate className="mt-7 gap-5 text-left">
+    <Form
+      action={formAction}
+      errors={errors}
+      noValidate
+      onSubmitCapture={() => setClearedErrors(new Set())}
+      className="mt-7 gap-5 text-left"
+    >
       <input type="hidden" name="mode" value={mode} />
       <input type="hidden" name="templateKey" value={templateKey} />
 
@@ -159,6 +180,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           placeholder="e.g. 30-Day Savings"
           onChange={(event) => {
             nameTouchedRef.current = true;
+            clearError("name");
             setName(event.target.value);
           }}
           maxLength={80}
@@ -174,7 +196,10 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           name="currency"
           label="Currency"
           value={currency}
-          onChange={setCurrency}
+          onChange={(value) => {
+            clearError("currency");
+            setCurrency(value);
+          }}
           options={currencyChoices}
           error={errors.currency}
         />

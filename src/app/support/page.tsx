@@ -47,29 +47,28 @@ export default function SupportPage() {
         <GlassSurface contentClassName="p-6 sm:p-8">
           <p className="text-sm font-semibold text-jade dark:text-mint">Support</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">How can we help?</h1>
-          <p className="mt-4 text-base leading-relaxed opacity-80">
+          <p className="mt-4 text-base leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is a small manual savings tracker. If something is unclear, or you want to report
             a problem or share an idea, message the owner on Telegram.
           </p>
 
           <div className="mt-5 rounded-inset bg-jade/5 p-4 dark:bg-white/5">
             <p className="text-sm font-semibold text-jade dark:text-mint">Talk to the owner</p>
-            <p className="mt-1 text-sm leading-relaxed opacity-75">
+            <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
               Telegram is where support happens for now. It opens in the Telegram app or website.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <a
+              <Button
                 href={app.supportTelegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-pill bg-jade px-5 text-sm font-semibold text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint"
               >
                 Chat on Telegram
-              </a>
-              <span className="text-xs font-medium opacity-60">Opens in a new tab</span>
+              </Button>
+              <span className="text-xs font-medium text-muted dark:text-muted-dark">Opens in a new tab</span>
             </div>
           </div>
-          <p className="mt-3 text-xs leading-relaxed opacity-70">
+          <p className="mt-3 text-xs leading-relaxed text-muted dark:text-muted-dark">
             Chats happen on Telegram under its own privacy terms. SaveLoop does not store those messages.
             Don&apos;t send passwords, bank details or sensitive financial information.
           </p>
@@ -79,7 +78,7 @@ export default function SupportPage() {
             {faqs.map(([question, answer]) => (
               <div key={question}>
                 <dt className="text-sm font-semibold">{question}</dt>
-                <dd className="mt-1 text-sm leading-relaxed opacity-80">{answer}</dd>
+                <dd className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">{answer}</dd>
               </div>
             ))}
           </dl>

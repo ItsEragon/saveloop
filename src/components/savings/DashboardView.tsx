@@ -138,7 +138,7 @@ export default function DashboardView() {
           refraction={50}
           bezel={14}
           frost={0.42}
-          className="mt-5"
+          className="mt-6"
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div className="min-w-0 flex-1 basis-64">
@@ -163,7 +163,7 @@ export default function DashboardView() {
           refraction={50}
           bezel={14}
           frost={0.42}
-          className="mt-5"
+          className="mt-6"
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div className="min-w-0 flex-1 basis-64">
@@ -205,7 +205,7 @@ export default function DashboardView() {
           refraction={50}
           bezel={14}
           frost={0.42}
-          className="mt-5"
+          className="mt-6"
           contentClassName="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm leading-relaxed"
         >
           <span className="min-w-0 flex-1 basis-64">{callout}</span>
@@ -225,7 +225,7 @@ export default function DashboardView() {
           refraction={60}
           bezel={16}
           frost={0.42}
-          className="mt-8"
+          className="mt-6"
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div>

@@ -33,7 +33,7 @@
   --system-red: #ff383c;
   --danger-glass-hi: var(--system-red);
   --danger-glass-lo: color-mix(in srgb, var(--system-red) 24%, #1a0203);
-  --lq-danger: var(--system-red);
+  --lq-danger: #dc2626;
   --lq-danger-text: #b42318;
   --lq-scrim: rgba(16, 46, 50, 0.45);
   --scrollbar-thumb: rgba(16, 46, 50, 0.28);
@@ -235,6 +235,23 @@
   }
 }
 
+@media (pointer: coarse) {
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: var(--touch-target-expand, -0.25rem);
+  }
+
+  .touch-target-sm {
+    --touch-target-expand: -0.5rem;
+  }
+}
+
 /* Base UI alert dialog enter/exit: stays mounted while closing so the transition finishes. */
 .glass-alert-dialog {
   translate: -50% -50%;
@@ -346,6 +363,10 @@
 
 /* Apple accessibility states for Liquid Glass. */
 @media (prefers-reduced-transparency: reduce) {
+  :root {
+    --lens-filter-override: none;
+  }
+
   .liqui-glass {
     --lq-tint: #eef3f0;
     --lq-tint-deep: #e7efec;
@@ -367,10 +388,22 @@
   .liqui-glass .liqui-glass__specular {
     display: none !important;
   }
+
+  [data-lens-surface] {
+    background-color: #ffffff !important;
+  }
+
+  .appearance-panel {
+    background: #eef3f0 !important;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
   .liqui-glass .liqui-glass__tint {
+    background: #0a2326 !important;
+  }
+
+  .appearance-panel {
     background: #0a2326 !important;
   }
 }
@@ -383,8 +416,8 @@ html[data-glass-solid="true"] .liqui-glass {
 
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__backdrop,
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__refract {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(0px) !important;
+  -webkit-backdrop-filter: blur(0px) !important;
   filter: none !important;
   opacity: 0 !important;
 }
@@ -397,8 +430,24 @@ html[data-glass-solid="true"] .liqui-glass .liqui-glass__specular {
   display: none !important;
 }
 
+html[data-glass-solid="true"] {
+  --lens-filter-override: none;
+}
+
+html[data-glass-solid="true"] [data-lens-surface] {
+  background-color: #ffffff !important;
+}
+
+html[data-glass-solid="true"] .appearance-panel {
+  background: #eef3f0 !important;
+}
+
 @media (prefers-color-scheme: dark) {
   html[data-glass-solid="true"] .liqui-glass .liqui-glass__tint {
+    background: #0a2326 !important;
+  }
+
+  html[data-glass-solid="true"] .appearance-panel {
     background: #0a2326 !important;
   }
 }
@@ -438,6 +487,13 @@ html[data-glass-solid="true"] .liqui-glass .liqui-glass__specular {
   .liqui-glass .liqui-glass__shine {
     display: none !important;
   }
+
+  .appearance-panel {
+    background: Canvas !important;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -457,7 +513,7 @@ html[data-glass-solid="true"] .liqui-glass .liqui-glass__specular {
     --system-red: #ff4245;
     --danger-glass-hi: var(--system-red);
     --danger-glass-lo: color-mix(in srgb, var(--system-red) 30%, #1a0203);
-    --lq-danger: var(--system-red);
+    --lq-danger: #dc2626;
     --lq-danger-text: #ff8a8d;
     --lq-scrim: rgba(4, 12, 14, 0.6);
     --scrollbar-thumb: rgba(255, 255, 255, 0.28);

@@ -19,7 +19,7 @@ const messages = {
 };
 
 const linkClass =
-  "rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint";
+  "rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint";
 
 interface AuthScreenProps {
   signedIn?: boolean;
@@ -90,7 +90,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }: A
             <div className="mt-6 rounded-inset bg-jade/5 p-4 text-left dark:bg-white/5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <TemplateBadge templateKey="starter_30" />
-                <span className="text-xs font-semibold tabular-nums opacity-65">7 / 30 saved</span>
+                <span className="text-xs font-semibold tabular-nums text-muted dark:text-muted-dark">7 / 30 saved</span>
               </div>
               <div aria-hidden="true" className="mt-3 grid grid-cols-10 gap-1.5">
                 {Array.from({ length: 30 }, (_, index) => (
@@ -111,7 +111,7 @@ export default function AuthScreen({ signedIn = false, pendingUserId, error }: A
                 ))}
               </div>
             </div>
-            <p className="mt-4 text-xs leading-relaxed opacity-70">
+            <p className="mt-4 text-xs leading-relaxed text-muted dark:text-muted-dark">
               A manual tracker for money you set aside yourself. Private to your account and never
               connected to your bank.
             </p>

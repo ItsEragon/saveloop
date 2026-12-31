@@ -46,7 +46,7 @@ export default function ActivityCard({
     <GlassSurface
       role="region"
       aria-labelledby="activity-heading"
-      className="mt-5"
+      className="mt-6"
       contentClassName="p-5 sm:p-6"
     >
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">

@@ -22,14 +22,16 @@ function NavChevron({ direction }) {
 export default function GlassArrowLink({ href, label, direction }) {
   if (!href) {
     return (
-      <span
-        role="link"
-        aria-disabled="true"
+      <Button
+        type="button"
+        disabled
+        iconOnly
+        glass={{ radius: 22 }}
         aria-label={label}
-        className="flex size-11 shrink-0 items-center justify-center rounded-pill border border-deep-teal/10 text-deep-teal opacity-35 dark:border-white/10 dark:text-white"
+        className="size-11 shrink-0 opacity-35"
       >
         <NavChevron direction={direction} />
-      </span>
+      </Button>
     );
   }
 

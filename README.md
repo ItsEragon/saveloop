@@ -99,55 +99,36 @@ never used to build redirect destinations (ADR-048).
 ## Architecture
 
 The App Router renders the welcome page as a Server Component. Brand metadata
-lives in `src/config/app.js`. Tailwind v4 runs through Turbopack.
+lives in `src/config/app.ts`. Tailwind v4 runs through Turbopack. Dashboard,
+Reports and History share a persistent `(sections)` layout with `AppHeader`,
+`SavingsProvider` (TanStack Query cache seeded from one server bootstrap load)
+and a shared footer; mutations refresh that cache through `router.refresh()`.
 
-Under `src/lib/supabase`, import createClient from client.js for browser use or
-await createClient from server.js inside a cookie-writable Server Action or
+Under `src/lib/supabase`, import createClient from client.ts for browser use or
+await createClient from server.ts inside a cookie-writable Server Action or
 Route Handler. Configuration is checked only when creating a client.
 Proxy refreshes cookies. Protected pages verify the user with Supabase Auth and
 call the security-invoker `public.is_admitted()` function. Database RLS enforces
 which rows each authenticated user can access.
 
-See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md) and
-[decisions](docs/DECISIONS.md) (ADR-004 through ADR-010, ADR-021, ADR-045, ADR-047/048, ADR-050/051 and ADR-052–069) and the [operations runbook](docs/OPERATIONS.md).
+See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md) and the [persistent tabs & caching case study](docs/CASE-STUDY-persistent-tabs-and-caching.md).
 
 ## Project layout
 
 - `src/` contains the App Router, components, shared configuration and libraries.
 - `public/brand/saveloop/` holds the finalized Glass Loop logos, favicons, Apple touch
   icon and PWA maskable icons served under `/brand/saveloop/`. Browser icons and the
-  manifest are declared centrally in `src/app/layout.js` and `src/app/manifest.js`.
-- `docs/` contains the planning documents and the [brand integration brief](docs/SAVELOOP-BRAND.md).
+  manifest are declared centrally in `src/app/layout.tsx` and `src/app/manifest.ts`.
+- `docs/` contains planning documents, the [brand integration brief](docs/SAVELOOP-BRAND.md) and the [tab/caching case study](docs/CASE-STUDY-persistent-tabs-and-caching.md).
 - `supabase/migrations/` contains versioned SQL. Automated checks live in `tests/`.
 
-The welcome page follows the device colour scheme. Tailwind v4 provides white
-and the custom deep-teal, jade, mint and gold colours in globals.css. DM Sans
-is self-hosted via Fontsource so builds and visitors need no font CDN.
+### UI system
 
-Liquid glass surfaces use Liqui's MIT-licensed `@liqui-design/glass` kernel and
-Base UI Tabs (`@base-ui/react`), wrapped in plain JavaScript components under
-`src/components/ui/` (`BrandLogo`, `GlassSurface`, `GlassPill`, `GlassTabs`, `glassStyles`).
-`globals.css` maps Liqui's `--lq-*` tokens to SaveLoop's light and dark palette
-(`prefers-color-scheme`) and provides `.app-ambient`, a fixed single-hue teal
-studio-light gradient with fine grain so glass has tone and edges to refract.
-The Pending/Saved/All filter (Pending selected by default) is a Base UI tablist whose active lens is a Liqui
-glass capsule travelling on `translate` only (260 ms shared ease-out, disabled
-under reduced motion). Cards, dialogs (same glass recipe, showing the dimmed
-page through), auth/privacy screens, secondary/back buttons (header actions,
-Reset trigger, dialog cancel, Go to the grid, Try again, Back to SaveLoop) and
-the filter use glass. Destructive confirm buttons (Reset challenge, Undo saving)
-are red-tinted liquid glass pills driven by Apple's dynamic `systemRed` token
-(`#FF383C` light / `#FF4245` dark) with a deeper lower gradient stop for
-white-label contrast; positive primaries (Create challenge, Mark as saved,
-Continue with Google) stay solid jade/white and form inputs stay solid native
-controls. Chromium renders live backdrop refraction; Safari and Firefox
-use Liqui's frosted fallback. Corner radii use theme tokens instead of raw
-`rounded-*` utilities: `rounded-surface` (24px glass surfaces), `rounded-inset`
-(16px fields/inset tiles/alerts/tooltips), `rounded-compact` (12px nested option rows
-and compact controls), `rounded-pill` (full pills/circles); Liqui's numeric radius
-props read the matching `radii` constants in `src/config/radius.js` (ADR-059).
-Icon-pack glyphs were evaluated and removed from the filter tabs after visual review,
-so no icon-pack assets are vendored (ADR-051).
+- **Components:** shared app wrappers under `src/components/ui/` build on vendored Liqui registry sources in `src/components/ui/liqui/` (`button`, `avatar`, `alert-dialog`, `form`, `field`, `fieldset`, `input`, `menu`, `tabs`, `slider`, `switch`, `progress`). `Button` handles glass/accent/danger variants and button/link polymorphism; `GlassSurface`, `GlassTabs` + `GlassTabPill`, `GlassAlertDialog` and `SearchableSelect`/`DatePicker` provide app-level controls.
+- **Appearance:** Liquid Glass uses `@liqui-design/glass` with `GlassThemeProvider`, light/dark `--lq-*` tokens in `globals.css`, and `.app-ambient` radial studio-light fields. Settings -> Appearance exposes glass clarity and a solid-surfaces preference persisted in localStorage and applied before paint; reduced-transparency, more-contrast, forced-colors and reduced-motion modes are respected.
+- **Geometry:** `rounded-surface` (24px cards/menus), `rounded-inset` (16px tiles/popovers), `rounded-compact` (12px nested options), `rounded-pill` for capsules; Liqui field controls use their documented 13px rendered radius and alert dialogs their documented 26px radius. Section cards use consistent `p-5 sm:p-6` padding and `mt-6` section spacing.
+- **Motion:** shared `--ease-ios` curve and dialog/popover/tab transitions; the tab pill uses TabBar spring/lens physics while preserving the original 50px track / 44px pill geometry. Reduced-motion disables transitions.
+- **Typography & color:** DM Sans is self-hosted via Fontsource. Semantic colors are deep-teal, jade/mint accent, gold warning, red danger and muted text; solid accent/danger buttons use contrast-safe fills/labels.
 
 ## Database development
 
@@ -300,20 +281,7 @@ logs report RPC, auth/admission and query durations. Page auth and admission che
 parallel, and dashboard/history load challenge plus entries in one embedded query
 (ADR-052). The client only handles grid filters, dialogs, form state and pending labels.
 
-Reusable form components in `src/components/ui/fields.js` wrap native text inputs
-with consistent labels, hints, error linkage and dark-mode styling. The Currency and
-Time zone fields both use the reusable searchable combobox (`SearchableSelect`) so
-dropdown surfaces, highlights, chevrons and the themed `.app-scrollbar` match in light
-and dark mode. Currency options show the code and formatted unit; timezone options
-show `Zone (GMT offset)`, filter by city, region, offset or aliases such as `In` →
-`Asia/Kolkata (GMT+5:30)`, and support arrow keys, Enter, Escape and click-outside.
-Start date uses a themed `DatePicker` calendar with past days disabled (minimum is
-today in the selected time zone), keyboard navigation, and a hidden `YYYY-MM-DD` input.
-`SetupForm` re-checks the local date every 30 seconds and when the tab regains focus or
-visibility, so the picker, disabled days, default start date and "Runs …" preview roll
-over at midnight in the selected time zone. The default follows today until the user
-picks a date; a chosen date is kept unless today passes it. Changing Time zone runs the
-same check immediately. `validateChallengeSetup` rejects a past start date server-side.
+Forms use Liqui `Form`/`Field`/`Fieldset`/`Input` primitives: labels, descriptions, errors and focus/invalid rings live on glass field surfaces; inputs use 16px text on mobile (preventing iOS zoom) and 13px from `sm`. The Currency and Time zone fields use the reusable searchable combobox (`SearchableSelect`) with city, region, GMT-offset and alias matching; Start date uses `DatePicker` with keyboard navigation, disabled past days, hidden `YYYY-MM-DD` submission and midnight rollover. `validateChallengeSetup` rejects a past start date server-side.
 Currency formatting uses deterministic locales per supported currency to avoid
 server/client hydration mismatches, and date-only values are formatted in UTC.
 
@@ -340,15 +308,11 @@ daily savings. The custom SVG `ProgressChart` sits in the existing glass surface
 `All` shows cumulative savings against a dashed linear pace line; shorter ranges show
 cumulative savings inside the window with a clear window total. Touch, mouse and
 keyboard inspection share one tooltip; line/area draw-in respects reduced motion.
-Report range, calendar period and the home slot filter all share `GlassTabs` (Base UI
-Tabs + the travelling Liqui glass indicator): range and period use link mode for
-URL-driven navigation, counts stay optional, and labels share equal-width slots. Every
-tab group uses the same full-slot pill glass lens with 3px track padding, so the lens
-corners stay concentric with the outer pill and match the home dashboard filter.
+Report range, calendar period and the home slot filter all share `GlassTabs` (Base UI Tabs with the spring-driven `GlassTabPill` lens). Range and period use link mode for URL-driven navigation; counts are optional and segments remain equal width. Links navigate client-side, the persistent `(sections)` layout keeps headers mounted, and Reports data comes from the shared TanStack Query cache.
 Calendar period navigation is URL-driven (`period`, `anchor`, `range`) so refresh and
 back navigation keep state. `/reports/export` returns the selected period's canonical
 entries as CSV with RLS-scoped auth and `private, no-store`; amounts are exact decimal
-strings, not floating-point math. Verified with lint, 53 Node tests (16 new reporting
+strings, not floating-point math. Verified with lint, 85 Node tests (16 new reporting
 tests covering period boundaries, partial periods, averages, pace, chart series, undo
 recalculation and CSV parity) and a production build, plus a synthetic visual pass at
 desktop, 390px and 320px in light/dark. Signed-in browser click-through and physical
@@ -379,11 +343,7 @@ its suggestion helper/tests were later removed as low-impact clutter (ADR-071).
 
 ### Account avatar menu and display name
 
-The header's top-right account entry is a 44px circular avatar button (initial
-from the saved display name or Google name, or a generic person icon) that opens a
-Base UI Menu glass popover with the name, email, **Account settings** link and
-**Sign out**. The standalone Sign out pill and footer Account link were removed;
-the single avatar entry replaces them on mobile and desktop.
+The header's top-right account entry is a 44px Liqui `Avatar` (Liqui glass disc with initials fallback from the saved display name or Google name) composed as the Base UI menu trigger. It opens the glass Menu popover with the name, email, **Account settings** link and **Sign out**.
 
 Display name is optional and non-unique: `profiles.display_name` wins, then Google
 `given_name` or the first word of `full_name`/`name`. The Dashboard eyebrow greets
@@ -414,7 +374,7 @@ display name and the Dashboard greeting remains manual.
 ### Phase 6 PWA slice 1: installable shell and offline fallback
 
 The manifest now includes a stable `id: "/"`, language/direction and the existing
-192/512 any + maskable icons. `layout.js` adds `appleWebApp` metadata, `viewportFit:
+192/512 any + maskable icons. `layout.tsx` adds `appleWebApp` metadata, `viewportFit:
 cover` and light/dark `themeColor` values. `public/sw.js` precaches only
 `/offline.html`, the manifest, logo SVGs and app icons; it caches `/_next/static/*`
 only when the response is immutable, caches public brand assets, and never caches
@@ -640,7 +600,7 @@ Prepared in code:
   highlights. Start date defaults to today in the chosen time zone, disables past
   days and is validated server-side. Verified field widths at 320px/390px and the
   picker/dropdown interactions locally; recheck on the physical iPhone after deployment.
-- Glass control layout fixes: `GlassPill` inner content now stretches with stretched pills, so dialog buttons are centered and the entire visible pill is clickable. Mobile section navigation uses the shared full-width `GlassTabs` bar (matching the home filter lens) beneath the logo/sign-out row; tab labels and counts share a text baseline. Report `Export CSV` sits with the period prev/next arrows (stacked below `md`, inline at `md+`); Record/Undo/Reset dialogs share `DialogActions` with side-by-side equal-width buttons on mobile and right-aligned actions on wider screens; History Undo buttons are explicitly flex-centered. All standalone glass-pill actions (Sign out, desktop section links, Reset trigger, Export CSV, Try again, Go to the grid, Privacy back) share `glassPillButtonClass`: 44px min-height, 20px horizontal padding and 14px labels. The glass pill radius was restored to Liqui's original numeric `999` and the CSS pill token to `calc(infinity * 1px)` so the home lens is pixel-identical to the previous version. Verified at 320/390/640/768/1024/1280/1440px in light/dark; the mandatory responsive UI rule is recorded in `AGENTS.md`.
+- Historical note: earlier custom `GlassPill`/`glassStyles`/`DialogActions` primitives were superseded by the shared Liqui-based `Button`, `GlassTabs`/`GlassTabPill` and `GlassAlertDialog` system described in the UI system section above.
 - Motion polish: shared `--ease-ios` curve, native dialog open/close via `dialog` +
   `@starting-style`, popover fade-rise, calendar month slide, notice fade and subtle
   press-scale feedback on controls. The progress bar animates `transform: scaleX`
@@ -669,7 +629,7 @@ Prepared in code:
 - Branding and install assets: Glass Loop logos (`BrandLogo` light/dark
   horizontal + stacked variants), header/auth/loading/privacy/footer placement,
   favicon/Apple touch icon metadata, and a minimal PWA manifest
-  (`src/app/manifest.js`) using the Mumbai project assets under
+  (`src/app/manifest.ts`) using the Mumbai project assets under
   `/brand/saveloop/`. Phase 6 adds the service worker and offline fallback.
 - Save-path performance: record/undo RPCs are the only foreground Supabase call;
   revalidation runs in `after()` and dialogs call `router.refresh()` after closing,

@@ -23,15 +23,15 @@ export default function AppFooter({ width = "wide" }) {
         <Link
           href="/"
           aria-label={`${app.name} home`}
-          className="inline-flex rounded-compact focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
+          className="inline-flex rounded-compact focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
         >
           <BrandLogo className="h-6 w-auto" alt="" />
         </Link>
-        <p className="mt-3 text-xs leading-relaxed opacity-65">
+        <p className="mt-3 text-xs leading-relaxed text-muted dark:text-muted-dark">
           SaveLoop is a private manual tracker. It never connects to your bank or moves money.
         </p>
         <PublicFooterLinks className="mt-1" />
-        <p className="text-[11px] leading-relaxed opacity-50">
+        <p className="text-[11px] leading-relaxed text-muted dark:text-muted-dark">
           © <Suspense fallback={null}><FooterYear /></Suspense> {app.name} · Made with{" "}
           <span aria-hidden="true" className="text-jade dark:text-mint">♥</span>
           <span className="sr-only">love</span> for calmer saving.

@@ -7,7 +7,7 @@ const links = [
 ];
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-compact px-1 text-xs font-semibold underline underline-offset-4 opacity-80 hover:text-jade hover:opacity-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint";
+  "inline-flex min-h-11 items-center rounded-compact px-1 text-xs font-semibold underline underline-offset-4 text-muted hover:text-jade dark:text-muted-dark dark:hover:text-mint focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint";
 
 export default function PublicFooterLinks({ className = "" }) {
   return (

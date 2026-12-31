@@ -14,7 +14,7 @@ export default function CompletionSummaryCard({ challenge, entries, summary, tod
     <GlassSurface
       role="region"
       aria-labelledby="completion-heading"
-      className="card-enter mt-5"
+      className="card-enter mt-6"
       contentClassName="p-5 sm:p-6"
     >
       <p className="text-sm font-semibold text-jade dark:text-mint">Challenge completed</p>

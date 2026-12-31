@@ -160,8 +160,8 @@ export default function GlassTabs({
                 ) : null}
               </span>
             );
-            const tabClass = `min-h-11 gap-1 px-2 text-[13px] sm:px-3 ${
-              fluid ? "text-xs sm:text-sm" : "sm:text-sm"
+            const tabClass = `min-h-11 gap-1 ${
+              fluid ? "px-1 text-xs sm:px-3 sm:text-sm" : "px-2 text-[13px] sm:px-3 sm:text-sm"
             }`;
 
             return item.href ? (

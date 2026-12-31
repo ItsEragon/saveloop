@@ -382,6 +382,7 @@ export function SliderThumb({ lens = true, className, style, ...props }: SliderT
       <span
         ref={lensRef}
         aria-hidden
+        data-lens-surface=""
         style={{
           position: 'absolute',
           width: LENS_W,
@@ -393,7 +394,10 @@ export function SliderThumb({ lens = true, className, style, ...props }: SliderT
           backgroundColor: `rgba(255,255,255,${REST_FILL})`,
           boxShadow: '0 3px 14px rgba(0,0,0,0.1)',
           ...(maps
-            ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
+            ? {
+                backdropFilter: `var(--lens-filter-override, url(#${filterId}))`,
+                WebkitBackdropFilter: `var(--lens-filter-override, url(#${filterId}))`,
+              }
             : null),
         }}
       />

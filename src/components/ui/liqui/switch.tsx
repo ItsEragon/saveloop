@@ -413,6 +413,7 @@ export function Switch({ className, lens = true, onPointerDown, ...props }: Swit
       */}
       <BaseSwitch.Thumb
         ref={thumbRef}
+        data-lens-surface=""
         className="absolute"
         style={{
           width: THUMB_W,
@@ -425,7 +426,10 @@ export function Switch({ className, lens = true, onPointerDown, ...props }: Swit
           backgroundColor: `rgba(255,255,255,${REST_FILL})`,
           boxShadow: SHADOW,
           ...(maps
-            ? { backdropFilter: `url(#${filterId})`, WebkitBackdropFilter: `url(#${filterId})` }
+            ? {
+                backdropFilter: `var(--lens-filter-override, url(#${filterId}))`,
+                WebkitBackdropFilter: `var(--lens-filter-override, url(#${filterId}))`,
+              }
             : null),
         }}
       />

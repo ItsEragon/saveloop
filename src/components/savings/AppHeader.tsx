@@ -13,7 +13,7 @@ export default function AppHeader({ active, autoActive = false }: { active?: str
         <Link
           href="/"
           aria-label={`${app.name} home`}
-          className="shrink-0 rounded-compact focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
+          className="shrink-0 rounded-compact focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-jade dark:focus-visible:outline-mint"
         >
           <BrandLogo
             className="h-7 w-auto min-[360px]:h-8 sm:h-9"

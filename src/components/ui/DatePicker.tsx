@@ -303,7 +303,7 @@ export default function DatePicker({
                 aria-label="Previous month"
                 disabled={!canGoPrevious}
                 onClick={() => changeMonth(-1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="previous" />
               </button>
@@ -315,7 +315,7 @@ export default function DatePicker({
                 aria-label="Next month"
                 disabled={!canGoNext}
                 onClick={() => changeMonth(1)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-compact text-deep-teal/70 transition duration-150 ease-[var(--ease-ios)] hover:bg-jade/10 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-jade motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-25 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-mint dark:focus-visible:outline-mint"
               >
                 <NavChevron direction="next" />
               </button>

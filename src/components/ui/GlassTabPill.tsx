@@ -178,16 +178,20 @@ const GlassTabPill = React.forwardRef<GlassTabPillHandle, GlassTabPillProps>(
         <span
           ref={elementRef}
           aria-hidden="true"
+          data-glass-tab-pill=""
           style={{
             height,
             borderRadius: height / 2,
             opacity: 0,
             ...(maps
               ? {
-                  backdropFilter: `url(#${filterId}) blur(6.88px) saturate(1.65)`,
-                  WebkitBackdropFilter: `url(#${filterId}) blur(6.88px) saturate(1.65)`,
+                  backdropFilter: `var(--lens-filter-override, url(#${filterId}) blur(6.88px) saturate(1.65))`,
+                  WebkitBackdropFilter: `var(--lens-filter-override, url(#${filterId}) blur(6.88px) saturate(1.65))`,
                 }
-              : { backdropFilter: "blur(6.88px) saturate(1.65)", WebkitBackdropFilter: "blur(6.88px) saturate(1.65)" }),
+              : {
+                  backdropFilter: "var(--lens-filter-override, blur(6.88px) saturate(1.65))",
+                  WebkitBackdropFilter: "var(--lens-filter-override, blur(6.88px) saturate(1.65))",
+                }),
           }}
           className="pointer-events-none absolute top-[3px] left-0 z-0"
         >

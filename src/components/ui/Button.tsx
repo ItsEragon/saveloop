@@ -76,7 +76,7 @@ function NativeButton({
   className,
   children,
   glass,
-  iconOnly: _iconOnly,
+  iconOnly,
   fullWidth,
   ...props
 }: NativeButtonProps) {
@@ -85,7 +85,14 @@ function NativeButton({
       variant={variant}
       size={size}
       glass={glass}
-      className={cn(fullWidth && "w-full", className)}
+      className={cn(
+        "touch-target",
+        size === "sm" && "touch-target-sm",
+        fullWidth && "w-full",
+        variant === "accent" && "dark:text-deep-teal",
+        iconOnly && (variant === "glass" ? "size-11 [&_.liqui-glass__content]:p-0" : "size-11 px-0"),
+        className,
+      )}
       {...props}
     >
       {children}
@@ -110,6 +117,8 @@ function LinkButton({
         {...glass}
         className={cn(
           "group inline-flex max-w-full cursor-pointer select-none align-middle outline-none transition-[transform,box-shadow] duration-150 has-[:active]:scale-[0.97] has-[:focus-visible]:shadow-[0_0_0_3.5px_color-mix(in_srgb,var(--lq-accent)_50%,transparent)]",
+          "touch-target",
+          size === "sm" && "touch-target-sm",
           fullWidth && "w-full",
           className,
         )}
@@ -145,6 +154,9 @@ function LinkButton({
       className={cn(
         buttonVariants({ variant, size }),
         "focus-visible:outline-solid",
+        "touch-target",
+        size === "sm" && "touch-target-sm",
+        variant === "accent" && "dark:text-deep-teal",
         fullWidth && "w-full",
         className,
       )}

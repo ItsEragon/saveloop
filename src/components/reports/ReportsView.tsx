@@ -158,7 +158,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       <GlassSurface
         role="region"
         aria-labelledby="period-heading"
-        className="mt-5"
+        className="mt-6"
         contentClassName="p-5 sm:p-6"
       >
         <div className="min-w-0">

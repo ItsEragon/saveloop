@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { restoreBackupAction } from "@/app/settings/actions";
 import Button from "@/components/ui/Button";
 import { Form } from "@/components/ui/liqui/form";
@@ -11,10 +11,17 @@ const initialState = { ok: false, status: "idle", message: "" } as const;
 
 export default function RestoreBackupForm() {
   const [state, formAction, isPending] = useActionState(restoreBackupAction, initialState);
+  const [errorDismissed, setErrorDismissed] = useState(false);
+  const showInvalid = state.status === "invalid" && !errorDismissed;
 
   return (
-    <Form action={formAction} noValidate className="mt-4">
-      <Field name="backupFile" invalid={state.status === "invalid"}>
+    <Form
+      action={formAction}
+      noValidate
+      onSubmitCapture={() => setErrorDismissed(false)}
+      className="mt-4"
+    >
+      <Field name="backupFile" invalid={showInvalid}>
         <FieldLabel htmlFor="backupFile">Backup file</FieldLabel>
         <Input
           id="backupFile"
@@ -22,15 +29,16 @@ export default function RestoreBackupForm() {
           type="file"
           accept=".json,application/json"
           required
-          aria-invalid={state.status === "invalid"}
+          aria-invalid={showInvalid}
           aria-describedby="backupFile-hint"
-          className={state.status === "invalid" ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]" : undefined}
-          inputClassName="cursor-pointer py-2 text-base leading-6 sm:text-[13px] sm:leading-[18px] file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-jade/10 file:px-3 file:py-1.5 file:font-semibold file:text-jade dark:file:bg-white/10 dark:file:text-mint"
+          onChange={() => setErrorDismissed(true)}
+          className={showInvalid ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]" : undefined}
+          inputClassName="cursor-pointer py-2 text-base leading-6 sm:text-[13px] sm:leading-[18px] file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-deep-teal/[0.06] file:px-3 file:py-1.5 file:font-semibold file:text-deep-teal dark:file:bg-white/10 dark:file:text-white"
         />
         <FieldDescription id="backupFile-hint">
           Choose a SaveLoop JSON backup, up to 512 KB.
         </FieldDescription>
-        {state.status === "invalid" && state.message ? (
+        {showInvalid && state.message ? (
           <FieldError match>{state.message}</FieldError>
         ) : null}
       </Field>

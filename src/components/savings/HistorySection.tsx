@@ -17,7 +17,7 @@ export default function HistorySection() {
       </div>
 
       {entries.length === 0 ? (
-        <GlassSurface className="mt-6" contentClassName="p-8 text-center">
+        <GlassSurface className="mt-6" contentClassName="p-6 text-center">
           <p className="text-sm opacity-70">No savings recorded yet.</p>
           <Button href="/" className="mt-4">Go to the grid</Button>
         </GlassSurface>

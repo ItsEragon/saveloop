@@ -25,7 +25,7 @@ export default function MilestonesCard({ challenge, entries, locale }) {
     <GlassSurface
       role="region"
       aria-labelledby="milestones-heading"
-      className="mt-5"
+      className="mt-6"
       contentClassName="p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">

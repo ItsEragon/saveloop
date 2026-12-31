@@ -18,11 +18,11 @@ export default function TermsPage() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             A simple note about using {app.name}
           </h1>
-          <p className="mt-4 text-base leading-relaxed opacity-80">
+          <p className="mt-4 text-base leading-relaxed text-muted dark:text-muted-dark">
             By signing in or using {app.name}, you agree to these plain-language terms and the{" "}
             <Link
               href="/privacy"
-              className="rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+              className="rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
             >
               privacy note
             </Link>
@@ -30,14 +30,14 @@ export default function TermsPage() {
           </p>
 
           <h2 className="mt-7 text-lg font-bold">What SaveLoop is</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is a manual savings tracker. It does not connect to your bank, hold money or move
             funds, and it does not provide financial, investment, tax or legal advice. You decide what
             to record based on money you have set aside yourself.
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Using your account</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Sign-in uses Google. SaveLoop is currently an invite-only beta: new accounts need owner
             approval before any data is accessible. Keep access to your Google account secure and use
             your own account only. You are responsible for activity performed through your signed-in
@@ -45,14 +45,14 @@ export default function TermsPage() {
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Acceptable use</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Don&apos;t try to access another person&apos;s account or data, bypass access controls,
             disrupt the service, upload harmful files, or use automated requests to overload it. SaveLoop
             may limit or revoke access if the service is misused.
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Your data</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             You can update your display name, download a JSON backup and restore it into an empty
             account from Account settings. Requesting deletion starts a 30-day grace period where signing
             in and choosing Keep my account cancels it. After 30 days the account, profile, challenges
@@ -61,11 +61,11 @@ export default function TermsPage() {
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Support</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             Support is handled through Telegram using the link on the{" "}
             <Link
               href="/support"
-              className="rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
+              className="rounded-compact font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
             >
               Support page
             </Link>
@@ -74,7 +74,7 @@ export default function TermsPage() {
           </p>
 
           <h2 className="mt-6 text-lg font-bold">Availability and changes</h2>
-          <p className="mt-2 text-sm leading-relaxed opacity-80">
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
             SaveLoop is an early beta provided as-is. Features, templates and limits may change, and
             availability is not guaranteed. We work to keep data safe and accurate, but cannot promise
             uninterrupted access or recovery without a backup.

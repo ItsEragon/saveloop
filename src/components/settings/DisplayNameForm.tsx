@@ -12,26 +12,30 @@ const initialState = { ok: false, status: "idle", message: "", displayName: "" }
 export default function DisplayNameForm({ initialName = "", googleName = "" }: { initialName?: string; googleName?: string }) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
+  const [errorDismissed, setErrorDismissed] = useState(false);
   const [state, formAction, isPending] = useActionState(updateDisplayNameAction, initialState);
 
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);
 
-  const fieldError = state.status === "invalid" ? state.message : undefined;
+  const fieldError = state.status === "invalid" && !errorDismissed ? state.message : undefined;
   const hint = googleName
     ? `Leave empty to use your Google name (${googleName}).`
     : "Leave empty to use your Google name.";
 
   return (
-    <Form action={formAction} className="mt-5 max-w-md">
+    <Form action={formAction} onSubmitCapture={() => setErrorDismissed(false)} className="mt-5 max-w-md">
       <Field name="displayName" invalid={Boolean(fieldError)}>
         <FieldLabel htmlFor="displayName">Display name</FieldLabel>
         <FieldControl
           id="displayName"
           name="displayName"
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setErrorDismissed(true);
+            setName(event.target.value);
+          }}
           maxLength={80}
           autoComplete="nickname"
           className="text-base leading-6 sm:text-[13px] sm:leading-[18px]"
