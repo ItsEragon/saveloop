@@ -6,8 +6,7 @@ import { recordEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
-import GlassPill from "@/components/ui/GlassPill";
-import { dialogGlassButtonClass, dialogPrimaryButtonClass } from "@/components/ui/glassStyles";
+import { dialogPrimaryButtonClass, dialogQuietButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -57,15 +56,13 @@ export default function RecordDialog({
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="slotNumber" value={slotNumber} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => dialog.setOpen(false)}
-            className={dialogGlassButtonClass}
-          >
-            Cancel
-          </button>
-        </GlassPill>
+        <button
+          type="button"
+          onClick={() => dialog.setOpen(false)}
+          className={dialogQuietButtonClass}
+        >
+          Cancel
+        </button>
         <button
           type="submit"
           disabled={isPending}

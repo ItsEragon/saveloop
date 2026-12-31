@@ -5,7 +5,7 @@ import { resetChallengeAction } from "@/app/actions";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogDangerButtonClass, dialogGlassButtonClass, glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
+import { dialogDangerSolidButtonClass, dialogQuietButtonClass, glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -36,25 +36,21 @@ function ResetDialog({ challengeId, expectedRevision, onClose, title, descriptio
       <DialogActions action={formAction}>
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => dialog.setOpen(false)}
-            className={dialogGlassButtonClass}
-          >
-            Keep challenge
-          </button>
-        </GlassPill>
-        <GlassPill tone="danger" className="w-full sm:w-auto">
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className={dialogDangerButtonClass}
-          >
-            {isPending ? "Deleting..." : confirmLabel}
-          </button>
-        </GlassPill>
+        <button
+          type="button"
+          onClick={() => dialog.setOpen(false)}
+          className={dialogQuietButtonClass}
+        >
+          Keep challenge
+        </button>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className={dialogDangerSolidButtonClass}
+        >
+          {isPending ? "Deleting..." : confirmLabel}
+        </button>
       </DialogActions>
     </GlassDialog>
   );

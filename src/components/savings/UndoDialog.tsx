@@ -6,8 +6,7 @@ import { undoEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
-import GlassPill from "@/components/ui/GlassPill";
-import { dialogDangerButtonClass, dialogGlassButtonClass } from "@/components/ui/glassStyles";
+import { dialogDangerSolidButtonClass, dialogQuietButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -57,25 +56,21 @@ export default function UndoDialog({
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="entryId" value={entryId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => dialog.setOpen(false)}
-            className={dialogGlassButtonClass}
-          >
-            Keep it saved
-          </button>
-        </GlassPill>
-        <GlassPill tone="danger" className="w-full sm:w-auto">
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className={dialogDangerButtonClass}
-          >
-            {isPending ? "Undoing..." : "Undo saving"}
-          </button>
-        </GlassPill>
+        <button
+          type="button"
+          onClick={() => dialog.setOpen(false)}
+          className={dialogQuietButtonClass}
+        >
+          Keep it saved
+        </button>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className={dialogDangerSolidButtonClass}
+        >
+          {isPending ? "Undoing..." : "Undo saving"}
+        </button>
       </DialogActions>
     </GlassDialog>
   );

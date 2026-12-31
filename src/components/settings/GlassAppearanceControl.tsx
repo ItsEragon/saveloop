@@ -8,51 +8,23 @@ import {
   SliderTrack,
 } from "@/components/ui/liqui/slider";
 import { Switch, SwitchLabel } from "@/components/ui/liqui/switch";
-
-const TINT_KEY = "saveloop.glassTint";
-const SOLID_KEY = "saveloop.glassSolid";
-const DEFAULT_TINT = 50;
-
-type Rgb = readonly [number, number, number];
-interface Rgba {
-  rgb: Rgb;
-  alpha: number;
-}
-
-const LIGHT_TINT: [Rgba, Rgba, Rgba] = [
-  { rgb: [255, 255, 255], alpha: 0.5 },
-  { rgb: [255, 255, 255], alpha: 0.9 },
-  { rgb: [255, 255, 255], alpha: 1 },
-];
-const LIGHT_DEEP: [Rgba, Rgba, Rgba] = [
-  { rgb: [255, 255, 255], alpha: 0.18 },
-  { rgb: [255, 255, 255], alpha: 0.6 },
-  { rgb: [242, 249, 245], alpha: 0.86 },
-];
-const DARK_TINT: [Rgba, Rgba, Rgba] = [
-  { rgb: [66, 120, 112], alpha: 0.14 },
-  { rgb: [80, 150, 140], alpha: 0.34 },
-  { rgb: [34, 86, 78], alpha: 0.68 },
-];
-const DARK_DEEP: [Rgba, Rgba, Rgba] = [
-  { rgb: [8, 32, 36], alpha: 0.22 },
-  { rgb: [8, 32, 36], alpha: 0.55 },
-  { rgb: [5, 18, 20], alpha: 0.88 },
-];
-
-function mix(stops: [Rgba, Rgba, Rgba], value: number): string {
-  const t = Math.min(100, Math.max(0, value)) / 100;
-  const [a, b, factor] = t <= 0.5 ? [stops[0], stops[1], t * 2] : [stops[1], stops[2], (t - 0.5) * 2];
-  const rgb = a.rgb.map((channel, index) => Math.round(channel + (b.rgb[index] - channel) * factor));
-  const alpha = a.alpha + (b.alpha - a.alpha) * factor;
-  return `rgba(${rgb.join(", ")}, ${alpha.toFixed(3)})`;
-}
+import {
+  clampGlassTint,
+  GLASS_SOLID_KEY,
+  GLASS_TINT_DEFAULT,
+  GLASS_TINT_KEY,
+  GLASS_TINT_MAX,
+  GLASS_TINT_MIN,
+  GLASS_TINT_STOPS,
+  tintCss,
+  toneLabel,
+} from "@/lib/glassAppearance";
 
 function applyTint(value: number) {
   const root = document.documentElement;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  root.style.setProperty("--lq-tint", mix(dark ? DARK_TINT : LIGHT_TINT, value));
-  root.style.setProperty("--lq-tint-deep", mix(dark ? DARK_DEEP : LIGHT_DEEP, value));
+  root.style.setProperty("--lq-tint", tintCss(dark ? GLASS_TINT_STOPS.darkTint : GLASS_TINT_STOPS.lightTint, value));
+  root.style.setProperty("--lq-tint-deep", tintCss(dark ? GLASS_TINT_STOPS.darkDeep : GLASS_TINT_STOPS.lightDeep, value));
 }
 
 function applySolid(value: boolean) {
@@ -61,28 +33,19 @@ function applySolid(value: boolean) {
   else delete root.dataset.glassSolid;
 }
 
-function toneLabel(value: number) {
-  if (value < 34) return "Clear";
-  if (value < 67) return "Regular";
-  return "Tinted";
-}
-
 export default function GlassAppearanceControl() {
-  const [tint, setTint] = useState(DEFAULT_TINT);
+  const [tint, setTint] = useState(GLASS_TINT_DEFAULT);
   const [solid, setSolid] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      let storedTint = DEFAULT_TINT;
+      let storedTint = GLASS_TINT_DEFAULT;
       let storedSolid = false;
       try {
-        const raw = window.localStorage.getItem(TINT_KEY);
-        if (raw !== null) {
-          const parsed = Number(raw);
-          if (Number.isFinite(parsed)) storedTint = Math.min(100, Math.max(0, parsed));
-        }
-        storedSolid = window.localStorage.getItem(SOLID_KEY) === "1";
+        const raw = window.localStorage.getItem(GLASS_TINT_KEY);
+        if (raw !== null) storedTint = clampGlassTint(Number(raw));
+        storedSolid = window.localStorage.getItem(GLASS_SOLID_KEY) === "1";
       } catch {
         // Private mode: settings still work for this session.
       }
@@ -105,11 +68,11 @@ export default function GlassAppearanceControl() {
   }, [ready, tint]);
 
   function handleTintChange(next: number) {
-    const value = Math.min(100, Math.max(0, Number(next) || 0));
+    const value = clampGlassTint(Number(next));
     setTint(value);
     applyTint(value);
     try {
-      window.localStorage.setItem(TINT_KEY, String(value));
+      window.localStorage.setItem(GLASS_TINT_KEY, String(value));
     } catch {
       // Ignore storage failure.
     }
@@ -119,7 +82,7 @@ export default function GlassAppearanceControl() {
     setSolid(next);
     applySolid(next);
     try {
-      window.localStorage.setItem(SOLID_KEY, next ? "1" : "0");
+      window.localStorage.setItem(GLASS_SOLID_KEY, next ? "1" : "0");
     } catch {
       // Ignore storage failure.
     }
@@ -140,8 +103,8 @@ export default function GlassAppearanceControl() {
         <Slider
           value={tint}
           onValueChange={(next) => handleTintChange(Array.isArray(next) ? next[0] : next)}
-          min={0}
-          max={100}
+          min={GLASS_TINT_MIN}
+          max={GLASS_TINT_MAX}
           step={1}
           className="mt-3"
         >

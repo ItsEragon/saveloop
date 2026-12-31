@@ -17,4 +17,8 @@ export const dialogGlassButtonClass = `${dialogButtonBase} text-deep-teal hover:
 
 export const dialogDangerButtonClass = `${dialogButtonBase} text-white hover:text-white`;
 
+export const dialogQuietButtonClass = `${dialogButtonBase} bg-[color-mix(in_srgb,var(--lq-text)_8%,transparent)] text-[var(--lq-text)] hover:bg-[color-mix(in_srgb,var(--lq-highlight)_42%,transparent)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:focus-visible:outline-mint`;
+
+export const dialogDangerSolidButtonClass = `${dialogButtonBase} bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:bg-red-600 dark:hover:bg-red-500 dark:focus-visible:outline-red-400`;
+
 export const dialogPrimaryButtonClass = `${dialogButtonBase} bg-jade text-white shadow-sm transition duration-150 ease-[var(--ease-ios)] hover:bg-deep-teal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade disabled:cursor-wait disabled:opacity-70 motion-safe:active:scale-[0.98] dark:bg-mint dark:text-deep-teal dark:hover:bg-white dark:focus-visible:outline-mint`;

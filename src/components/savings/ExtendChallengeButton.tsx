@@ -8,7 +8,7 @@ import { localeForCurrency } from "@/lib/savings/currency";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogGlassButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
+import { dialogPrimaryButtonClass, dialogQuietButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -51,25 +51,21 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
       <DialogActions action={formAction}>
         <input type="hidden" name="challengeId" value={challenge.id} />
         <input type="hidden" name="expectedRevision" value={challenge.revision} />
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => dialog.setOpen(false)}
-            className={dialogGlassButtonClass}
-          >
-            Not now
-          </button>
-        </GlassPill>
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className={dialogGlassButtonClass}
-          >
-            {isPending ? "Extending..." : `Extend to ${nextTemplate.shortLabel}`}
-          </button>
-        </GlassPill>
+        <button
+          type="button"
+          onClick={() => dialog.setOpen(false)}
+          className={dialogQuietButtonClass}
+        >
+          Not now
+        </button>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className={dialogPrimaryButtonClass}
+        >
+          {isPending ? "Extending..." : `Extend to ${nextTemplate.shortLabel}`}
+        </button>
       </DialogActions>
     </GlassDialog>
   );

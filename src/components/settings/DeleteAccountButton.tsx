@@ -5,7 +5,7 @@ import { requestAccountDeletionAction } from "@/app/settings/actions";
 import DialogActions from "@/components/ui/DialogActions";
 import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogDangerButtonClass, dialogGlassButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
+import { dialogDangerSolidButtonClass, dialogQuietButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -37,25 +37,21 @@ function DeleteAccountDialog({ onClose }) {
       ) : null}
       <DialogActions action={formAction}>
         <input type="hidden" name="confirm" value="delete" />
-        <GlassPill className="w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => dialog.setOpen(false)}
-            className={dialogGlassButtonClass}
-          >
-            Keep account
-          </button>
-        </GlassPill>
-        <GlassPill tone="danger" className="w-full sm:w-auto">
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-busy={isPending}
-            className={dialogDangerButtonClass}
-          >
-            {isPending ? "Scheduling..." : "Delete account"}
-          </button>
-        </GlassPill>
+        <button
+          type="button"
+          onClick={() => dialog.setOpen(false)}
+          className={dialogQuietButtonClass}
+        >
+          Keep account
+        </button>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className={dialogDangerSolidButtonClass}
+        >
+          {isPending ? "Scheduling..." : "Delete account"}
+        </button>
       </DialogActions>
     </GlassDialog>
   );

@@ -1,6 +1,7 @@
 import { app } from "@/config/app";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import GlassThemeProvider from "@/components/GlassThemeProvider";
+import { GLASS_INIT_SCRIPT } from "@/lib/glassAppearance";
 import "./globals.css";
 
 export const metadata = {
@@ -42,7 +43,10 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GLASS_INIT_SCRIPT }} />
+      </head>
       <body>
         <GlassThemeProvider>
           <ServiceWorkerRegistrar />
