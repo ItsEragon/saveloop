@@ -133,6 +133,7 @@ export interface ButtonProps
    * to be able to say so.
    */
   glass?: Partial<LiquiGlassProps>;
+  contentClassName?: string;
 }
 
 export function Button({
@@ -140,6 +141,7 @@ export function Button({
   size = 'md',
   glass,
   className,
+  contentClassName,
   style,
   ...props
 }: ButtonProps) {
@@ -169,7 +171,7 @@ export function Button({
         <LiquiGlass
           {...BUTTON_GLASS}
           {...glass}
-          contentClassName={glassButtonContentVariants({ size })}
+          contentClassName={cn(glassButtonContentVariants({ size }), contentClassName)}
         />
       }
     />

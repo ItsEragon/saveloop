@@ -11,7 +11,7 @@ function NavChevron({ direction }) {
       strokeWidth="1.8"
     >
       <path
-        d={direction === "previous" ? "m9.5 3.5-4.5 4.5 4.5 4.5" : "m6.5 3.5 4.5 4.5-4.5 4.5"}
+        d={direction === "previous" ? "m10.25 3.5-4.5 4.5 4.5 4.5" : "m5.75 3.5 4.5 4.5-4.5 4.5"}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

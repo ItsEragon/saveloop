@@ -112,26 +112,19 @@ export default function SettingsView({
         </h2>
 
         <section aria-labelledby="backup-heading" className="mt-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <h3 id="backup-heading" className="text-base font-bold">Backup</h3>
-              <p className={`mt-1 ${muted}`}>
-                Download your profile and every challenge as a JSON file.
-              </p>
-            </div>
-            {challenge ? (
-              <Button
-                href="/settings/export"
-                download
-                className="shrink-0 self-start sm:self-auto"
-              >
+          <h3 id="backup-heading" className="text-base font-bold">Backup</h3>
+          <p className={`mt-1 ${muted}`}>
+            Download your profile and every challenge as a JSON file.
+          </p>
+          {challenge ? (
+            <div className="mt-4">
+              <Button href="/settings/export" download>
                 Download backup
               </Button>
-            ) : null}
-          </div>
-          {!challenge ? (
+            </div>
+          ) : (
             <p className={`mt-2 ${muted}`}>Create a challenge first to download a backup.</p>
-          ) : null}
+          )}
         </section>
 
         <section

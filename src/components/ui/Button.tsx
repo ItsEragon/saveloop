@@ -85,13 +85,14 @@ function NativeButton({
       variant={variant}
       size={size}
       glass={glass}
+      contentClassName={iconOnly ? "size-full p-0" : undefined}
       className={cn(
         "cursor-pointer",
         "touch-target",
         size === "sm" && "touch-target-sm",
         fullWidth && "w-full",
         variant === "accent" && "dark:text-deep-teal",
-        iconOnly && (variant === "glass" ? "size-11 [&_.liqui-glass__content]:p-0" : "size-11 px-0"),
+        iconOnly && (variant === "glass" ? "size-11" : "size-11 px-0"),
         className,
       )}
       {...props}
