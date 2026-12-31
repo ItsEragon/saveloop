@@ -125,6 +125,7 @@ export default function GlassAppearanceControl() {
           min={GLASS_TINT_MIN}
           max={GLASS_TINT_MAX}
           step={1}
+          thumbAlignment="edge"
           className="mt-3"
         >
           <div className="flex items-baseline justify-between gap-4">
