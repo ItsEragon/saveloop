@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
  */
 
 const CONTROL_GLASS = {
-  radius: 9,
+  radius: 16,
   blur: 1,
   refraction: 60,
   bezel: 12,

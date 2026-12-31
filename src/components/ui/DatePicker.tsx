@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/liqui/field";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const CONTROL_GLASS = { radius: 9, blur: 1, refraction: 60, bezel: 12 };
+const CONTROL_GLASS = { radius: radii.inset, blur: 1, refraction: 60, bezel: 12 };
 
 const triggerClass =
   "flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-transparent py-[9px] text-left text-base leading-6 text-[var(--lq-text)] outline-none sm:text-[13px] sm:leading-[18px]";
