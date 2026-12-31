@@ -3,12 +3,10 @@
 import { useActionState, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { requestAccountDeletionAction } from "@/app/settings/actions";
-import AppAlertDialog, { useAppDialog } from "@/components/ui/AppDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter, useAppDialog } from "@/components/ui/AppDialog";
 import Button from "@/components/ui/Button";
 import {
-  GlassDialogClose,
   GlassDialogDescription,
-  GlassDialogFooter,
   GlassDialogTitle,
 } from "@/components/liquid-glass/glass-dialog";
 
@@ -38,12 +36,12 @@ function DeleteAccountDialog({ onClose }) {
       ) : null}
       <form action={formAction}>
         <input type="hidden" name="confirm" value="delete" />
-        <GlassDialogFooter>
-          <GlassDialogClose>Keep account</GlassDialogClose>
-          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose>Keep account</AppDialogClose>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Scheduling..." : "Delete account"}
-          </GlassDialogClose>
-        </GlassDialogFooter>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
     </AppAlertDialog>
   );

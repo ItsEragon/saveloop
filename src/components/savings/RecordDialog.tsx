@@ -4,11 +4,9 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { recordEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
-import AppAlertDialog, { useAppDialog } from "@/components/ui/AppDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter, useAppDialog } from "@/components/ui/AppDialog";
 import {
-  GlassDialogClose,
   GlassDialogDescription,
-  GlassDialogFooter,
   GlassDialogTitle,
 } from "@/components/liquid-glass/glass-dialog";
 
@@ -54,12 +52,12 @@ export default function RecordDialog({
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="slotNumber" value={slotNumber} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <GlassDialogFooter>
-          <GlassDialogClose>Cancel</GlassDialogClose>
-          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose>Cancel</AppDialogClose>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Saving..." : "Mark as saved"}
-          </GlassDialogClose>
-        </GlassDialogFooter>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
     </AppAlertDialog>
   );

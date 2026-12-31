@@ -3,11 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { resetChallengeAction } from "@/app/actions";
-import AppAlertDialog, { useAppDialog } from "@/components/ui/AppDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter, useAppDialog } from "@/components/ui/AppDialog";
 import {
-  GlassDialogClose,
   GlassDialogDescription,
-  GlassDialogFooter,
   GlassDialogTitle,
 } from "@/components/liquid-glass/glass-dialog";
 import Button from "@/components/ui/Button";
@@ -35,12 +33,12 @@ function ResetDialog({ challengeId, expectedRevision, onClose, title, descriptio
       <form action={formAction}>
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <GlassDialogFooter>
-          <GlassDialogClose>Keep challenge</GlassDialogClose>
-          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose>Keep challenge</AppDialogClose>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Deleting..." : confirmLabel}
-          </GlassDialogClose>
-        </GlassDialogFooter>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
     </AppAlertDialog>
   );

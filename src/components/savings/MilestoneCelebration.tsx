@@ -3,11 +3,9 @@
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { acknowledgeMilestonesAction } from "@/app/actions";
-import AppAlertDialog from "@/components/ui/AppDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter } from "@/components/ui/AppDialog";
 import {
-  GlassDialogClose,
   GlassDialogDescription,
-  GlassDialogFooter,
   GlassDialogTitle,
 } from "@/components/liquid-glass/glass-dialog";
 import type { Milestone } from "@/lib/types";
@@ -72,11 +70,11 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
         {milestones.map((milestone) => (
           <input key={milestone.id} type="hidden" name="milestoneKey" value={milestone.id} />
         ))}
-        <GlassDialogFooter>
-          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Saving..." : "Keep going"}
-          </GlassDialogClose>
-        </GlassDialogFooter>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
     </AppAlertDialog>
   );

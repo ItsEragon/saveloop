@@ -5,12 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { extendChallengeAction } from "@/app/actions";
 import { endDateForSlots, formatSavedDate } from "@/lib/savings/dates";
 import { localeForCurrency } from "@/lib/savings/currency";
-import AppAlertDialog, { useAppDialog } from "@/components/ui/AppDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter, useAppDialog } from "@/components/ui/AppDialog";
 import Button from "@/components/ui/Button";
 import {
-  GlassDialogClose,
   GlassDialogDescription,
-  GlassDialogFooter,
   GlassDialogTitle,
 } from "@/components/liquid-glass/glass-dialog";
 
@@ -49,12 +47,12 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
       <form action={formAction}>
         <input type="hidden" name="challengeId" value={challenge.id} />
         <input type="hidden" name="expectedRevision" value={challenge.revision} />
-        <GlassDialogFooter>
-          <GlassDialogClose>Not now</GlassDialogClose>
-          <GlassDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose>Not now</AppDialogClose>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Extending..." : `Extend to ${nextTemplate.shortLabel}`}
-          </GlassDialogClose>
-        </GlassDialogFooter>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
     </AppAlertDialog>
   );

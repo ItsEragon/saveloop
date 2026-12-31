@@ -1,7 +1,13 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
-import { GlassDialog, GlassDialogContent } from "@/components/liquid-glass/glass-dialog";
+import { useCallback, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogFooter,
+} from "@/components/liquid-glass/glass-dialog";
+import { cn } from "@/lib/utils";
 
 /** Shared open state for conditionally mounted SaveLoop dialogs. */
 export function useAppDialog(onClose?: () => void) {
@@ -19,6 +25,42 @@ export function useAppDialog(onClose?: () => void) {
     onOpenChange: handleOpenChange,
     onOpenChangeComplete: handleOpenChangeComplete,
   };
+}
+
+type AppDialogCloseProps = ComponentProps<typeof GlassDialogClose>;
+
+/** Dialog action that maps the kit's primary action onto SaveLoop's jade/mint accent. */
+export function AppDialogClose({ variant = "quiet", className, ...rest }: AppDialogCloseProps) {
+  return (
+    <GlassDialogClose
+      variant={variant}
+      className={cn(
+        "app-dialog-action px-2! text-sm! whitespace-normal! sm:px-4! sm:text-[15px]!",
+        variant === "solid" && "app-dialog-solid",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+/** Dialog action row: two actions always share one row; three stack. */
+export function AppDialogFooter({
+  className,
+  children,
+  stack,
+  ...rest
+}: ComponentProps<typeof GlassDialogFooter>) {
+  const count = Array.isArray(children) ? children.flat().filter(Boolean).length : 1;
+  return (
+    <GlassDialogFooter
+      stack={stack ?? count > 2}
+      className={cn("flex-nowrap! [&>*]:min-w-0", className)}
+      {...rest}
+    >
+      {children}
+    </GlassDialogFooter>
+  );
 }
 
 /** SaveLoop's alert dialog shell on the liquid-glass kit's GlassDialog. */
@@ -40,7 +82,7 @@ export default function AppAlertDialog({
       onOpenChange={(next, details) => onOpenChange?.(next, details as { reason?: string })}
       onOpenChangeComplete={onOpenChangeComplete}
     >
-      <GlassDialogContent>{children}</GlassDialogContent>
+      <GlassDialogContent className="rounded-[24px]!">{children}</GlassDialogContent>
     </GlassDialog>
   );
 }

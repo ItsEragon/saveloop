@@ -17,7 +17,7 @@ body {
   --color-gold: #ffb52b;
   --color-muted: #566665;
   --color-muted-dark: #a7b6b5;
-  /* Radius scale shared with src/config/radius.js; CSS pills are unbounded, Liqui uses numeric 999. */
+  /* Radius scale shared with src/config/radius.ts: control = pill, surface = 24, inset = 16, compact = 12. */
   --radius-compact: 0.75rem;
   --radius-inset: 1rem;
   --radius-surface: 1.5rem;
@@ -699,4 +699,19 @@ html[data-glass-solid="true"] [data-glass-popup] :is([role="listbox"], [role="me
     clip-path: none !important;
     filter: none !important;
   }
+}
+
+/* Dialog primary actions use SaveLoop's accent instead of the kit's system blue. */
+.app-dialog-solid {
+  background-color: #008765 !important;
+  color: #ffffff !important;
+}
+
+[data-glass-tone="dark"] .app-dialog-solid {
+  background-color: #42e5af !important;
+  color: #182322 !important;
+}
+
+.app-dialog-action:focus-visible {
+  outline-color: var(--lq-accent) !important;
 }
