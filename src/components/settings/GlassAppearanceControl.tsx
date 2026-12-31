@@ -112,7 +112,7 @@ export default function GlassAppearanceControl() {
   return (
     <div
       aria-busy={!ready}
-      className={`mt-5 space-y-5 ${ready ? "" : "invisible"}`}
+      className={`glass-appearance-control mt-5 space-y-5 ${ready ? "" : "invisible"}`}
     >
       <div
         className="mt-3"

@@ -757,6 +757,27 @@ html[data-glass-solid="true"] [data-glass-popup] :is([role="listbox"], [role="me
   }
 }
 
+/* Brand accent for all focus rings/outlines, replacing the vendored kit's
+   hard-coded Apple-blue (#3291FF). Keyboard focus stays visible in jade (light)
+   or mint (dark); pointer focus follows each control's own suppression. */
+:focus-visible {
+  --tw-ring-color: var(--lq-accent) !important;
+  outline-color: var(--lq-accent) !important;
+}
+
+/* Kit controls that put the focus outline on a wrapper via :has(). */
+.glass-appearance-control :is(:focus-visible, :has(:focus-visible)) {
+  --tw-ring-color: var(--lq-accent) !important;
+  outline-color: var(--lq-accent) !important;
+}
+
+/* GlassTabBar tries to hide its ring for pointer focus with `ring-0`, but the
+   blue `focus-visible:ring-2` rule can win on CSS order; make pointer focus explicit. */
+.section-tab-bar [data-glass-pointed] [role="tab"]:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 /* Dialog primary actions use SaveLoop's accent instead of the kit's system blue. */
 .app-dialog-solid {
   background-color: #008765 !important;

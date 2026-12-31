@@ -64,7 +64,7 @@ export default function SectionTabBar() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
       <div
-        className="pointer-events-auto w-[274px] max-w-full"
+        className="section-tab-bar pointer-events-auto w-[274px] max-w-full"
         style={{ "--tab-bar-accent": "var(--lq-accent)" } as CSSProperties}
       >
         <GlassTabBar
