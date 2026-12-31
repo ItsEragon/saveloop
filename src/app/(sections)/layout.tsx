@@ -5,8 +5,8 @@ import { loadSectionsBootstrapData } from "@/lib/savings/sectionsData";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import AppSkeleton from "@/components/savings/AppSkeleton";
-import LoadError from "@/components/savings/LoadError";
 import SavingsProvider from "@/components/savings/SavingsProvider";
+import SectionsLoadError from "@/components/savings/SectionsLoadError";
 import SectionsRedirect from "@/components/savings/SectionsRedirect";
 
 export const instant = false;
@@ -30,7 +30,7 @@ async function SectionsShell({ children }: { children: ReactNode }) {
     return (
       <>
         <AppHeader autoActive />
-        <LoadError retryHref="/" />
+        <SectionsLoadError />
       </>
     );
   }

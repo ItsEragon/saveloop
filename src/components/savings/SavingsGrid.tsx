@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
@@ -22,6 +22,50 @@ type GridFilter = "pending" | "saved" | "all";
 type SelectedSlot =
   | { type: "record"; slotNumber: number; amountMinor: number; expectedRevision: number }
   | { type: "undo"; entry: SavingsEntry; slotNumber: number; amountMinor: number; expectedRevision: number };
+
+interface SlotCellProps {
+  slotNumber: number;
+  entry: SavingsEntry | undefined;
+  amountMinor: number;
+  disabled: boolean;
+  label: string;
+  currency: Challenge["currency"];
+  celebrating: boolean;
+  onSelect: (entry: SavingsEntry | undefined, slotNumber: number, amountMinor: number) => void;
+}
+
+const SlotCell = memo(function SlotCell({
+  slotNumber,
+  entry,
+  amountMinor,
+  disabled,
+  label,
+  currency,
+  celebrating,
+  onSelect,
+}: SlotCellProps) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={label}
+      onClick={() => onSelect(entry, slotNumber, amountMinor)}
+      className={`flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-inset border px-1 py-2 text-center transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.96] disabled:cursor-not-allowed dark:focus-visible:outline-mint ${celebrating ? "saved-slot-pop" : ""} ${
+        entry
+          ? "border-jade bg-jade text-white hover:bg-deep-teal dark:border-mint dark:bg-mint dark:text-deep-teal dark:hover:bg-white"
+          : "border-deep-teal/15 bg-white text-deep-teal hover:border-jade hover:bg-jade/5 disabled:border-deep-teal/10 disabled:bg-white/60 disabled:text-deep-teal/45 disabled:hover:border-deep-teal/10 disabled:hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-mint dark:hover:bg-white/10 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-white/5"
+      }`}
+    >
+      <span className="flex items-center gap-1 text-[11px] font-semibold leading-none tabular-nums opacity-85">
+        {entry ? <CheckIcon /> : null}
+        <span>{slotNumber}</span>
+      </span>
+      <span className="mt-1 text-[11px] font-bold leading-tight tabular-nums sm:text-xs">
+        {formatMoney(amountMinor, currency)}
+      </span>
+    </button>
+  );
+});
 
 export default function SavingsGrid({ challenge, entries, canSave }: { challenge: Challenge; entries: SavingsEntry[]; canSave: boolean }) {
   const [filter, setFilter] = useState<GridFilter>("pending");
@@ -57,26 +101,30 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
     };
   }, [entries]);
 
-  const visibleSlots = slots.filter((slotNumber) => {
+  const visibleSlots = useMemo(() => slots.filter((slotNumber) => {
     if (filter === "pending") return !entryBySlot.has(slotNumber);
     if (filter === "saved") return entryBySlot.has(slotNumber);
     return true;
-  });
+  }), [entryBySlot, filter, slots]);
 
-  const filters = [
+  const filters = useMemo(() => [
     { value: "pending", label: "Pending", count: summary.remainingSlots },
     { value: "saved", label: "Saved", count: summary.completedSlots },
     { value: "all", label: "All", count: challenge.slot_count },
-  ];
+  ], [challenge.slot_count, summary.completedSlots, summary.remainingSlots]);
 
-  function openSlot(entry: SavingsEntry | undefined, slotNumber: number, amountMinor: number) {
+  const openSlot = useCallback((entry: SavingsEntry | undefined, slotNumber: number, amountMinor: number) => {
     setNotice("");
     if (entry) {
       setSelected({ type: "undo", entry, slotNumber, amountMinor, expectedRevision: challenge.revision });
     } else {
       setSelected({ type: "record", slotNumber, amountMinor, expectedRevision: challenge.revision });
     }
-  }
+  }, [challenge.revision]);
+
+  const handleFilterChange = useCallback((value: string) => {
+    setFilter(value as GridFilter);
+  }, []);
 
   return (
     <section aria-labelledby="slots-heading" className="mt-6">
@@ -87,7 +135,7 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
         </div>
         <GlassTabs
           value={filter}
-          onValueChange={(value) => setFilter(value as GridFilter)}
+          onValueChange={handleFilterChange}
           items={filters}
           label="Filter slots"
         />
@@ -116,25 +164,16 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
 
           return (
             <li key={slotNumber}>
-              <button
-                type="button"
+              <SlotCell
+                slotNumber={slotNumber}
+                entry={entry}
+                amountMinor={amountMinor}
                 disabled={disabled}
-                aria-label={label}
-                onClick={() => openSlot(entry, slotNumber, amountMinor)}
-                className={`flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-inset border px-1 py-2 text-center transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.96] disabled:cursor-not-allowed dark:focus-visible:outline-mint ${celebratingSlot === slotNumber ? "saved-slot-pop" : ""} ${
-                  entry
-                    ? "border-jade bg-jade text-white hover:bg-deep-teal dark:border-mint dark:bg-mint dark:text-deep-teal dark:hover:bg-white"
-                    : "border-deep-teal/15 bg-white text-deep-teal hover:border-jade hover:bg-jade/5 disabled:border-deep-teal/10 disabled:bg-white/60 disabled:text-deep-teal/45 disabled:hover:border-deep-teal/10 disabled:hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-mint dark:hover:bg-white/10 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-white/5"
-                }`}
-              >
-                <span className="flex items-center gap-1 text-[11px] font-semibold leading-none tabular-nums opacity-85">
-                  {entry ? <CheckIcon /> : null}
-                  <span>{slotNumber}</span>
-                </span>
-                <span className="mt-1 text-[11px] font-bold leading-tight tabular-nums sm:text-xs">
-                  {formatMoney(amountMinor, challenge.currency)}
-                </span>
-              </button>
+                label={label}
+                currency={challenge.currency}
+                celebrating={celebratingSlot === slotNumber}
+                onSelect={openSlot}
+              />
             </li>
           );
         })}

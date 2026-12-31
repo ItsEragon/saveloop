@@ -96,3 +96,7 @@ The app has `cacheComponents: true` and `partialPrefetching: true`:
 - `src/components/ui/GlassTabPill.tsx`, `GlassTabs.tsx`
 - `src/lib/savings/sectionsData.ts`, `src/lib/types.ts`
 - `docs/DECISIONS.md` ADR-090
+
+## Follow-up: neutral session gate
+
+`SectionsRedirect` originally rendered the dashboard skeleton while `router.replace` ran. It now renders a compact centered "Checking your session..." status (`role="status"`) instead, so unauthenticated visits do not flash fake page content. Load failures use route-aware `SectionsLoadError` copy and retry targets. See ADR-093.
