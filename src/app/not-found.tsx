@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { app } from "@/config/app";
 import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
@@ -19,20 +18,11 @@ export default function NotFound() {
           >
             404
           </p>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
             This page slipped through the loop.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
-            The link may be broken or the page has moved. Your savings are still right where you left them.
-          </p>
-          <div className="mt-7 flex flex-col items-center gap-4">
+          <div className="mt-6">
             <Button href="/">Back to {app.name}</Button>
-            <Link
-              href="/support"
-              className="inline-flex min-h-11 items-center rounded-compact px-2 text-sm font-semibold underline underline-offset-4 hover:text-jade focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade dark:hover:text-mint dark:focus-visible:outline-mint"
-            >
-              Get help
-            </Link>
           </div>
         </GlassSurface>
       </main>
