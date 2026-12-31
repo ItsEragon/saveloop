@@ -12,6 +12,7 @@ import {
   shiftDateByMonths,
 } from "@/lib/savings/calendar";
 import { addDaysToDateString, formatSavedDate } from "@/lib/savings/dates";
+import { radii } from "@/config/radius";
 import AnchoredPopover from "./AnchoredPopover";
 import GlassSurface from "./GlassSurface";
 import { describedBy, fieldErrorClass } from "./fields";
@@ -263,7 +264,7 @@ export default function DatePicker({
               className="popover-panel w-full origin-top"
             >
               <GlassSurface
-                radius={20}
+                radius={radii.inset}
                 blur={1}
                 refraction={110}
                 bezel={24}

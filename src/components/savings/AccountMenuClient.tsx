@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
+import { radii } from "@/config/radius";
 import {
   Menu,
   MenuContent,
@@ -47,7 +48,12 @@ export default function AccountMenuClient({
             <UserIcon />
           )}
         </MenuTrigger>
-        <MenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
+        <MenuContent
+          align="end"
+          sideOffset={8}
+          glass={{ radius: radii.surface }}
+          className="w-64 max-w-[calc(100vw-2rem)]"
+        >
           <div className="px-2 py-2">
             <p className="truncate text-sm font-bold text-[var(--lq-text)]">
               {displayName || "Your account"}

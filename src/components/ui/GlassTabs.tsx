@@ -1,7 +1,16 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@/components/ui/liqui/tabs";
+import { radii } from "@/config/radius";
+
+// Keep SaveLoop's full-pill segmented control instead of liqui's default
+// 11px squircle indicator (see TabsList/TabsTab classes in liqui/tabs.tsx).
+const PILL_CORNER_STYLE: CSSProperties & Record<"--lq-tab-r" | "--lq-tab-corner", string> = {
+  "--lq-tab-r": "999px",
+  "--lq-tab-corner": "superellipse(1)",
+};
 
 export interface GlassTabItem {
   value: string;
@@ -37,7 +46,7 @@ export default function GlassTabs({
       onValueChange={(next) => onValueChange?.(String(next))}
       className={className || (fluid ? "w-full sm:w-[300px]" : "w-full sm:w-[330px]")}
     >
-      <TabsList aria-label={label} activateOnFocus={!isLinkMode}>
+      <TabsList aria-label={label} activateOnFocus={!isLinkMode} style={PILL_CORNER_STYLE}>
         {items.map((item) => {
           const content = (
             <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
@@ -69,7 +78,7 @@ export default function GlassTabs({
             </TabsTab>
           );
         })}
-        <TabsIndicator />
+        <TabsIndicator glass={{ radius: radii.pill }} />
       </TabsList>
     </Tabs>
   );

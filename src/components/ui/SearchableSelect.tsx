@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
+import { radii } from "@/config/radius";
 import AnchoredPopover from "./AnchoredPopover";
 import GlassSurface from "./GlassSurface";
 import {
@@ -222,7 +223,7 @@ export default function SearchableSelect({
               className="popover-panel w-full origin-top"
             >
               <GlassSurface
-                radius={18}
+                radius={radii.inset}
                 blur={1}
                 refraction={110}
                 bezel={22}
