@@ -86,6 +86,7 @@ function NativeButton({
       size={size}
       glass={glass}
       className={cn(
+        "cursor-pointer",
         "touch-target",
         size === "sm" && "touch-target-sm",
         fullWidth && "w-full",
@@ -153,6 +154,7 @@ function LinkButton({
       style={style}
       className={cn(
         buttonVariants({ variant, size }),
+        "cursor-pointer",
         "focus-visible:outline-solid",
         "touch-target",
         size === "sm" && "touch-target-sm",
