@@ -2,10 +2,16 @@
 
 import { useActionState, useState } from "react";
 import { resetChallengeAction } from "@/app/actions";
-import DialogActions from "@/components/ui/DialogActions";
-import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
+import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogDangerSolidButtonClass, dialogQuietButtonClass, glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
+import { Button } from "@/components/ui/liqui/button";
+import {
+  AlertDialogActions,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/liqui/alert-dialog";
+import { glassPillButtonClass, quietActionClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
@@ -15,44 +21,30 @@ function ResetDialog({ challengeId, expectedRevision, onClose, title, descriptio
   const open = dialog.open && !state.ok;
 
   return (
-    <GlassDialog
+    <GlassAlertDialog
       open={open}
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
-      labelledBy="reset-dialog-title"
     >
-      <p className="text-sm font-semibold text-jade dark:text-mint">Empty challenge</p>
-      <h2 id="reset-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
-        {title}
-      </h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
-        {description}
-      </p>
+      <p className="mb-1.5 text-[13px] font-semibold text-jade dark:text-mint">Empty challenge</p>
+      <AlertDialogTitle>{title}</AlertDialogTitle>
+      <AlertDialogDescription>{description}</AlertDialogDescription>
       {state.message ? (
         <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
         </p>
       ) : null}
-      <DialogActions action={formAction}>
+      <form action={formAction}>
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <button
-          type="button"
-          onClick={() => dialog.setOpen(false)}
-          className={dialogQuietButtonClass}
-        >
-          Keep challenge
-        </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isPending}
-          className={dialogDangerSolidButtonClass}
-        >
-          {isPending ? "Deleting..." : confirmLabel}
-        </button>
-      </DialogActions>
-    </GlassDialog>
+        <AlertDialogActions className="flex-wrap">
+          <AlertDialogClose nativeButton={false} render={<Button>Keep challenge</Button>} />
+          <Button type="submit" variant="danger" disabled={isPending} aria-busy={isPending}>
+            {isPending ? "Deleting..." : confirmLabel}
+          </Button>
+        </AlertDialogActions>
+      </form>
+    </GlassAlertDialog>
   );
 }
 

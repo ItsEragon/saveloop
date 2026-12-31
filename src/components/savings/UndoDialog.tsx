@@ -4,9 +4,14 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { undoEntryAction } from "@/app/actions";
 import { formatMoney } from "@/lib/savings/currency";
-import DialogActions from "@/components/ui/DialogActions";
-import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
-import { dialogDangerSolidButtonClass, dialogQuietButtonClass } from "@/components/ui/glassStyles";
+import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
+import { Button } from "@/components/ui/liqui/button";
+import {
+  AlertDialogActions,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/liqui/alert-dialog";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -32,46 +37,34 @@ export default function UndoDialog({
   }, [state.close, state.message, onNotice, router]);
 
   return (
-    <GlassDialog
+    <GlassAlertDialog
       open={open}
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
-      labelledBy="undo-dialog-title"
     >
-      <p className="text-sm font-semibold text-jade tabular-nums dark:text-mint">
+      <p className="mb-1.5 text-[13px] font-semibold text-jade tabular-nums dark:text-mint">
         Slot {slotNumber} · {formatMoney(amountMinor, currency)}
       </p>
-      <h2 id="undo-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
-        Undo this saving?
-      </h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
+      <AlertDialogTitle>Undo this saving?</AlertDialogTitle>
+      <AlertDialogDescription>
         This removes the saved entry for Slot {slotNumber} from your total. You can mark it saved again later.
-      </p>
+      </AlertDialogDescription>
       {!state.close && state.message ? (
         <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
         </p>
       ) : null}
-      <DialogActions action={formAction}>
+      <form action={formAction}>
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="entryId" value={entryId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <button
-          type="button"
-          onClick={() => dialog.setOpen(false)}
-          className={dialogQuietButtonClass}
-        >
-          Keep it saved
-        </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isPending}
-          className={dialogDangerSolidButtonClass}
-        >
-          {isPending ? "Undoing..." : "Undo saving"}
-        </button>
-      </DialogActions>
-    </GlassDialog>
+        <AlertDialogActions className="flex-wrap">
+          <AlertDialogClose nativeButton={false} render={<Button>Keep it saved</Button>} />
+          <Button type="submit" variant="danger" disabled={isPending} aria-busy={isPending}>
+            {isPending ? "Undoing..." : "Undo saving"}
+          </Button>
+        </AlertDialogActions>
+      </form>
+    </GlassAlertDialog>
   );
 }

@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 import { extendChallengeAction } from "@/app/actions";
 import { endDateForSlots, formatSavedDate } from "@/lib/savings/dates";
 import { localeForCurrency } from "@/lib/savings/currency";
-import DialogActions from "@/components/ui/DialogActions";
-import GlassDialog, { useGlassDialog } from "@/components/ui/GlassDialog";
+import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
 import GlassPill from "@/components/ui/GlassPill";
-import { dialogPrimaryButtonClass, dialogQuietButtonClass, glassPillButtonClass } from "@/components/ui/glassStyles";
+import { Button } from "@/components/ui/liqui/button";
+import {
+  AlertDialogActions,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/liqui/alert-dialog";
+import { glassPillButtonClass } from "@/components/ui/glassStyles";
 
 const initialState = { ok: false, status: "idle", close: false, message: "" };
 
@@ -26,48 +32,36 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
   }, [state.close, router]);
 
   return (
-    <GlassDialog
+    <GlassAlertDialog
       open={open}
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
-      labelledBy="extend-dialog-title"
     >
-      <p className="text-sm font-semibold text-jade dark:text-mint">
+      <p className="mb-1.5 text-[13px] font-semibold text-jade dark:text-mint">
         {challenge.slot_count} → {nextTemplate.slots} slots
       </p>
-      <h2 id="extend-dialog-title" className="mt-2 text-2xl font-bold tracking-tight">
-        Extend to {nextTemplate.label}?
-      </h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
+      <AlertDialogTitle>Extend to {nextTemplate.label}?</AlertDialogTitle>
+      <AlertDialogDescription>
         This adds {addedSlots} new slots ({challenge.slot_count + 1}–{nextTemplate.slots}) and moves
         the planned end date to {formatSavedDate(newEndDate, locale)}. Every saved entry stays in
         place. You can extend again until the last day.
-      </p>
+      </AlertDialogDescription>
       {!state.close && state.message ? (
         <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
         </p>
       ) : null}
-      <DialogActions action={formAction}>
+      <form action={formAction}>
         <input type="hidden" name="challengeId" value={challenge.id} />
         <input type="hidden" name="expectedRevision" value={challenge.revision} />
-        <button
-          type="button"
-          onClick={() => dialog.setOpen(false)}
-          className={dialogQuietButtonClass}
-        >
-          Not now
-        </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isPending}
-          className={dialogPrimaryButtonClass}
-        >
-          {isPending ? "Extending..." : `Extend to ${nextTemplate.shortLabel}`}
-        </button>
-      </DialogActions>
-    </GlassDialog>
+        <AlertDialogActions className="flex-wrap">
+          <AlertDialogClose nativeButton={false} render={<Button>Not now</Button>} />
+          <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+            {isPending ? "Extending..." : `Extend to ${nextTemplate.shortLabel}`}
+          </Button>
+        </AlertDialogActions>
+      </form>
+    </GlassAlertDialog>
   );
 }
 
