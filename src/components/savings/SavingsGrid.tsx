@@ -78,7 +78,10 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
   const handleNotice = useCallback((message: string) => setNotice(message), []);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setNotice(""));
+    const frame = window.requestAnimationFrame(() => {
+      setNotice("");
+      setSelected(null);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 

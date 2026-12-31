@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { extendChallengeAction } from "@/app/actions";
 import { endDateForSlots, formatSavedDate } from "@/lib/savings/dates";
 import { localeForCurrency } from "@/lib/savings/currency";
@@ -61,7 +61,14 @@ function ExtendDialog({ challenge, nextTemplate, onClose }) {
 }
 
 export default function ExtendChallengeButton({ challenge, nextTemplate, className = "" }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setOpen(false));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
   if (!nextTemplate) return null;
   return (
     <>

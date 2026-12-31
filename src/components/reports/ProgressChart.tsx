@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { formatMoney, getCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import { daysInclusive } from "@/lib/savings/reports";
@@ -22,8 +23,14 @@ function formatTick(date, locale, compact) {
 }
 
 export default function ProgressChart({ data, currency, locale }) {
+  const pathname = usePathname();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setActiveIndex(null));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, data.start, data.end, data.label]);
   const gradientId = `chart-area-${useId().replaceAll(":", "")}`;
   const points = data.points;
   const count = points.length;

@@ -20,6 +20,7 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
   const router = useRouter();
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
   const [selectedTimezone, setSelectedTimezone] = useState(timezone);
+  const [feedbackDismissed, setFeedbackDismissed] = useState(false);
   const [state, formAction, isPending] = useActionState(updatePreferencesAction, initialState);
 
   useEffect(() => {
@@ -27,14 +28,21 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
   }, [state, router]);
 
   return (
-    <Form action={formAction} className="mt-5 max-w-xl">
+    <Form
+      action={formAction}
+      onSubmitCapture={() => setFeedbackDismissed(false)}
+      className="mt-5 max-w-xl"
+    >
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <SearchableSelect
           id="preferredCurrency"
           name="currency"
           label="Default currency"
           value={selectedCurrency}
-          onChange={setSelectedCurrency}
+          onChange={(value) => {
+            setFeedbackDismissed(true);
+            setSelectedCurrency(value);
+          }}
           options={currencyChoices}
         />
         <SearchableSelect
@@ -42,14 +50,17 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
           name="timezone"
           label="Default time zone"
           value={selectedTimezone}
-          onChange={setSelectedTimezone}
+          onChange={(value) => {
+            setFeedbackDismissed(true);
+            setSelectedTimezone(value);
+          }}
           options={timeZoneChoices}
         />
       </div>
       <p className="text-sm leading-relaxed text-muted dark:text-muted-dark">
         Used for new challenges. Existing challenges keep their own currency and time zone.
       </p>
-      {state.status === "saved" && state.message ? (
+      {state.status === "saved" && !feedbackDismissed && state.message ? (
         <p role="status" className="text-sm font-medium text-jade dark:text-mint">
           {state.message}
         </p>

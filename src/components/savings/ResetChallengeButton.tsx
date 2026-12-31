@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { resetChallengeAction } from "@/app/actions";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
 import {
@@ -54,7 +55,14 @@ export default function ResetChallengeButton({
   confirmLabel = "Delete challenge",
   quiet = false,
 }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setOpen(false));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
   return (
     <>
       <Button

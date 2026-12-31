@@ -17,7 +17,10 @@ export default function HistoryList({ challenge, entries }: { challenge: Challen
   const locale = localeForCurrency(challenge.currency);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setNotice(""));
+    const frame = window.requestAnimationFrame(() => {
+      setNotice("");
+      setSelected(null);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 

@@ -154,12 +154,14 @@ export default function ChallengesView({ items, activeId = null }) {
                       ) : null}
                       {challenge.archived_at ? (
                         <ArchiveChallengeButton
+                          key={`${challenge.id}-archived`}
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
                           archived
                         />
                       ) : summary.completedSlots >= challenge.slot_count ? (
                         <ArchiveChallengeButton
+                          key={`${challenge.id}-active`}
                           challengeId={challenge.id}
                           expectedRevision={challenge.revision}
                         />

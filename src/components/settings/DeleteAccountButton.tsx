@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { requestAccountDeletionAction } from "@/app/settings/actions";
 import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
 import Button from "@/components/ui/Button";
@@ -49,7 +50,14 @@ function DeleteAccountDialog({ onClose }) {
 }
 
 export default function DeleteAccountButton() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setOpen(false));
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
   return (
     <>
       <Button type="button" variant="danger" onClick={() => setOpen(true)}>
