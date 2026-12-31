@@ -14,7 +14,7 @@ export default function Submit({ children, pendingLabel }: { children: ReactNode
       disabled={pending}
       aria-busy={pending}
       glass={{ radius: 22 }}
-      className="min-h-11 gap-3 text-sm leading-5 font-semibold"
+      className="min-h-11 gap-3 text-sm leading-5 font-medium"
       style={{ "--lq-h": "44px" } as CSSProperties}
     >
       {pending ? pendingLabel : children}

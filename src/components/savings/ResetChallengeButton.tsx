@@ -3,30 +3,28 @@
 import { useActionState, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { resetChallengeAction } from "@/app/actions";
-import GlassAlertDialog, { useGlassDialog } from "@/components/ui/GlassAlertDialog";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter, useAppDialog } from "@/components/ui/AppDialog";
 import {
-  AlertDialogActions,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/liqui/alert-dialog";
+  GlassDialogDescription,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import Button from "@/components/ui/Button";
 
 const initialState = { ok: false, status: "idle", message: "" };
 
 function ResetDialog({ challengeId, expectedRevision, onClose, title, description, confirmLabel }) {
   const [state, formAction, isPending] = useActionState(resetChallengeAction, initialState);
-  const dialog = useGlassDialog(onClose);
+  const dialog = useAppDialog(onClose);
   const open = dialog.open && !state.ok;
 
   return (
-    <GlassAlertDialog
+    <AppAlertDialog
       open={open}
       onOpenChange={dialog.onOpenChange}
       onOpenChangeComplete={dialog.onOpenChangeComplete}
     >
-      <AlertDialogTitle>{title}</AlertDialogTitle>
-      <AlertDialogDescription>{description}</AlertDialogDescription>
+      <GlassDialogTitle>{title}</GlassDialogTitle>
+      <GlassDialogDescription>{description}</GlassDialogDescription>
       {state.message ? (
         <p role="alert" className="mt-4 rounded-inset bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950/50 dark:text-red-200">
           {state.message}
@@ -35,14 +33,14 @@ function ResetDialog({ challengeId, expectedRevision, onClose, title, descriptio
       <form action={formAction}>
         <input type="hidden" name="challengeId" value={challengeId} />
         <input type="hidden" name="expectedRevision" value={expectedRevision} />
-        <AlertDialogActions className="flex-wrap">
-          <AlertDialogClose nativeButton={false} render={<Button>Keep challenge</Button>} />
-          <Button type="submit" variant="danger" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose>Keep challenge</AppDialogClose>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Deleting..." : confirmLabel}
-          </Button>
-        </AlertDialogActions>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
-    </GlassAlertDialog>
+    </AppAlertDialog>
   );
 }
 

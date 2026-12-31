@@ -10,7 +10,7 @@ export default function MilestoneTrack({ percent = 0, className = "" }) {
       <Progress value={clamped} className="gap-0">
         <ProgressTrack />
       </Progress>
-      <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums" aria-hidden="true">
+      <div className="relative mt-1.5 h-4 text-xs font-medium tabular-nums" aria-hidden="true">
         {LABELS.map((label) => (
           <span
             key={label}

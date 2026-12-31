@@ -2,7 +2,7 @@ import { formatAccountDate } from "@/lib/savings/account";
 import { localeForCurrency } from "@/lib/savings/currency";
 import type { AccountDeletionStatus } from "@/lib/savings/account";
 import type { Challenge, Profile } from "@/lib/types";
-import type { SearchableOption } from "@/components/ui/SearchableSelect";
+import type { GlassSelectOption as SearchableOption } from "@/components/ui/GlassSelectField";
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
 import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
@@ -10,7 +10,7 @@ import GlassAppearanceControl from "@/components/settings/GlassAppearanceControl
 import PreferencesForm from "@/components/settings/PreferencesForm";
 import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 const muted = "text-sm leading-relaxed text-muted dark:text-muted-dark";
 
@@ -44,46 +44,46 @@ export default function SettingsView({
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Account settings</h1>
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Account settings</h1>
       </section>
 
       {deletion.scheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="deletion-scheduled-heading"
           className="mt-6"
           contentClassName="p-5 sm:p-6"
         >
-          <h2 id="deletion-scheduled-heading" className="text-xl font-bold tracking-tight">
+          <h2 id="deletion-scheduled-heading" className="text-xl font-medium tracking-tight">
             Account scheduled for deletion
           </h2>
           <p className={`mt-2 ${muted}`}>
             Your data will be deleted on {purgeDate}. Signing in does not cancel deletion. Choose{" "}
-            <span className="font-semibold">Keep my account</span> to cancel and keep your progress.
+            <span className="font-medium">Keep my account</span> to cancel and keep your progress.
           </p>
           <KeepAccountButton className="mt-4" />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="profile-heading"
         className="mt-6"
         contentClassName="p-5 sm:p-6"
       >
-        <h2 id="profile-heading" className="text-xl font-bold tracking-tight">
+        <h2 id="profile-heading" className="text-xl font-medium tracking-tight">
           Profile
         </h2>
         <p className={`mt-2 ${muted}`}>
           Signed in as{" "}
-          <span className="font-semibold break-all text-deep-teal dark:text-white">
+          <span className="font-medium break-all text-deep-teal dark:text-white">
             {email || "your Google account"}
           </span>
           .
         </p>
         <DisplayNameForm initialName={profile?.display_name ?? ""} googleName={googleName} />
         <div className="mt-6 border-t border-deep-teal/10 pt-5 dark:border-white/10">
-          <h3 className="text-base font-bold">Challenge defaults</h3>
+          <h3 className="text-base font-medium">Challenge defaults</h3>
           <PreferencesForm
             currency={defaults.currency}
             timezone={defaults.timezone}
@@ -91,27 +91,27 @@ export default function SettingsView({
             timeZoneChoices={timeZoneChoices}
           />
         </div>
-      </GlassSurface>
+      </AppCard>
 
       <section aria-labelledby="appearance-heading" className="appearance-panel mt-6 p-5 sm:p-6">
-        <h2 id="appearance-heading" className="text-xl font-bold tracking-tight">
+        <h2 id="appearance-heading" className="text-xl font-medium tracking-tight">
           Appearance
         </h2>
         <GlassAppearanceControl />
       </section>
 
-      <GlassSurface
+      <AppCard
         role="region"
         aria-labelledby="data-heading"
         className="mt-6"
         contentClassName="p-5 sm:p-6"
       >
-        <h2 id="data-heading" className="text-xl font-bold tracking-tight">
+        <h2 id="data-heading" className="text-xl font-medium tracking-tight">
           Data and account
         </h2>
 
         <section aria-labelledby="backup-heading" className="mt-5">
-          <h3 id="backup-heading" className="text-base font-bold">Backup</h3>
+          <h3 id="backup-heading" className="text-base font-medium">Backup</h3>
           <p className={`mt-1 ${muted}`}>
             Download your profile and every challenge as a JSON file.
           </p>
@@ -131,7 +131,7 @@ export default function SettingsView({
           aria-labelledby="restore-heading"
           className="mt-5 border-t border-deep-teal/10 pt-5 dark:border-white/10"
         >
-          <h3 id="restore-heading" className="text-base font-bold">Restore from backup</h3>
+          <h3 id="restore-heading" className="text-base font-medium">Restore from backup</h3>
           <p className={`mt-1 ${muted}`}>
             Restore a SaveLoop JSON backup into an empty account. Existing data is never overwritten.
           </p>
@@ -148,12 +148,12 @@ export default function SettingsView({
           aria-labelledby="delete-heading"
           className="mt-5 border-t border-deep-teal/10 pt-5 dark:border-white/10"
         >
-          <h3 id="delete-heading" className="text-base font-bold text-red-700 dark:text-red-300">
+          <h3 id="delete-heading" className="text-base font-medium text-red-700 dark:text-red-300">
             Delete account
           </h3>
           <p className={`mt-1 ${muted}`}>
             Request deletion with a 30-day grace period. Sign in again and choose{" "}
-            <span className="font-semibold">Keep my account</span> to cancel. After 30 days your account
+            <span className="font-medium">Keep my account</span> to cancel. After 30 days your account
             and saved entries are permanently deleted. Empty accounts with no challenge are removed after
             6 months without signing in.
           </p>
@@ -167,7 +167,7 @@ export default function SettingsView({
             </div>
           )}
         </section>
-      </GlassSurface>
+      </AppCard>
 
       <Button href={challenge ? "/" : "/setup"} className="mt-8">
         {challenge ? "Back to dashboard" : "Go to setup"}

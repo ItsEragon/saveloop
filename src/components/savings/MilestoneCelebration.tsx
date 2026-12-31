@@ -3,13 +3,11 @@
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { acknowledgeMilestonesAction } from "@/app/actions";
-import GlassAlertDialog from "@/components/ui/GlassAlertDialog";
-import Button from "@/components/ui/Button";
+import AppAlertDialog, { AppDialogClose, AppDialogFooter } from "@/components/ui/AppDialog";
 import {
-  AlertDialogActions,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/liqui/alert-dialog";
+  GlassDialogDescription,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import type { Milestone } from "@/lib/types";
 
 const initialState = { ok: false, status: "idle", message: "" };
@@ -22,7 +20,7 @@ function MedalIcon() {
       className="size-8"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.8"
     >
       <circle cx="12" cy="9" r="5" />
       <path d="M8.7 13.3 6.8 21l5.2-2.9L17.2 21l-1.9-7.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -40,23 +38,23 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
     : `${milestones.length} milestones reached`;
 
   return (
-    <GlassAlertDialog
+    <AppAlertDialog
       open={!state.ok}
       onOpenChangeComplete={(next) => {
         if (!next) router.refresh();
       }}
     >
-      <div className="flex size-16 items-center justify-center rounded-pill border border-jade/30 bg-jade/10 text-jade dark:border-mint/30 dark:bg-mint/10 dark:text-mint">
+      <div className="flex size-16 items-center justify-center rounded-pill border border-deep-teal/10 bg-deep-teal/[0.045] text-jade dark:border-white/10 dark:bg-white/[0.055] dark:text-mint">
         <MedalIcon />
       </div>
-      <AlertDialogTitle className="mt-4">{heading}</AlertDialogTitle>
+      <GlassDialogTitle className="mt-4">{heading}</GlassDialogTitle>
       {milestones.length === 1 ? (
-        <AlertDialogDescription>{milestones[0].description}</AlertDialogDescription>
+        <GlassDialogDescription>{milestones[0].description}</GlassDialogDescription>
       ) : (
         <ul className="mt-2 space-y-2">
           {milestones.map((milestone) => (
-            <li key={milestone.id} className="rounded-inset bg-jade/5 px-3 py-2 dark:bg-white/5">
-              <p className="text-[13px] font-semibold">{milestone.title}</p>
+            <li key={milestone.id} className="rounded-inset bg-deep-teal/[0.045] px-3 py-2 dark:bg-white/[0.055]">
+              <p className="text-[13px] font-medium">{milestone.title}</p>
               <p className="text-xs leading-relaxed text-[var(--lq-text-dim)]">{milestone.description}</p>
             </li>
           ))}
@@ -72,12 +70,12 @@ export default function MilestoneCelebration({ challengeId, milestones = [] }: {
         {milestones.map((milestone) => (
           <input key={milestone.id} type="hidden" name="milestoneKey" value={milestone.id} />
         ))}
-        <AlertDialogActions className="flex-wrap">
-          <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+        <AppDialogFooter>
+          <AppDialogClose type="submit" variant="solid" disabled={isPending} aria-busy={isPending}>
             {isPending ? "Saving..." : "Keep going"}
-          </Button>
-        </AlertDialogActions>
+          </AppDialogClose>
+        </AppDialogFooter>
       </form>
-    </GlassAlertDialog>
+    </AppAlertDialog>
   );
 }

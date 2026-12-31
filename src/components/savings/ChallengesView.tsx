@@ -13,7 +13,7 @@ import ProgressRing from "@/components/savings/ProgressRing";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 
 const STATUS_LABELS = {
@@ -61,7 +61,7 @@ export default function ChallengesView({ items, activeId = null }) {
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your challenges</h1>
+          <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Your challenges</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted dark:text-muted-dark">
             Choose what appears on your dashboard and manage each challenge.
           </p>
@@ -70,12 +70,12 @@ export default function ChallengesView({ items, activeId = null }) {
       </section>
 
       {decorated.length === 0 ? (
-        <GlassSurface className="mt-6" contentClassName="p-6 text-center">
+        <AppCard className="mt-6" contentClassName="p-6 text-center">
           <p className="text-sm opacity-70">No challenges yet.</p>
           <Button href="/challenges/new" className="mt-4">
             Start a new challenge
           </Button>
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {GROUPS.map((group) => {
@@ -88,14 +88,14 @@ export default function ChallengesView({ items, activeId = null }) {
         if (groupItems.length === 0) return null;
         return (
           <section key={group.key} aria-labelledby={`challenges-${group.key}`} className="mt-8">
-            <h2 id={`challenges-${group.key}`} className="text-lg font-bold tracking-tight">
+            <h2 id={`challenges-${group.key}`} className="text-lg font-medium tracking-tight">
               {group.title}
             </h2>
             <div className="mt-3 space-y-4">
               {groupItems.map(({ challenge, summary, status, nextTemplate, canExtend, isActive }) => {
                 const locale = localeForCurrency(challenge.currency);
                 return (
-                  <GlassSurface
+                  <AppCard
                     key={challenge.id}
                     role="region"
                     aria-labelledby={`challenge-title-${challenge.id}`}
@@ -104,13 +104,13 @@ export default function ChallengesView({ items, activeId = null }) {
                     <div className="min-w-0">
                       <div className="flex items-center justify-between gap-3">
                         <TemplateBadge templateKey={challenge.template_key} />
-                        <span className={`inline-flex min-h-8 shrink-0 items-center rounded-pill border px-3 text-xs font-semibold ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
+                        <span className={`inline-flex min-h-8 shrink-0 items-center rounded-pill border px-3 text-xs font-medium ${STATUS_BADGE_CLASSES[status] ?? STATUS_BADGE_CLASSES.active}`}>
                           {STATUS_LABELS[status] ?? status}
                         </span>
                       </div>
                       <h3
                         id={`challenge-title-${challenge.id}`}
-                        className="mt-2 break-words text-xl font-bold tracking-tight"
+                        className="mt-2 break-words text-xl font-medium tracking-tight"
                       >
                         {challenge.name}
                       </h3>
@@ -129,7 +129,7 @@ export default function ChallengesView({ items, activeId = null }) {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                          <p className="font-semibold tabular-nums">
+                          <p className="font-medium tabular-nums">
                             {formatMoney(summary.totalSavedMinor, challenge.currency)} /{" "}
                             {formatMoney(summary.targetMinor, challenge.currency)}
                           </p>
@@ -178,7 +178,7 @@ export default function ChallengesView({ items, activeId = null }) {
                         />
                       ) : null}
                     </div>
-                  </GlassSurface>
+                  </AppCard>
                 );
               })}
             </div>

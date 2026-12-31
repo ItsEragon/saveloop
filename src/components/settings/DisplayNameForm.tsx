@@ -25,7 +25,7 @@ export default function DisplayNameForm({ initialName = "", googleName = "" }: {
     : "Leave empty to use your Google name.";
 
   return (
-    <Form action={formAction} onSubmitCapture={() => setFeedbackDismissed(false)} className="mt-5 max-w-md">
+    <Form action={formAction} onSubmitCapture={() => setFeedbackDismissed(false)} className="mt-5 max-w-xl">
       <Field name="displayName" invalid={Boolean(fieldError)}>
         <FieldLabel htmlFor="displayName">Display name</FieldLabel>
         <FieldControl

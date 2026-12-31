@@ -1,5 +1,5 @@
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 export default function LoadError({
   retryHref = "/",
@@ -10,11 +10,11 @@ export default function LoadError({
 }) {
   return (
     <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center px-5 text-center">
-      <GlassSurface contentClassName="p-5">
+      <AppCard contentClassName="p-5">
         <p role="alert" className="text-sm leading-relaxed">
           {message}
         </p>
-      </GlassSurface>
+      </AppCard>
       <Button href={retryHref} className="mt-5">Try again</Button>
     </main>
   );

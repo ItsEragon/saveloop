@@ -6,7 +6,7 @@ import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import UndoDialog from "./UndoDialog";
 
 export default function HistoryList({ challenge, entries }: { challenge: Challenge; entries: SavingsEntry[] }) {
@@ -37,15 +37,15 @@ export default function HistoryList({ challenge, entries }: { challenge: Challen
 
   return (
     <>
-      <div role="status" aria-live="polite" className="mt-2 min-h-6 text-sm font-semibold text-jade dark:text-mint">
+      <div role="status" aria-live="polite" className="mt-2 min-h-6 text-sm font-medium text-jade dark:text-mint">
         {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
-      <GlassSurface contentClassName="px-4 sm:px-6">
+      <AppCard contentClassName="px-4 sm:px-6">
         <ul className="divide-y divide-deep-teal/10 dark:divide-white/10">
           {entries.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div>
-                <p className="text-lg font-bold tracking-tight tabular-nums">{formatMoney(entry.amount_minor, challenge.currency)}</p>
+                <p className="text-lg font-medium tracking-tight tabular-nums">{formatMoney(entry.amount_minor, challenge.currency)}</p>
                 <p className="mt-0.5 text-sm opacity-70">
                   Slot {entry.slot_number} · Saved {formatSavedDate(entry.saved_on, locale)}
                 </p>
@@ -60,7 +60,7 @@ export default function HistoryList({ challenge, entries }: { challenge: Challen
             </li>
           ))}
         </ul>
-      </GlassSurface>
+      </AppCard>
       {selected ? (
         <UndoDialog
           key={`undo-${selected.entry.id}`}

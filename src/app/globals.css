@@ -2,67 +2,74 @@
 @import "@fontsource-variable/dm-sans";
 @import "@liqui-design/glass/tokens.css";
 
+/* Kit canvases carry slack outside their hosts for rim light and shadows; never let that
+   slack turn into a horizontal scrollbar. `clip` avoids creating a scroll container. */
+html,
+body {
+  overflow-x: clip;
+}
+
 @theme {
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --color-deep-teal: #102e32;
+  --color-deep-teal: #182322;
   --color-jade: #008765;
   --color-mint: #42e5af;
   --color-gold: #ffb52b;
-  --color-muted: #486367;
-  --color-muted-dark: #b6c7c6;
-  /* Radius scale shared with src/config/radius.js; CSS pills are unbounded, Liqui uses numeric 999. */
+  --color-muted: #566665;
+  --color-muted-dark: #a7b6b5;
+  /* Radius scale shared with src/config/radius.ts: control = pill, surface = 24, inset = 16, compact = 12. */
   --radius-compact: 0.75rem;
   --radius-inset: 1rem;
   --radius-surface: 1.5rem;
   --radius-pill: calc(infinity * 1px);
 }
 
-/* Liqui's --lq-* tokens mapped to SaveLoop's palette for light mode. */
+/* Liqui's --lq-* tokens mapped to SaveLoop's neutral mist/ink ramp. */
 :root {
-  --lq-text: #102e32;
-  --lq-text-dim: rgba(16, 46, 50, 0.66);
+  --lq-text: #182322;
+  --lq-text-dim: rgba(24, 35, 34, 0.64);
   --lq-tint: rgba(255, 255, 255, 0.9);
   --lq-tint-deep: rgba(255, 255, 255, 0.6);
   --lq-rim-hi: rgba(255, 255, 255, 0.95);
-  --lq-rim-lo: rgba(16, 46, 50, 0.13);
-  --lq-shadow: 0 18px 44px rgba(16, 46, 50, 0.14), 0 2px 8px rgba(16, 46, 50, 0.07);
-  --lq-highlight: rgba(255, 255, 255, 0.6);
+  --lq-rim-lo: rgba(24, 35, 34, 0.12);
+  --lq-shadow: 0 18px 44px rgba(24, 35, 34, 0.12), 0 2px 8px rgba(24, 35, 34, 0.06);
+  --lq-highlight: rgba(255, 255, 255, 0.55);
   --lq-control: rgba(255, 255, 255, 0.8);
-  --lq-control-rim: rgba(16, 46, 50, 0.18);
+  --lq-control-rim: rgba(24, 35, 34, 0.18);
   --lq-accent: #008765;
   --system-red: #ff383c;
   --danger-glass-hi: var(--system-red);
   --danger-glass-lo: color-mix(in srgb, var(--system-red) 24%, #1a0203);
   --lq-danger: #dc2626;
   --lq-danger-text: #b42318;
-  --lq-scrim: rgba(16, 46, 50, 0.45);
-  --scrollbar-thumb: rgba(16, 46, 50, 0.28);
+  --lq-scrim: rgba(12, 20, 20, 0.45);
+  --scrollbar-thumb: rgba(24, 35, 34, 0.26);
   --scrollbar-thumb-hover: rgba(0, 135, 101, 0.6);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 150ms;
-  --motion-popover: 180ms;
-  --motion-dialog: 220ms;
 }
 
-/* Quiet single-hue studio light + fine grain. The broad angled bands give Liquid Glass edges to refract while staying calm behind body copy. */
+/* Liquid-glass ambient: a fading ledger grid over defined brand-colour fields and discs,
+   so card rims and lenses have real colour and edges to refract. */
 .app-ambient {
   position: relative;
   isolation: isolate;
-  background-color: #e9f1ed;
-  background-image: linear-gradient(180deg, #f7faf8 0%, #edf4f0 46%, #e4eeea 100%);
+  background-color: #e9f3ef;
+  background-image: linear-gradient(180deg, #f3faf7 0%, #e8f2ee 48%, #deece7 100%);
 }
 
 .app-ambient::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
-  background:
-    radial-gradient(56rem 38rem at 78% 10%, rgba(0, 135, 101, 0.18) 0%, rgba(0, 135, 101, 0.05) 38%, transparent 68%),
-    radial-gradient(48rem 36rem at 16% 30%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.4) 40%, transparent 68%),
-    radial-gradient(54rem 40rem at 72% 90%, rgba(16, 46, 50, 0.15) 0%, rgba(16, 46, 50, 0.04) 42%, transparent 68%),
-    radial-gradient(46rem 30rem at 18% 86%, rgba(0, 135, 101, 0.1) 0%, transparent 68%);
+  background-image:
+    linear-gradient(to right, rgba(16, 32, 32, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 32, 32, 0.065) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 28%, #000 34%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 86% at 50% 28%, #000 34%, transparent 100%);
 }
 
 .app-ambient::after {
@@ -71,10 +78,20 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(circle at 84% 14%, rgba(0, 135, 101, 0.22) 0 9rem, transparent 9.1rem),
+    radial-gradient(circle at 10% 72%, rgba(66, 229, 175, 0.24) 0 11rem, transparent 11.1rem),
+    radial-gradient(60rem 42rem at 72% 12%, rgba(0, 135, 101, 0.2), transparent 66%),
+    radial-gradient(44rem 36rem at 16% 28%, rgba(66, 229, 175, 0.28), transparent 68%),
+    linear-gradient(
+      118deg,
+      transparent 0 16%,
+      rgba(0, 135, 101, 0.1) 16% 28%,
+      transparent 28% 58%,
+      rgba(66, 229, 175, 0.14) 58% 72%,
+      transparent 72% 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 42%);
 }
 
 .app-scrollbar::-webkit-scrollbar {
@@ -181,40 +198,15 @@
   animation: chart-area-in 600ms var(--ease-ios) both;
 }
 
-@keyframes streak-flame-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  35% {
-    transform: scale(1.04, 1.08) rotate(-1.5deg);
-  }
-  65% {
-    transform: scale(0.98, 1.03) rotate(1.5deg);
-  }
-}
-
-.streak-flame {
-  transform-origin: 50% 92%;
-}
-
-.streak-flame--active {
-  filter: drop-shadow(0 0 5px rgb(255 138 31 / 0.45));
-  animation: streak-flame-flicker 2.2s ease-in-out infinite;
-}
-
 @keyframes saved-slot-pop {
   0% {
     scale: 1;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-jade) 45%, transparent);
   }
   45% {
-    scale: 1.06;
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-jade) 0%, transparent);
+    scale: 1.04;
   }
   100% {
     scale: 1;
-    box-shadow: 0 0 0 0 transparent;
   }
 }
 
@@ -232,28 +224,19 @@
 
 .appearance-panel {
   border-radius: var(--radius-surface);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background:
-    radial-gradient(28rem 18rem at 15% 0%, rgba(0, 135, 101, 0.16), transparent 62%),
-    radial-gradient(22rem 16rem at 88% 100%, rgba(16, 46, 50, 0.12), transparent 65%),
-    linear-gradient(145deg, rgba(238, 247, 243, 0.92), rgba(226, 242, 236, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: #eff5f3;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 18px 44px rgba(16, 46, 50, 0.14),
-    0 2px 8px rgba(16, 46, 50, 0.07);
+    0 18px 44px rgba(24, 35, 34, 0.1),
+    0 2px 8px rgba(24, 35, 34, 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   .appearance-panel {
-    border-color: rgba(255, 255, 255, 0.16);
-    background:
-      radial-gradient(28rem 18rem at 15% 0%, rgba(66, 229, 175, 0.13), transparent 62%),
-      radial-gradient(22rem 16rem at 88% 100%, rgba(0, 135, 101, 0.22), transparent 65%),
-      linear-gradient(145deg, rgba(30, 68, 68, 0.92), rgba(12, 41, 43, 0.94));
+    border-color: rgba(255, 255, 255, 0.1);
+    background: #122223;
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.32),
-      inset -1px -1px 1px rgba(255, 255, 255, 0.06),
-      0 24px 56px rgba(0, 0, 0, 0.35);
+      0 24px 56px rgba(0, 0, 0, 0.32);
   }
 }
 
@@ -274,83 +257,6 @@
   }
 }
 
-/* Base UI alert dialog enter/exit: stays mounted while closing so the transition finishes. */
-.glass-alert-dialog {
-  translate: -50% -50%;
-  scale: 1;
-  opacity: 1;
-  transform-origin: center;
-  transition:
-    opacity 180ms ease-out,
-    translate var(--motion-dialog) var(--ease-ios),
-    scale var(--motion-dialog) var(--ease-ios);
-}
-
-.glass-alert-dialog[data-starting-style],
-.glass-alert-dialog[data-ending-style] {
-  opacity: 0;
-  translate: -50% calc(-50% + 6px);
-  scale: 0.9;
-}
-
-.glass-alert-dialog[data-ending-style] {
-  transition-duration: 160ms, 180ms, 200ms;
-}
-
-@starting-style {
-  .glass-alert-dialog {
-    opacity: 0;
-    translate: -50% calc(-50% + 6px);
-    scale: 0.9;
-  }
-}
-
-.glass-alert-dialog-backdrop {
-  opacity: 1;
-  transition: opacity 200ms ease-out;
-}
-
-.glass-alert-dialog-backdrop[data-starting-style],
-.glass-alert-dialog-backdrop[data-ending-style] {
-  opacity: 0;
-}
-
-.glass-alert-dialog-backdrop[data-ending-style] {
-  transition-duration: 160ms;
-}
-
-@starting-style {
-  .glass-alert-dialog-backdrop {
-    opacity: 0;
-  }
-}
-
-.popover-panel {
-  opacity: 0;
-  scale: 0.97;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity var(--motion-fast) ease-out,
-    scale var(--motion-popover) var(--ease-ios),
-    visibility 0s linear var(--motion-popover);
-}
-
-.popover-panel[data-open="true"] {
-  opacity: 1;
-  scale: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
-}
-
-@starting-style {
-  .popover-panel[data-open="true"] {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
-
 @keyframes card-enter {
   from {
     opacity: 0;
@@ -366,21 +272,81 @@
   animation: card-enter 260ms var(--ease-ios) both;
 }
 
+/* Shared tab/data view transition: outgoing content leaves quickly, incoming
+   glass content settles in on the same curve as the tab bar's lift. */
+@keyframes vt-content-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes vt-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(.vt-out) {
+  animation: vt-content-out 90ms cubic-bezier(0.4, 0, 1, 1) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(.vt-in) {
+  animation: vt-content-in 220ms var(--ease-ios) 80ms both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(.vt-out),
+::view-transition-group(.vt-in) {
+  animation-duration: 0s;
+}
+
+/* The tab bar lives in the persistent layout, so it is not part of a
+   ViewTransition wrapper. Name it explicitly so the browser paints its
+   snapshot above content snapshots instead of letting faded data cross over
+   the fixed bar; the live bar resumes when the transition finishes. */
+.section-tab-bar {
+  view-transition-name: section-tab-bar;
+}
+
+::view-transition-group(section-tab-bar) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(section-tab-bar) {
+  display: none;
+}
+
+::view-transition-new(section-tab-bar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .calendar-slide-next,
   .calendar-slide-prev,
   .notice-in,
   .chart-line-in,
   .chart-area-in,
-  .card-enter,
-  .streak-flame--active {
+  .card-enter {
     animation: none;
   }
 
-  .glass-alert-dialog,
-  .glass-alert-dialog-backdrop,
-  .popover-panel {
-    transition: none;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -390,9 +356,13 @@
     --lens-filter-override: none;
   }
 
+  .app-ambient::after {
+    background: none;
+  }
+
   .liqui-glass {
-    --lq-tint: #eef3f0;
-    --lq-tint-deep: #e7efec;
+    --lq-tint: #eef1f0;
+    --lq-tint-deep: #e6ecea;
     --lq-specular: 0;
   }
 
@@ -405,7 +375,7 @@
   }
 
   .liqui-glass .liqui-glass__tint {
-    background: #eef3f0 !important;
+    background: #eff5f3 !important;
   }
 
   .liqui-glass .liqui-glass__specular {
@@ -417,23 +387,23 @@
   }
 
   .appearance-panel {
-    background: #eef3f0 !important;
+    background: #eff5f3 !important;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
   .liqui-glass .liqui-glass__tint {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 
   .appearance-panel {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 }
 
 html[data-glass-solid="true"] .liqui-glass {
-  --lq-tint: #eef3f0;
-  --lq-tint-deep: #e7efec;
+  --lq-tint: #eff5f3;
+  --lq-tint-deep: #eff5f3;
   --lq-specular: 0;
 }
 
@@ -446,7 +416,7 @@ html[data-glass-solid="true"] .liqui-glass .liqui-glass__refract {
 }
 
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__tint {
-  background: #eef3f0 !important;
+  background: #eff5f3 !important;
 }
 
 html[data-glass-solid="true"] .liqui-glass .liqui-glass__specular {
@@ -457,21 +427,25 @@ html[data-glass-solid="true"] {
   --lens-filter-override: none;
 }
 
+html[data-glass-solid="true"] .app-ambient::after {
+  background: none;
+}
+
 html[data-glass-solid="true"] [data-lens-surface] {
   background-color: #ffffff !important;
 }
 
 html[data-glass-solid="true"] .appearance-panel {
-  background: #eef3f0 !important;
+  background: #eff5f3 !important;
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-glass-solid="true"] .liqui-glass .liqui-glass__tint {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 
   html[data-glass-solid="true"] .appearance-panel {
-    background: #0a2326 !important;
+    background: #122223 !important;
   }
 }
 
@@ -488,7 +462,7 @@ html[data-glass-solid="true"] .appearance-panel {
 @media (prefers-contrast: more) {
   .liqui-glass {
     --lq-rim-hi: rgba(255, 255, 255, 1);
-    --lq-rim-lo: rgba(16, 46, 50, 0.45);
+    --lq-rim-lo: rgba(24, 35, 34, 0.45);
   }
 
   .liqui-glass .liqui-glass__tint {
@@ -522,14 +496,14 @@ html[data-glass-solid="true"] .appearance-panel {
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --lq-text: rgba(255, 255, 255, 0.96);
-    --lq-text-dim: rgba(255, 255, 255, 0.7);
+    --lq-text: #f1f4f3;
+    --lq-text-dim: rgba(241, 244, 243, 0.68);
     --lq-tint: rgba(80, 150, 140, 0.34);
     --lq-tint-deep: rgba(8, 32, 36, 0.55);
-    --lq-rim-hi: rgba(255, 255, 255, 0.36);
-    --lq-rim-lo: rgba(255, 255, 255, 0.1);
-    --lq-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.32);
-    --lq-highlight: rgba(255, 255, 255, 0.2);
+    --lq-rim-hi: rgba(255, 255, 255, 0.28);
+    --lq-rim-lo: rgba(255, 255, 255, 0.09);
+    --lq-shadow: 0 22px 55px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.28);
+    --lq-highlight: rgba(255, 255, 255, 0.16);
     --lq-control: rgba(255, 255, 255, 0.14);
     --lq-control-rim: rgba(255, 255, 255, 0.22);
     --lq-accent: #42e5af;
@@ -538,25 +512,305 @@ html[data-glass-solid="true"] .appearance-panel {
     --danger-glass-lo: color-mix(in srgb, var(--system-red) 30%, #1a0203);
     --lq-danger: #dc2626;
     --lq-danger-text: #ff8a8d;
-    --lq-scrim: rgba(4, 12, 14, 0.6);
-    --scrollbar-thumb: rgba(255, 255, 255, 0.28);
+    --lq-scrim: rgba(5, 8, 9, 0.62);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.24);
     --scrollbar-thumb-hover: rgba(66, 229, 175, 0.65);
   }
 
   .app-ambient {
-    background-color: #051215;
-    background-image: linear-gradient(180deg, #0b2427 0%, #071a1d 50%, #041013 100%);
+    background-color: #041012;
+    background-image: linear-gradient(180deg, #0a2426 0%, #061618 50%, #030c0e 100%);
   }
 
   .app-ambient::before {
-    background:
-      radial-gradient(58rem 40rem at 78% 12%, rgba(66, 229, 175, 0.16) 0%, rgba(66, 229, 175, 0.04) 40%, transparent 68%),
-      radial-gradient(52rem 38rem at 14% 24%, rgba(46, 116, 108, 0.5) 0%, rgba(22, 62, 60, 0.2) 42%, transparent 68%),
-      radial-gradient(58rem 42rem at 70% 92%, rgba(0, 135, 101, 0.24) 0%, rgba(0, 135, 101, 0.05) 44%, transparent 70%),
-      radial-gradient(44rem 30rem at 20% 84%, rgba(0, 135, 101, 0.13) 0%, transparent 68%);
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
   }
 
   .app-ambient::after {
-    opacity: 0.07;
+    background:
+      radial-gradient(circle at 84% 14%, rgba(66, 229, 175, 0.24) 0 9rem, transparent 9.1rem),
+      radial-gradient(circle at 10% 72%, rgba(0, 135, 101, 0.34) 0 11rem, transparent 11.1rem),
+      radial-gradient(60rem 42rem at 72% 12%, rgba(0, 135, 101, 0.34), transparent 66%),
+      radial-gradient(44rem 36rem at 16% 28%, rgba(66, 229, 175, 0.22), transparent 68%),
+      linear-gradient(
+        118deg,
+        transparent 0 16%,
+        rgba(66, 229, 175, 0.12) 16% 28%,
+        transparent 28% 58%,
+        rgba(0, 135, 101, 0.22) 58% 72%,
+        transparent 72% 100%
+      );
   }
+}
+
+/* GlassTabs: soft native blur at rest; the lifted lens is drawn by the kit engine
+   with the same physics and lens as GlassTabBar. */
+.glass-tab-pill {
+  -webkit-backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
+  backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
+  background-color: color-mix(in srgb, var(--lq-highlight) 35%, transparent);
+  color: var(--lq-text);
+}
+
+.glass-tabs-track[data-glass-moving] .glass-tab-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-tabs-track[data-glass-moving] [role="tab"],
+.glass-tabs-track[data-glass-moving] [role="tab"]:hover {
+  color: var(--lq-text-dim);
+}
+
+.glass-tabs-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--lq-highlight);
+  opacity: calc(var(--bar-lift, 0) * 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glass-tabs-canvas] {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass-tabs-canvas] {
+    display: none;
+  }
+
+  .glass-tab-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+html[data-glass-solid="true"] [data-glass-tabs-canvas] {
+  display: none !important;
+}
+
+html[data-glass-solid="true"] .glass-tab-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (forced-colors: active) {
+  [data-glass-tabs-canvas] {
+    display: none !important;
+  }
+
+  .glass-tab-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Solid-surfaces mode for the vendored liquid-glass kit: hide its canvases and use
+   flat fallbacks while the glass controls and cards keep their layout. */
+html[data-glass-solid="true"] [data-glass-host] > canvas,
+html[data-glass-solid="true"] [data-glass-popup] canvas {
+  display: none !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready] {
+  background: #f2f7f5 !important;
+  border: 1px solid rgba(24, 35, 34, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(24, 35, 34, 0.08) !important;
+  color: #182322 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-jade {
+  background: #008765 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-red-600 {
+  background: #dc2626 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-glass-solid="true"] [data-glass-popup] {
+  background: #f2f7f5 !important;
+  border: 1px solid rgba(24, 35, 34, 0.12) !important;
+  box-shadow: 0 16px 40px rgba(24, 35, 34, 0.14) !important;
+  color: #182322 !important;
+}
+
+html[data-glass-solid="true"] [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+  opacity: 1 !important;
+  translate: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready].bg-mint,
+  html[data-glass-solid="true"] [data-glass-host][data-glass-ready][class~="dark:bg-mint"] {
+    background: #42e5af !important;
+    border-color: transparent !important;
+    color: #102e32 !important;
+  }
+
+  html[data-glass-solid="true"] [data-glass-popup] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-ambient::after {
+    background: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html [data-glass-host] > canvas,
+  html [data-glass-popup] canvas {
+    display: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready] {
+    background: #f2f7f5 !important;
+    border: 1px solid rgba(24, 35, 34, 0.12) !important;
+    box-shadow: 0 8px 24px rgba(24, 35, 34, 0.08) !important;
+    color: #182322 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-jade {
+    background: #008765 !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-red-600 {
+    background: #dc2626 !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  html [data-glass-popup] {
+    background: #f2f7f5 !important;
+    border: 1px solid rgba(24, 35, 34, 0.12) !important;
+    box-shadow: 0 16px 40px rgba(24, 35, 34, 0.14) !important;
+    color: #182322 !important;
+  }
+
+  html [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  html [data-glass-host][data-glass-ready] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html [data-glass-host][data-glass-ready].bg-mint,
+  html [data-glass-host][data-glass-ready][class~="dark:bg-mint"] {
+    background: #42e5af !important;
+    border-color: transparent !important;
+    color: #102e32 !important;
+  }
+
+  html [data-glass-popup] {
+    background: #142122 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f4f3 !important;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html [data-glass-host] > canvas,
+  html [data-glass-popup] canvas {
+    display: none !important;
+  }
+
+  html [data-glass-host][data-glass-ready] {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html [data-glass-popup] {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+  }
+
+  html [data-glass-popup] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+}
+
+/* Brand accent for all focus rings/outlines, replacing the vendored kit's
+   hard-coded Apple-blue (#3291FF). Keyboard focus stays visible in jade (light)
+   or mint (dark); pointer focus follows each control's own suppression. */
+:focus-visible {
+  --tw-ring-color: var(--lq-accent) !important;
+  outline-color: var(--lq-accent) !important;
+}
+
+/* Kit controls that put the focus outline on a wrapper via :has(). */
+.glass-appearance-control :is(:focus-visible, :has(:focus-visible)) {
+  --tw-ring-color: var(--lq-accent) !important;
+  outline-color: var(--lq-accent) !important;
+}
+
+/* GlassTabBar tries to hide its ring for pointer focus with `ring-0`, but the
+   blue `focus-visible:ring-2` rule can win on CSS order; make pointer focus explicit. */
+.section-tab-bar [data-glass-pointed] [role="tab"]:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Dialog primary actions use SaveLoop's accent instead of the kit's system blue. */
+.app-dialog-solid {
+  background-color: #008765 !important;
+  color: #ffffff !important;
+}
+
+[data-glass-tone="dark"] .app-dialog-solid {
+  background-color: #42e5af !important;
+  color: #182322 !important;
+}
+
+.app-dialog-action:focus-visible {
+  outline-color: var(--lq-accent) !important;
 }

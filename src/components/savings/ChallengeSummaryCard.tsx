@@ -1,7 +1,7 @@
 import { formatMoney } from "@/lib/savings/currency";
 import { summarizeStreaks } from "@/lib/savings/activity";
 import { nextMilestone } from "@/lib/savings/milestones";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import MilestoneTrack from "@/components/savings/MilestoneTrack";
 import ProgressRing from "@/components/savings/ProgressRing";
 import Stat from "@/components/reports/Stat";
@@ -16,7 +16,7 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
   const next = nextMilestone(milestones);
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="summary-heading"
       className="mt-6"
@@ -28,7 +28,7 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
           <ProgressRing percent={summary.percent} size={132} strokeWidth={10} label="complete" />
           <div className="flex min-w-0 flex-1 flex-col items-center text-center">
             <p className="text-sm text-muted dark:text-muted-dark">Saved so far</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+            <p className="mt-1 text-3xl font-medium tracking-tight tabular-nums sm:text-4xl">
               {formatMoney(summary.totalSavedMinor, challenge.currency)}
             </p>
             <div className="mt-1.5 text-sm leading-snug text-muted dark:text-muted-dark">
@@ -43,15 +43,15 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
         <div className="min-w-0 flex-1 lg:pl-2">
           {next ? (
             <p>
-              <span className="text-xs font-semibold text-muted dark:text-muted-dark">Next milestone</span>
-              <span className="mt-0.5 block text-base font-bold">{next.title}</span>
+              <span className="text-xs font-medium text-muted dark:text-muted-dark">Next milestone</span>
+              <span className="mt-0.5 block text-base font-medium">{next.title}</span>
               <span className="mt-0.5 block text-sm leading-relaxed text-muted dark:text-muted-dark">
                 {next.description}
               </span>
             </p>
           ) : (
             <p>
-              <span className="text-base font-bold">All milestones reached</span>
+              <span className="text-base font-medium">All milestones reached</span>
               <span className="mt-0.5 block text-sm leading-relaxed text-muted dark:text-muted-dark">
                 Every milestone for this challenge is complete.
               </span>
@@ -76,6 +76,6 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
           centered
         />
       </dl>
-    </GlassSurface>
+    </AppCard>
   );
 }

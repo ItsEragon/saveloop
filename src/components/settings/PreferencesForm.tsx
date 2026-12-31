@@ -4,14 +4,14 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updatePreferencesAction } from "@/app/settings/actions";
 import Button from "@/components/ui/Button";
-import SearchableSelect, { type SearchableOption } from "@/components/ui/SearchableSelect";
+import GlassSelectField, { type GlassSelectOption } from "@/components/ui/GlassSelectField";
 import { Form } from "@/components/ui/liqui/form";
 
 interface PreferencesFormProps {
   currency: string;
   timezone: string;
-  currencyChoices: SearchableOption[];
-  timeZoneChoices: SearchableOption[];
+  currencyChoices: GlassSelectOption[];
+  timeZoneChoices: GlassSelectOption[];
 }
 
 const initialState = { ok: false, status: "idle", message: "" } as const;
@@ -34,7 +34,7 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
       className="mt-5 max-w-xl"
     >
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        <SearchableSelect
+        <GlassSelectField
           id="preferredCurrency"
           name="currency"
           label="Default currency"
@@ -44,8 +44,10 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
             setSelectedCurrency(value);
           }}
           options={currencyChoices}
+          search="Search currency"
+          placeholder="Choose a currency"
         />
-        <SearchableSelect
+        <GlassSelectField
           id="preferredTimezone"
           name="timezone"
           label="Default time zone"
@@ -55,6 +57,8 @@ export default function PreferencesForm({ currency, timezone, currencyChoices, t
             setSelectedTimezone(value);
           }}
           options={timeZoneChoices}
+          search="Search time zones"
+          placeholder="Choose a time zone"
         />
       </div>
       <p className="text-sm leading-relaxed text-muted dark:text-muted-dark">

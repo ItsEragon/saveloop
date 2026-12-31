@@ -1,6 +1,6 @@
 import { app } from "@/config/app";
 import BrandLogo from "@/components/ui/BrandLogo";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import PublicFooterLinks from "@/components/ui/PublicFooterLinks";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 import { signIn, signOut } from "./actions";
@@ -35,9 +35,9 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
   return (
     <main className="app-ambient grid min-h-dvh place-items-center px-5 py-10 text-deep-teal dark:text-white">
       <div className={`w-full ${showWelcome ? "max-w-md" : "max-w-sm"}`}>
-        <GlassSurface className="w-full" contentClassName="p-6 text-center sm:p-8">
+        <AppCard className="w-full" contentClassName="p-6 text-center sm:p-8">
         <BrandLogo variant="stacked" className="mx-auto h-auto w-28 sm:w-36" />
-        <h1 className="mt-6 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        <h1 className="mt-6 text-2xl font-medium tracking-tight sm:text-3xl">{title}</h1>
 
         {message ? (
           <p role="alert" className="mt-4 rounded-inset bg-gold/15 p-4 text-sm">{message}</p>
@@ -61,10 +61,10 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
 
         {showWelcome ? (
           <>
-            <div className="mt-6 rounded-inset bg-jade/5 p-4 text-left dark:bg-white/5">
+            <div className="mt-6 rounded-inset bg-deep-teal/[0.045] p-4 text-left dark:bg-white/[0.055]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <TemplateBadge templateKey="starter_30" />
-                <span className="text-xs font-semibold tabular-nums text-muted dark:text-muted-dark">7 / 30 saved</span>
+                <span className="text-xs font-medium tabular-nums text-muted dark:text-muted-dark">7 / 30 saved</span>
               </div>
               <div aria-hidden="true" className="mt-3 grid grid-cols-10 gap-1.5">
                 {Array.from({ length: 30 }, (_, index) => (
@@ -77,7 +77,7 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
                     }`}
                   >
                     {index < 7 ? (
-                      <svg viewBox="0 0 12 12" className="size-2" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <svg viewBox="0 0 12 12" className="size-2" fill="none" stroke="currentColor" strokeWidth="1.8">
                         <path d="M2 6.2 4.7 9 10 3" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     ) : null}
@@ -91,7 +91,7 @@ export default function AuthScreen({ signedIn = false, error }: AuthScreenProps)
             </p>
           </>
         ) : null}
-        </GlassSurface>
+        </AppCard>
         <PublicFooterLinks className="mt-4" />
       </div>
     </main>

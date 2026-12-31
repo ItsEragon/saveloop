@@ -48,7 +48,7 @@ export default function ProgressRing({
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className={`font-bold leading-none tracking-tight tabular-nums ${
+          className={`font-medium leading-none tracking-tight tabular-nums ${
             large
               ? text.length > 4 ? "text-xl" : "text-2xl sm:text-3xl"
               : "text-xs"
@@ -57,7 +57,7 @@ export default function ProgressRing({
           {text}
         </span>
         {label ? (
-          <span className="mt-1 text-[10px] font-semibold text-muted dark:text-muted-dark">{label}</span>
+          <span className="mt-1 text-xs font-medium text-muted dark:text-muted-dark">{label}</span>
         ) : null}
       </span>
     </div>

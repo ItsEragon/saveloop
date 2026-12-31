@@ -5,7 +5,7 @@ import {
 import { formatMonthLabel, formatFullDate } from "@/lib/savings/calendar";
 import { formatMoney } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import GlassArrowLink from "./GlassArrowLink";
 import Stat from "./Stat";
 import StreakFlame from "@/components/ui/StreakFlame";
@@ -44,7 +44,7 @@ export default function ActivityCard({
     : "No savings recorded this month";
 
   return (
-    <GlassSurface
+    <AppCard
       role="region"
       aria-labelledby="activity-heading"
       className="mt-6"
@@ -53,7 +53,7 @@ export default function ActivityCard({
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted dark:text-muted-dark">Activity</p>
-          <h2 id="activity-heading" className="mt-1 text-xl font-bold tracking-tight">
+          <h2 id="activity-heading" className="mt-1 text-xl font-medium tracking-tight">
             Saving calendar
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted dark:text-muted-dark">
@@ -81,7 +81,7 @@ export default function ActivityCard({
         <div className="w-full max-w-sm min-w-0 md:max-w-none">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold">{monthLabel}</p>
+              <p className="text-sm font-medium">{monthLabel}</p>
               <p className="mt-1 text-xs leading-relaxed text-muted dark:text-muted-dark">{monthSummary}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -92,7 +92,7 @@ export default function ActivityCard({
 
           <div
             aria-hidden="true"
-            className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold opacity-55"
+            className="mt-4 grid grid-cols-7 gap-1.5 text-center text-xs font-medium opacity-55"
           >
             {WEEKDAYS.map((day) => (
               <span key={day}>{day}</span>
@@ -120,7 +120,7 @@ export default function ActivityCard({
             })}
           </ul>
 
-          <div className="mt-3 flex items-center justify-end gap-2 text-[11px] opacity-60">
+          <div className="mt-3 flex items-center justify-end gap-2 text-xs opacity-60">
             <span>Less</span>
             <span className="flex items-center gap-1" aria-hidden="true">
               {LEVEL_CLASSES.map((tone, index) => (
@@ -134,6 +134,6 @@ export default function ActivityCard({
           </div>
         </div>
       </div>
-    </GlassSurface>
+    </AppCard>
   );
 }

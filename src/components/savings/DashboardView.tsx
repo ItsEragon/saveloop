@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
 import { localeForCurrency } from "@/lib/savings/currency";
 import { challengeStatusCode, summarizeChallenge } from "@/lib/savings/calculations";
@@ -16,7 +17,7 @@ import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeBut
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 import TemplateBadge from "@/components/ui/TemplateBadge";
 
 const statusLabels = {
@@ -71,6 +72,11 @@ export default function DashboardView() {
   }
 
   return (
+    <ViewTransition
+      enter={{ "section-tab": "vt-in", default: "none" }}
+      exit={{ "section-tab": "vt-out", default: "none" }}
+      default="none"
+    >
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
         <div className="flex items-start justify-between gap-3 sm:hidden">
@@ -80,7 +86,7 @@ export default function DashboardView() {
           {showStatusPill || showHomeExtend ? (
             <div className="flex shrink-0 items-center gap-2">
               {showStatusPill ? (
-                <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+                <span className="inline-flex min-h-9 items-center rounded-pill border border-deep-teal/10 bg-white px-4 text-sm font-medium text-deep-teal dark:border-white/10 dark:bg-white/5 dark:text-white">
                   {statusLabel}
                 </span>
               ) : null}
@@ -98,7 +104,7 @@ export default function DashboardView() {
             <p className="hidden text-sm font-medium text-muted sm:block dark:text-muted-dark">
               {greetingName ? `Welcome back, ${greetingName}` : "Savings challenge"}
             </p>
-            <h1 className="mt-1 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{challenge.name}</h1>
+            <h1 className="mt-1 text-3xl leading-tight font-medium tracking-tight sm:text-4xl">{challenge.name}</h1>
             <p className="mt-1.5 text-sm text-muted dark:text-muted-dark">
               {formatSavedDate(challenge.start_date, locale)} – {formatSavedDate(challenge.end_date, locale)}
             </p>
@@ -109,7 +115,7 @@ export default function DashboardView() {
           {showStatusPill || showHomeExtend ? (
             <div className="hidden flex-wrap items-center gap-2 sm:flex">
               {showStatusPill ? (
-                <span className="inline-flex min-h-9 items-center rounded-pill border border-jade/20 bg-white px-4 text-sm font-semibold text-deep-teal dark:border-mint/20 dark:bg-white/5 dark:text-white">
+                <span className="inline-flex min-h-9 items-center rounded-pill border border-deep-teal/10 bg-white px-4 text-sm font-medium text-deep-teal dark:border-white/10 dark:bg-white/5 dark:text-white">
                   {statusLabel}
                 </span>
               ) : null}
@@ -131,7 +137,7 @@ export default function DashboardView() {
       />
 
       {deletion.scheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="deletion-notice-heading"
           blur={1}
@@ -142,7 +148,7 @@ export default function DashboardView() {
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div className="min-w-0 flex-1 basis-64">
-            <h2 id="deletion-notice-heading" className="text-base font-bold">
+            <h2 id="deletion-notice-heading" className="text-base font-medium">
               Account scheduled for deletion
             </h2>
             <p className="mt-1 text-sm leading-relaxed opacity-75">
@@ -151,11 +157,11 @@ export default function DashboardView() {
             </p>
           </div>
           <KeepAccountButton />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {showStartedPrompt && startedScheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="scheduled-started-heading"
           blur={1}
@@ -168,7 +174,7 @@ export default function DashboardView() {
           <div className="min-w-0 flex-1 basis-64">
             <div className="flex flex-wrap items-center gap-2">
               <TemplateBadge templateKey={startedScheduled.template_key} />
-              <h2 id="scheduled-started-heading" className="text-base font-bold">
+              <h2 id="scheduled-started-heading" className="text-base font-medium">
                 {startedScheduled.name} is ready
               </h2>
             </div>
@@ -177,7 +183,7 @@ export default function DashboardView() {
             </p>
           </div>
           <SetActiveChallengeButton challengeId={startedScheduled.id} label="Make active" />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       {statusCode === "completed" ? (
@@ -198,7 +204,7 @@ export default function DashboardView() {
       )}
 
       {callout ? (
-        <GlassSurface
+        <AppCard
           blur={1}
           refraction={50}
           bezel={14}
@@ -210,13 +216,13 @@ export default function DashboardView() {
           {statusCode === "past-due" ? (
             <Button href="/challenges/new">Start another challenge</Button>
           ) : null}
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
       <SavingsGrid challenge={challenge} entries={entries} canSave={canSave} />
 
       {summary.completedSlots === 0 ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="reset-heading"
           blur={2}
@@ -227,7 +233,7 @@ export default function DashboardView() {
           contentClassName="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
         >
           <div>
-            <h2 id="reset-heading" className="text-base font-bold">Done with this empty challenge?</h2>
+            <h2 id="reset-heading" className="text-base font-medium">Done with this empty challenge?</h2>
             <p className="mt-1 text-sm leading-relaxed opacity-70">
               No savings recorded yet. You can delete this empty challenge and start another.
             </p>
@@ -237,9 +243,10 @@ export default function DashboardView() {
             expectedRevision={challenge.revision}
             triggerLabel="Delete empty challenge"
           />
-        </GlassSurface>
+        </AppCard>
       ) : null}
 
     </main>
+    </ViewTransition>
   );
 }

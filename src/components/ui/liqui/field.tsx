@@ -18,7 +18,8 @@ import { cn } from '@/lib/utils';
  */
 
 const CONTROL_GLASS = {
-  radius: 16,
+  // Controls are capsules at every height, matching buttons and selects.
+  radius: 999,
   blur: 1,
   refraction: 60,
   bezel: 12,
@@ -50,7 +51,7 @@ export function FieldError({ className, ...props }: BaseField.Error.Props) {
   return (
     <BaseField.Error
       {...props}
-      className={cn('text-xs font-semibold text-[var(--lq-danger-text)]', className)}
+      className={cn('text-xs font-medium text-[var(--lq-danger-text)]', className)}
     />
   );
 }

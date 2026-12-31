@@ -18,8 +18,8 @@ import {
 import type { ActionState } from "@/lib/types";
 import type { ChallengeTemplateKey } from "@/config/challenges";
 import Button from "@/components/ui/Button";
-import DatePicker from "@/components/ui/DatePicker";
-import SearchableSelect from "@/components/ui/SearchableSelect";
+import GlassDateReelField from "@/components/ui/GlassDateReelField";
+import GlassSelectField from "@/components/ui/GlassSelectField";
 import { Form } from "@/components/ui/liqui/form";
 import { Fieldset, FieldsetLegend } from "@/components/ui/liqui/fieldset";
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/liqui/field";
@@ -146,7 +146,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
             return (
               <label
                 key={option.key}
-                className={`touch-target relative flex h-11 cursor-pointer items-center justify-center rounded-pill border px-3 text-center text-[13px] font-semibold leading-4 transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
+                className={`touch-target relative flex h-11 cursor-pointer items-center justify-center rounded-pill border px-3 text-center text-[13px] font-medium leading-4 transition duration-150 ease-[var(--ease-ios)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-jade dark:has-[:focus-visible]:outline-mint ${
                   selected
                     ? "border-jade bg-jade/10 text-jade dark:border-mint dark:bg-mint/10 dark:text-mint"
                     : "border-deep-teal/15 bg-white hover:border-jade dark:border-white/15 dark:bg-white/5 dark:hover:border-mint"
@@ -160,7 +160,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
                   onChange={() => handleTemplateChange(option.key)}
                   className="sr-only"
                 />
-                <span className="text-sm font-bold">{option.shortLabel}</span>
+                <span className="text-sm font-medium">{option.shortLabel}</span>
               </label>
             );
           })}
@@ -191,7 +191,7 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
       </Field>
 
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-        <SearchableSelect
+        <GlassSelectField
           id="currency"
           name="currency"
           label="Currency"
@@ -202,35 +202,39 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           }}
           options={currencyChoices}
           error={errors.currency}
+          search="Search currency"
+          placeholder="Choose a currency"
         />
-        <DatePicker
-          id="startDate"
-          name="startDate"
-          label="Start date"
-          value={startDate}
-          minDate={today}
-          locale={locale}
-          onChange={handleStartDateChange}
-          error={errors.startDate}
+        <GlassSelectField
+          id="timezone"
+          name="timezone"
+          label="Time zone"
+          value={timezone}
+          onChange={handleTimezoneChange}
+          options={timeZoneChoices}
+          error={errors.timezone}
+          hint="Search by city, region or GMT offset. Used for saving dates and reports."
+          search="Search time zones"
+          placeholder="Choose a time zone"
         />
       </div>
 
-      <SearchableSelect
-        id="timezone"
-        name="timezone"
-        label="Time zone"
-        value={timezone}
-        onChange={handleTimezoneChange}
-        options={timeZoneChoices}
-        error={errors.timezone}
-        hint="Search by city, region or GMT offset. Used for saving dates and reports."
+      <GlassDateReelField
+        id="startDate"
+        name="startDate"
+        label="Start date"
+        value={startDate}
+        minDate={today}
+        locale={locale}
+        onChange={handleStartDateChange}
+        error={errors.startDate}
       />
 
-      <div className="rounded-inset bg-jade/5 p-4 dark:bg-white/5">
-        <p className="text-sm font-semibold text-muted dark:text-muted-dark">Preview</p>
+      <div className="rounded-inset border border-deep-teal/10 bg-deep-teal/[0.045] p-4 dark:border-white/10 dark:bg-white/[0.055]">
+        <p className="text-sm font-medium text-muted dark:text-muted-dark">Preview</p>
         {template ? (
           <>
-            <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatMoney(targetMinor, currency)}</p>
+            <p className="mt-1 text-2xl font-medium tracking-tight tabular-nums">{formatMoney(targetMinor, currency)}</p>
             <p className="mt-1 text-sm leading-relaxed opacity-75">
               {template.slots} slots from {formatMoney(100, currency)} to {formatMoney(template.slots * 100, currency)}. Save in any order.
             </p>

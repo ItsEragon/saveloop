@@ -33,7 +33,7 @@ export default function RestoreBackupForm() {
           aria-describedby="backupFile-hint"
           onChange={() => setErrorDismissed(true)}
           className={showInvalid ? "shadow-[0_0_0_2px_color-mix(in_srgb,var(--lq-danger)_55%,transparent)]" : undefined}
-          inputClassName="cursor-pointer text-base leading-6 sm:text-[13px] sm:leading-[18px] file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-deep-teal/[0.06] file:px-3 file:py-0 file:font-semibold file:text-deep-teal dark:file:bg-white/10 dark:file:text-white"
+          inputClassName="cursor-pointer text-base leading-6 sm:text-[13px] sm:leading-[18px] file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-deep-teal/[0.06] file:px-3 file:py-0 file:font-medium file:text-deep-teal dark:file:bg-white/10 dark:file:text-white"
         />
         <FieldDescription id="backupFile-hint">
           Choose a SaveLoop JSON backup, up to 512 KB.

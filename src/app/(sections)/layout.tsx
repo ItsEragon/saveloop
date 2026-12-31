@@ -6,6 +6,7 @@ import AppFooter from "@/components/savings/AppFooter";
 import AppHeader from "@/components/savings/AppHeader";
 import AppSkeleton from "@/components/savings/AppSkeleton";
 import SavingsProvider from "@/components/savings/SavingsProvider";
+import SectionTabBar from "@/components/savings/SectionTabBar";
 import SectionsLoadError from "@/components/savings/SectionsLoadError";
 import SectionsRedirect from "@/components/savings/SectionsRedirect";
 
@@ -41,6 +42,7 @@ async function SectionsShell({ children }: { children: ReactNode }) {
         {children}
       </SavingsProvider>
       <AppFooter width="wide" />
+      <SectionTabBar />
     </>
   );
 }
@@ -48,7 +50,7 @@ async function SectionsShell({ children }: { children: ReactNode }) {
 export default function SectionsLayout({ children }: { children: ReactNode }) {
   if (!isAuthEnabled()) return <>{children}</>;
   return (
-    <div className="app-ambient min-h-dvh text-deep-teal dark:text-white">
+    <div className="app-ambient min-h-dvh pb-28 text-deep-teal dark:text-white">
       <Suspense fallback={<SectionsFallback />}>
         <SectionsShell>{children}</SectionsShell>
       </Suspense>

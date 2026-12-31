@@ -17,7 +17,7 @@ import LoadError from "@/components/savings/LoadError";
 import SetupForm from "@/components/savings/SetupForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
 import Button from "@/components/ui/Button";
-import GlassSurface from "@/components/ui/GlassSurface";
+import AppCard from "@/components/ui/AppCard";
 
 async function NewChallenge() {
   const { client, userId } = await requirePageAccess();
@@ -45,13 +45,13 @@ async function NewChallenge() {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-2 sm:px-6">
       {deletion.scheduled ? (
-        <GlassSurface
+        <AppCard
           role="region"
           aria-labelledby="deletion-new-heading"
           className="mb-5"
           contentClassName="p-5 sm:p-6"
         >
-          <h2 id="deletion-new-heading" className="text-xl font-bold tracking-tight">
+          <h2 id="deletion-new-heading" className="text-xl font-medium tracking-tight">
             Account scheduled for deletion
           </h2>
           <p className="mt-2 text-sm leading-relaxed opacity-75">
@@ -59,10 +59,10 @@ async function NewChallenge() {
             Choose Keep my account to cancel and keep your progress.
           </p>
           <KeepAccountButton className="mt-4" />
-        </GlassSurface>
+        </AppCard>
       ) : null}
-      <GlassSurface contentClassName="p-5 sm:p-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+      <AppCard contentClassName="p-5 sm:p-6">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
           Start another challenge
         </h1>
         <p className="mt-3 text-base leading-relaxed opacity-75">
@@ -81,7 +81,7 @@ async function NewChallenge() {
           }}
           timeZoneChoices={timeZoneChoices}
         />
-      </GlassSurface>
+      </AppCard>
       <div className="mt-6 flex justify-center">
         <Button href="/challenges">Back to challenges</Button>
       </div>
