@@ -33,7 +33,12 @@ export function HeaderNavLinks({ active, autoActive = false }: { active: string;
   return (
     <nav aria-label="Sections" className="hidden items-center gap-2 sm:flex sm:gap-3">
       {links.map((section) => (
-        <Button key={section.key} href={section.href}>
+        <Button
+          key={section.key}
+          href={section.href}
+          glass={{ radius: 22 }}
+          className="min-h-11 [&_a]:min-h-11 [&_a]:px-6"
+        >
           {section.label}
         </Button>
       ))}
