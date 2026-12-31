@@ -89,7 +89,7 @@ See [requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [decision
 
 ### UI system
 
-- **Components:** shared app wrappers under `src/components/ui/` use the vendored `bilalgursen/liquid-glass` kit in `src/components/liquid-glass/` (MIT; `@ui-sdk/core` + `@ui-sdk/react` beta): `Button` → `GlassButton`, `AppCard` → `GlassCard`, `AppDialog` → `GlassDialog`, `GlassSelectField` → `GlassSelect`, `GlassDateReelField` → `GlassDateReel`, and `SectionTabBar` → `GlassTabBar`; Settings uses the kit `RangeSlider` and `Switch`, and the account menu uses `GlassMenu`. Inner filter/report tabs keep `GlassTabs` + `GlassTabPill`. Liqui remains for form primitives, fields, inner tabs and the milestone progress track.
+- **Components:** shared app wrappers under `src/components/ui/` use the vendored `bilalgursen/liquid-glass` kit in `src/components/liquid-glass/` (MIT; `@ui-sdk/core` + `@ui-sdk/react` beta): `Button` → `GlassButton`, `AppCard` → `GlassCard`, `AppDialog` → `GlassDialog`, `GlassSelectField` → `GlassSelect`, `GlassDateReelField` → `GlassDateReel`, and `SectionTabBar` → `GlassTabBar`; Settings uses the kit `RangeSlider` and `Switch`, and the account menu uses `GlassMenu`. Inner filter/report tabs use `GlassTabs` (compact `GlassLayer` track + the kit engine lens and `createTabBarMotion` physics shared with `GlassTabBar`). Liqui remains for form primitives, fields, inner tabs and the milestone progress track.
 - **Backdrop:** `.app-ambient` is a fading ledger grid over defined jade/mint/teal colour fields and diagonal bands so the glass cards and lenses have colour and edges to refract.
 - **Radius:** controls are capsules (pill), cards/dialogs/popups use `rounded-surface` (24px), nested tiles use `rounded-inset` (16px), and only micro decoration uses `rounded-compact` (12px). Setup's start date is a single date field that opens the glass date reel in a dialog.
 - **Appearance:** Liquid Glass uses `@liqui-design/glass` with `GlassThemeProvider`, light/dark `--lq-*` tokens in `globals.css`, and a subtle `.app-ambient`: 1px fading ledger grid plus a soft top jade/white glow, so glass has structure and colour to refract without busy background fields. Settings -> Appearance exposes glass clarity and a solid-surfaces preference persisted in localStorage and applied before paint; reduced-transparency, more-contrast, forced-colors and reduced-motion modes are respected.
@@ -275,7 +275,7 @@ daily savings. The custom SVG `ProgressChart` sits in the existing glass surface
 `All` shows cumulative savings against a dashed linear pace line; shorter ranges show
 cumulative savings inside the window with a clear window total. Touch, mouse and
 keyboard inspection share one tooltip; line/area draw-in respects reduced motion.
-Report range, calendar period and the home slot filter all share `GlassTabs` (Base UI Tabs with the spring-driven, iOS-style lift lens in `GlassTabPill`). Range and period use link mode for URL-driven navigation; counts are optional and segments remain equal width. Scrubbing works with mouse, pen and touch, previews the tab under the pointer, commits only on release, and keeps vertical page scrolling. Links navigate client-side, the persistent `(sections)` layout keeps headers mounted, and Reports data comes from the shared TanStack Query cache.
+Report range, calendar period and the home slot filter all share `GlassTabs` (Base UI Tabs with the bottom `GlassTabBar`'s `createTabBarMotion` physics and kit engine lifted lens). Range and period use link mode for URL-driven navigation; counts are optional and segments remain equal width. Pressing lifts the selection, dragging scrubs with velocity stretch, a pull past either end stretches the strip and springs back, and release commits the tab under the pointer; vertical page scrolling keeps working. Links navigate client-side, the persistent `(sections)` layout keeps headers mounted, and Reports data comes from the shared TanStack Query cache.
 Calendar period navigation is URL-driven (`period`, `anchor`, `range`) so refresh and
 back navigation keep state. `/reports/export` returns the selected period's canonical
 entries as CSV with RLS-scoped auth and `private, no-store`; amounts are exact decimal
@@ -567,7 +567,7 @@ Prepared in code:
   highlights. Start date defaults to today in the chosen time zone, disables past
   days and is validated server-side. Verified field widths at 320px/390px and the
   picker/dropdown interactions locally; recheck on the physical iPhone after deployment.
-- Historical note: earlier custom `GlassPill`/`glassStyles`/`DialogActions` primitives were superseded by the shared Liqui-based `Button`, `GlassTabs`/`GlassTabPill` and `GlassAlertDialog` system described in the UI system section above.
+- Historical note: earlier custom `GlassPill`/`glassStyles`/`DialogActions` primitives were superseded by the shared Liqui-based `Button`, `GlassTabs` (now using the kit engine lens per ADR-103) and `GlassAlertDialog` system described in the UI system section above.
 - Motion polish: shared `--ease-ios` curve, native dialog open/close via `dialog` +
   `@starting-style`, popover fade-rise, calendar month slide, notice fade and subtle
   press-scale feedback on controls. The progress bar animates `transform: scaleX`

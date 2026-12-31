@@ -37,7 +37,6 @@ body {
   --lq-control: rgba(255, 255, 255, 0.8);
   --lq-control-rim: rgba(24, 35, 34, 0.18);
   --lq-accent: #008765;
-  --lq-track-solid: #d9dfdd;
   --system-red: #ff383c;
   --danger-glass-hi: var(--system-red);
   --danger-glass-lo: color-mix(in srgb, var(--system-red) 24%, #1a0203);
@@ -442,7 +441,6 @@ html[data-glass-solid="true"] .appearance-panel {
     --lq-control: rgba(255, 255, 255, 0.14);
     --lq-control-rim: rgba(255, 255, 255, 0.22);
     --lq-accent: #42e5af;
-    --lq-track-solid: #1e2a2b;
     --system-red: #ff4245;
     --danger-glass-hi: var(--system-red);
     --danger-glass-lo: color-mix(in srgb, var(--system-red) 30%, #1a0203);
@@ -481,25 +479,23 @@ html[data-glass-solid="true"] .appearance-panel {
   }
 }
 
-/* GlassTabs: soft native blur at rest, an explicit refracted copy of the row
-   while lifted so every browser renders the same lens. */
+/* GlassTabs: soft native blur at rest; the lifted lens is drawn by the kit engine
+   with the same physics and lens as GlassTabBar. */
 .glass-tab-pill {
   -webkit-backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
   backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
+  background-color: color-mix(in srgb, var(--lq-highlight) 35%, transparent);
+  color: var(--lq-text);
 }
 
-.glass-tab-pill[data-lifted="true"] {
+.glass-tabs-track[data-glass-moving] .glass-tab-pill {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-.glass-tab-pill[data-lifted="true"] .glass-tab-lens {
-  opacity: 1;
-  visibility: visible;
-}
-
-.glass-tab-lens {
-  visibility: hidden;
+.glass-tabs-track[data-glass-moving] [role="tab"],
+.glass-tabs-track[data-glass-moving] [role="tab"]:hover {
+  color: var(--lq-text-dim);
 }
 
 .glass-tabs-track::before {
@@ -514,18 +510,34 @@ html[data-glass-solid="true"] .appearance-panel {
   opacity: calc(var(--bar-lift, 0) * 0.32);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .glass-tab-lens {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  [data-glass-tabs-canvas] {
+    display: none !important;
   }
 }
 
-html[data-glass-solid="true"] .glass-tab-lens {
-  display: none;
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass-tabs-canvas] {
+    display: none;
+  }
+
+  .glass-tab-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+html[data-glass-solid="true"] [data-glass-tabs-canvas] {
+  display: none !important;
+}
+
+html[data-glass-solid="true"] .glass-tab-pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (forced-colors: active) {
-  .glass-tab-lens {
+  [data-glass-tabs-canvas] {
     display: none !important;
   }
 
