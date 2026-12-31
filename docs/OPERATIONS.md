@@ -1,6 +1,6 @@
 # SaveLoop operations runbook
 
-Owner-facing checklist for the private beta. Keep secrets, database passwords and user data out of Git, chat and logs.
+Owner-facing operations checklist. Keep secrets, database passwords and user data out of Git, chat and logs.
 
 ## Before inviting friends
 
@@ -12,8 +12,8 @@ Owner-facing checklist for the private beta. Keep secrets, database passwords an
 
 ## Rate limits and abuse review
 
-- **Auth / invites**: `SAVELOOP_AUTH_ENABLED=true` protects app routes; `beta_admissions` is the server/RLS admission gate. New accounts remain pending until the owner inserts their UUID. Review Supabase Dashboard → Authentication settings/rate limits (email OTP/magic links, OAuth callbacks, session lifetime) and Google Cloud OAuth consent/publishing status before a wider launch. Do not add email-based public signup without custom SMTP.
-- **Database boundaries**: RLS is enabled on every exposed table; direct table INSERT/UPDATE/DELETE grants are revoked; all mutations use narrow `security definer` RPCs with `search_path = ''`, active-admission and ownership checks, and EXECUTE granted only to `authenticated`. Migrations through `20261229000600` are applied to Mumbai.
+- **Auth**: `SAVELOOP_AUTH_ENABLED=true` protects app routes; Google sign-up is open and any authenticated user is admitted automatically. Review Supabase Dashboard → Authentication settings/rate limits (OAuth callbacks, session lifetime) and keep the Google Cloud OAuth consent screen published/External. Do not add email-based public signup without custom SMTP. Ban abusive accounts through Supabase Auth (disabled user) or delete the account.
+- **Database boundaries**: RLS is enabled on every exposed table; direct table INSERT/UPDATE/DELETE grants are revoked; all mutations use narrow `security definer` RPCs with `search_path = ''`, authenticated-session and ownership checks, and EXECUTE granted only to `authenticated`. Migrations through `20261231000100` are applied to Mumbai.
 - **Growth limits**: challenge creation is blocked while another open challenge would overlap; a user may hold at most 50 challenges (trigger `challenge_limit`). Backup upload is capped at 512 KB, 50 challenges and 365 entries per challenge, and restore only works on an empty account. Account deletion is a 30-day grace request + daily purge; empty inactive accounts are pruned after 6 months.
 - **Support**: no email or feedback endpoint is exposed. Support is an external Telegram link on `/support`; users are warned not to send passwords/banking details. Monitor Telegram manually.
 
@@ -38,7 +38,6 @@ Run through the linked Supabase CLI (`npx supabase db query --remote --read-only
 -- Data counts (no user content)
 select
   (select count(*) from auth.users) as auth_users,
-  (select count(*) from public.beta_admissions where revoked_at is null) as active_admitted,
   (select count(*) from public.challenges) as challenges,
   (select count(*) from public.savings_entries) as entries,
   (select count(*) from public.milestone_acknowledgements) as milestone_acks;

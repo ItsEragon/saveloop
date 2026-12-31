@@ -12,12 +12,6 @@ insert into auth.users (id, last_sign_in_at, created_at) values
   ('a1000000-0000-0000-0000-000000000005', statement_timestamp() - interval '5 months', statement_timestamp() - interval '8 months'),
   ('a1000000-0000-0000-0000-000000000006', statement_timestamp() - interval '2 days', statement_timestamp() - interval '10 days');
 
-insert into public.beta_admissions (user_id) values
-  ('a1000000-0000-0000-0000-000000000001'),
-  ('a1000000-0000-0000-0000-000000000002'),
-  ('a1000000-0000-0000-0000-000000000003'),
-  ('a1000000-0000-0000-0000-000000000004'),
-  ('a1000000-0000-0000-0000-000000000005');
 
 insert into public.challenges (
   id, user_id, name, template_key, template_version, currency, currency_exponent,
@@ -215,28 +209,23 @@ $$;
 set local request.jwt.claim.sub = 'a1000000-0000-0000-0000-000000000006';
 
 do $$
+declare
+  result jsonb;
 begin
   begin
-    perform public.restore_savings_backup('{"format":"saveloop-backup","version":1}'::jsonb);
-    raise exception 'Unexpected unapproved restore';
-  exception when insufficient_privilege then null;
+    perform public.restore_savings_backup('{}'::jsonb);
+    raise exception 'Unexpected invalid backup';
+  exception when invalid_parameter_value then null;
   end;
-  begin
-    perform public.request_account_deletion();
-    raise exception 'Unexpected unapproved deletion request';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.get_account_deletion_status();
-    raise exception 'Unexpected unapproved status';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform public.update_profile_display_name('Nope');
-    raise exception 'Unexpected unapproved display name update';
-  exception when insufficient_privilege then null;
-  end;
-  assert not exists (select 1 from public.profiles where id = auth.uid());
+  result := public.request_account_deletion();
+  assert result->>'status' = 'scheduled';
+  result := public.get_account_deletion_status();
+  assert (result->>'scheduled')::boolean;
+  result := public.update_profile_display_name('Nope');
+  assert result->>'status' = 'updated';
+  assert (select display_name = 'Nope' from public.profiles where id = auth.uid());
+  result := public.cancel_account_deletion();
+  assert result->>'status' = 'cancelled';
 end;
 $$;
 
@@ -268,7 +257,6 @@ reset role;
 
 -- A due deletion purges auth user and app data while keeping audit events.
 insert into auth.users (id) values ('a1000000-0000-0000-0000-000000000007');
-insert into public.beta_admissions (user_id) values ('a1000000-0000-0000-0000-000000000007');
 insert into public.profiles (id, preferred_currency, timezone) values
   ('a1000000-0000-0000-0000-000000000007', 'INR', 'Asia/Kolkata');
 insert into public.challenges (
@@ -306,8 +294,6 @@ begin
   assert not exists (select 1 from public.challenges where user_id = 'a1000000-0000-0000-0000-000000000007');
   assert not exists (select 1 from public.savings_entries
     where challenge_id = 'b1000000-0000-0000-0000-000000000007');
-  assert not exists (select 1 from public.beta_admissions
-    where user_id = 'a1000000-0000-0000-0000-000000000007');
   assert not exists (select 1 from private.account_deletion_requests
     where user_id = 'a1000000-0000-0000-0000-000000000007');
   assert exists (select 1 from private.account_events

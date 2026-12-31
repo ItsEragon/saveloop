@@ -29,28 +29,6 @@ insert into public.savings_entries (challenge_id, slot_number) values
   ('20000000-0000-0000-0000-000000000001', 1),
   ('20000000-0000-0000-0000-000000000002', 1);
 
-insert into public.beta_admissions (user_id) values
-  ('10000000-0000-0000-0000-000000000001'),
-  ('10000000-0000-0000-0000-000000000002');
-
-do $$
-declare
-  user_a constant uuid := '10000000-0000-0000-0000-000000000001';
-  user_b constant uuid := '10000000-0000-0000-0000-000000000002';
-begin
-  assert (select count(*) = 2 from private.admission_events);
-  assert (select count(*) = 1 from private.admission_events where user_id = user_a and action = 'approved');
-  assert (select count(*) = 1 from private.admission_events where user_id = user_b and action = 'approved');
-  assert (select bool_and(db_role = current_user) from private.admission_events);
-  begin
-    insert into public.beta_admissions (user_id, admitted_at, revoked_at)
-    values (user_b, statement_timestamp(), statement_timestamp() - interval '1 second');
-    raise exception 'Unexpected admission with revocation before approval';
-  exception when check_violation then null;
-  end;
-end;
-$$;
-
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000001';
 
@@ -63,8 +41,6 @@ declare
   challenge_b constant uuid := '20000000-0000-0000-0000-000000000002';
 begin
   assert (select public.is_admitted());
-  assert (select count(*) = 1 from public.beta_admissions);
-  assert (select user_id = user_a from public.beta_admissions);
   assert (select count(*) = 1 from public.profiles);
   assert (select bool_and(id = user_a) from public.profiles);
   assert (select count(*) = 1 from public.challenges);
@@ -76,8 +52,6 @@ begin
   assert (select count(*) = 0 from public.profiles where id = user_b);
   assert (select count(*) = 0 from public.challenges where user_id = user_b or id = challenge_b);
   assert (select count(*) = 0 from public.savings_entries where challenge_id = challenge_b);
-  assert (select count(*) = 0 from public.beta_admissions where user_id = user_b);
-  assert (select count(*) = 0 from public.beta_admissions where user_id = user_c);
 
   begin
     update public.profiles set display_name = 'changed' where id = user_a;
@@ -101,20 +75,11 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    insert into public.beta_admissions (user_id) values (user_c);
-    raise exception 'Unexpected admission insert';
+    perform 1 from private.account_deletion_requests;
+    raise exception 'Unexpected private schema read';
   exception when insufficient_privilege then null;
   end;
-  begin
-    update public.beta_admissions set revoked_at = clock_timestamp() where user_id = user_a;
-    raise exception 'Unexpected self-approval update';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    perform 1 from private.admission_events;
-    raise exception 'Unexpected audit read';
-  exception when insufficient_privilege then null;
-  end;
+  assert (select count(*) = 0 from public.profiles where id = user_c);
 end;
 $$;
 
@@ -130,8 +95,6 @@ declare
   challenge_b constant uuid := '20000000-0000-0000-0000-000000000002';
 begin
   assert (select public.is_admitted());
-  assert (select count(*) = 1 from public.beta_admissions);
-  assert (select user_id = user_b from public.beta_admissions);
   assert (select count(*) = 1 from public.profiles);
   assert (select bool_and(id = user_b) from public.profiles);
   assert (select count(*) = 1 from public.challenges);
@@ -141,57 +104,30 @@ begin
   assert (select count(*) = 0 from public.profiles where id = user_a);
   assert (select count(*) = 0 from public.challenges where user_id = user_a or id = challenge_a);
   assert (select count(*) = 0 from public.savings_entries where challenge_id = challenge_a);
-  assert (select count(*) = 0 from public.beta_admissions where user_id = user_a);
 end;
 $$;
 
-reset role;
-update public.beta_admissions
-set revoked_at = clock_timestamp()
-where user_id = '10000000-0000-0000-0000-000000000002';
-
-set local role authenticated;
-set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000002';
-
-do $$
-begin
-  assert not (select public.is_admitted());
-  assert (select count(*) = 0 from public.profiles);
-  assert (select count(*) = 0 from public.challenges);
-  assert (select count(*) = 0 from public.savings_entries);
-  assert (select count(*) = 1 from public.beta_admissions);
-  assert (select revoked_at is not null from public.beta_admissions);
-end;
-$$;
-
-reset role;
-update public.beta_admissions
-set revoked_at = null
-where user_id = '10000000-0000-0000-0000-000000000002';
-
-set local role authenticated;
-set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000002';
-
-do $$
-begin
-  assert (select public.is_admitted());
-  assert (select count(*) = 1 from public.profiles);
-  assert (select count(*) = 1 from public.challenges);
-  assert (select count(*) = 1 from public.savings_entries);
-end;
-$$;
-
+-- Any authenticated user is admitted without manual approval, but starts with no data.
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000003';
 
 do $$
 begin
-  assert not (select public.is_admitted());
+  assert (select public.is_admitted());
   assert (select count(*) = 0 from public.profiles);
   assert (select count(*) = 0 from public.challenges);
   assert (select count(*) = 0 from public.savings_entries);
-  assert (select count(*) = 0 from public.beta_admissions);
+end;
+$$;
+
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = '';
+
+do $$
+begin
+  assert not (select public.is_admitted());
 end;
 $$;
 
@@ -208,7 +144,7 @@ begin
     raise exception 'Unexpected anonymous is_admitted execute';
   exception when insufficient_privilege then null;
   end;
-  foreach rel in array array['profiles', 'challenges', 'savings_entries', 'beta_admissions'] loop
+  foreach rel in array array['profiles', 'challenges', 'savings_entries'] loop
     begin
       execute format('select 1 from public.%I limit 1', rel);
       raise exception 'Unexpected anonymous read of %', rel;
@@ -221,23 +157,9 @@ $$;
 reset role;
 
 do $$
-declare
-  user_a constant uuid := '10000000-0000-0000-0000-000000000001';
-  user_b constant uuid := '10000000-0000-0000-0000-000000000002';
-  user_d constant uuid := '10000000-0000-0000-0000-000000000004';
 begin
-  assert (select count(*) = 4 from private.admission_events);
-  assert (select count(*) = 1 from private.admission_events where user_id = user_a and action = 'approved');
-  assert (select count(*) = 1 from private.admission_events where user_id = user_b and action = 'approved');
-  assert (select count(*) = 1 from private.admission_events where user_id = user_b and action = 'revoked');
-  assert (select count(*) = 1 from private.admission_events where user_id = user_b and action = 'reapproved');
-  assert (select count(*) = 0 from private.admission_events where user_id = '10000000-0000-0000-0000-000000000003');
-
-  insert into auth.users (id) values (user_d);
-  insert into public.beta_admissions (user_id) values (user_d);
-  delete from auth.users where id = user_d;
-  assert not exists (select 1 from public.beta_admissions where user_id = user_d);
-  assert exists (select 1 from private.admission_events where user_id = user_d and action = 'approved');
+  assert to_regclass('public.beta_admissions') is null;
+  assert to_regclass('private.admission_events') is null;
 end;
 $$;
 

@@ -135,23 +135,20 @@ begin
   assert (timestamptz '2028-02-28 18:29:59+00' at time zone 'Asia/Kolkata')::date = date '2028-02-28';
   assert (timestamptz '2028-02-28 18:30:00+00' at time zone 'Asia/Kolkata')::date = date '2028-02-29';
 
-  foreach rel in array array['profiles','challenges','savings_entries','beta_admissions'] loop
+  foreach rel in array array['profiles','challenges','savings_entries'] loop
     assert (select relrowsecurity from pg_class where oid = rel::regclass);
     assert (select count(*) = 1 from pg_policies where schemaname = 'public' and tablename = rel);
     assert not has_table_privilege('anon', rel, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
     assert has_table_privilege('authenticated', rel, 'SELECT');
     assert not has_table_privilege('authenticated', rel, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
   end loop;
-  assert (select relrowsecurity from pg_class where oid = 'private.admission_events'::regclass);
-  assert not exists (select from pg_policies where schemaname = 'private' and tablename = 'admission_events');
+  assert to_regclass('public.beta_admissions') is null;
+  assert to_regclass('private.admission_events') is null;
   foreach app_role in array array['anon','authenticated'] loop
-    assert not has_table_privilege(app_role, 'private.admission_events',
-      'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
     assert not has_schema_privilege(app_role, 'private', 'USAGE');
     assert not has_function_privilege(app_role, 'public.guard_savings_entry()', 'EXECUTE');
     assert not has_function_privilege(app_role, 'public.guard_challenge_snapshot()', 'EXECUTE');
     assert not has_function_privilege(app_role, 'public.validate_savings_timezone()', 'EXECUTE');
-    assert not has_function_privilege(app_role, 'private.record_admission_event()', 'EXECUTE');
   end loop;
   assert has_function_privilege('authenticated', 'public.is_admitted()', 'EXECUTE');
   assert not has_function_privilege('anon', 'public.is_admitted()', 'EXECUTE');

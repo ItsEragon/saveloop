@@ -9,9 +9,6 @@ insert into auth.users (id) values
   ('c5000000-0000-0000-0000-000000000002'),
   ('c5000000-0000-0000-0000-000000000003'),
   ('c5000000-0000-0000-0000-000000000004');
-insert into public.beta_admissions (user_id) values
-  ('c5000000-0000-0000-0000-000000000001'),
-  ('c5000000-0000-0000-0000-000000000002');
 insert into public.profiles (id, preferred_currency, timezone) values
   ('c5000000-0000-0000-0000-000000000001', 'INR', 'UTC');
 insert into public.challenges (
@@ -95,12 +92,11 @@ reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'c5000000-0000-0000-0000-000000000003';
 do $$
+declare
+  result jsonb;
 begin
-  begin
-    perform public.set_challenge_archived('d5000000-0000-0000-0000-000000000001', false, 3);
-    raise exception 'Unexpected unapproved archive';
-  exception when insufficient_privilege then null;
-  end;
+  result := public.set_challenge_archived('d5000000-0000-0000-0000-000000000001', false, 3);
+  assert result->>'status' = 'not_found';
 end;
 $$;
 
