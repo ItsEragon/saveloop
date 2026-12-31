@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlassTabBar } from "@/components/liquid-glass/glass-tab-bar";
 
@@ -49,7 +49,17 @@ function valueForPath(pathname: string) {
 export default function SectionTabBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const value = valueForPath(pathname);
+  const pathValue = valueForPath(pathname);
+  // Keep the bar's controlled value in sync instantly on press; the route value
+  // catches up after navigation. Without this, GlassTabBar's single-frame
+  // chosen() fallback reads the stale path and sends the lens back first.
+  const [pending, setPending] = useState<{ value: string; base: string } | null>(null);
+  const [previousPathValue, setPreviousPathValue] = useState(pathValue);
+  if (pathValue !== previousPathValue) {
+    setPreviousPathValue(pathValue);
+    setPending(null);
+  }
+  const value = pending && pending.base === pathValue ? pending.value : pathValue;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
@@ -67,7 +77,9 @@ export default function SectionTabBar() {
           value={value}
           onValueChange={(next) => {
             const target = items.find((item) => item.value === next);
-            if (target) router.push(target.href);
+            if (!target) return;
+            setPending(next === pathValue ? null : { value: next, base: pathValue });
+            router.push(target.href, { transitionTypes: ["section-tab"] });
           }}
         />
       </div>

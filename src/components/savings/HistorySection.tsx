@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import HistoryList from "@/components/savings/HistoryList";
 import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
@@ -8,6 +9,11 @@ import AppCard from "@/components/ui/AppCard";
 export default function HistorySection() {
   const { challenge, entries } = useSavingsBootstrap();
   return (
+    <ViewTransition
+      enter={{ "section-tab": "vt-in", default: "none" }}
+      exit={{ "section-tab": "vt-out", default: "none" }}
+      default="none"
+    >
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <div className="mt-2">
         <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">History</h1>
@@ -27,5 +33,6 @@ export default function HistorySection() {
         </div>
       )}
     </main>
+    </ViewTransition>
   );
 }

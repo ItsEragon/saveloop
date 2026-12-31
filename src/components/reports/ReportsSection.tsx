@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import {
@@ -23,14 +24,20 @@ export default function ReportsSection() {
   });
 
   return (
-    <ReportsView
-      challenge={challenge}
-      entries={entries}
-      today={today}
-      period={period}
-      anchor={anchor}
-      range={range}
-      month={searchParams.get("month") ?? undefined}
-    />
+    <ViewTransition
+      enter={{ "section-tab": "vt-in", default: "none" }}
+      exit={{ "section-tab": "vt-out", default: "none" }}
+      default="none"
+    >
+      <ReportsView
+        challenge={challenge}
+        entries={entries}
+        today={today}
+        period={period}
+        anchor={anchor}
+        range={range}
+        month={searchParams.get("month") ?? undefined}
+      />
+    </ViewTransition>
   );
 }

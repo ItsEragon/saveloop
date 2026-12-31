@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import { resolveHeatmapMonth } from "@/lib/savings/activity";
@@ -108,6 +109,12 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         contentClassName="p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <ViewTransition
+            key={`range-summary-${range}`}
+            enter={{ "report-range": "vt-in", default: "none" }}
+            exit={{ "report-range": "vt-out", default: "none" }}
+            default="none"
+          >
           <div className="min-w-0">
             <h2 id="progress-heading" className="text-3xl font-medium tracking-tight tabular-nums">
               {formatMoney(series.totalMinor, challenge.currency)}
@@ -120,12 +127,14 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               {rangeTitle} · {windowRangeText}
             </p>
           </div>
+          </ViewTransition>
           <GlassTabs
             value={range}
             items={CHART_RANGES.map((item) => ({
               value: item.value,
               label: item.label,
               href: hrefFor({ range: item.value }),
+              transitionTypes: ["report-range"],
             }))}
             label="Chart range"
             fluid
@@ -133,13 +142,26 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           />
         </div>
 
-        <ProgressChart
-          key={`${range}-${period}-${anchor}`}
-          data={series}
-          currency={challenge.currency}
-          locale={locale}
-        />
+        <ViewTransition
+          key={`range-chart-${range}`}
+          enter={{ "report-range": "vt-in", default: "none" }}
+          exit={{ "report-range": "vt-out", default: "none" }}
+          default="none"
+        >
+          <ProgressChart
+            key={`${range}-${period}-${anchor}`}
+            data={series}
+            currency={challenge.currency}
+            locale={locale}
+          />
+        </ViewTransition>
 
+        <ViewTransition
+          key={`range-stats-${range}`}
+          enter={{ "report-range": "vt-in", default: "none" }}
+          exit={{ "report-range": "vt-out", default: "none" }}
+          default="none"
+        >
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
           <Stat
             label="Pace target"
@@ -153,6 +175,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           />
           <Stat label={remainingLabel} value={remainingValue} sub={remainingSub} />
         </dl>
+        </ViewTransition>
       </AppCard>
 
       <AppCard
@@ -163,10 +186,19 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       >
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted dark:text-muted-dark">Period report</p>
-          <h2 id="period-heading" className="mt-1 text-xl font-medium tracking-tight">
-            {periodLabel(period, anchor, locale)}
-          </h2>
-          <p className="mt-1 text-sm text-muted dark:text-muted-dark">{coverageLabel}</p>
+          <ViewTransition
+            key={`period-heading-${period}`}
+            enter={{ "report-period": "vt-in", default: "none" }}
+            exit={{ "report-period": "vt-out", default: "none" }}
+            default="none"
+          >
+            <div>
+              <h2 id="period-heading" className="mt-1 text-xl font-medium tracking-tight">
+                {periodLabel(period, anchor, locale)}
+              </h2>
+              <p className="mt-1 text-sm text-muted dark:text-muted-dark">{coverageLabel}</p>
+            </div>
+          </ViewTransition>
         </div>
 
         <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -176,6 +208,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               value: item.value,
               label: item.label,
               href: hrefFor({ period: item.value }),
+              transitionTypes: ["report-period"],
             }))}
             label="Report period"
             fluid
@@ -200,29 +233,38 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           </div>
         </div>
 
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-          <Stat label="Saved" value={formatMoney(summary.totalMinor, challenge.currency)} />
-          <Stat
-            label="Entries"
-            value={String(summary.entryCount)}
-            sub={summary.entryCount === 1 ? "Recorded saving" : "Recorded savings"}
-          />
-          <Stat
-            label="Saving days"
-            value={String(summary.uniqueSavingDays)}
-            sub={summary.uniqueSavingDays === 1 ? "Day with a saving" : "Days with a saving"}
-          />
-          <Stat label="Avg per elapsed day" value={averagePerElapsed} sub={elapsedSub} />
-        </dl>
+        <ViewTransition
+          key={`period-data-${period}`}
+          enter={{ "report-period": "vt-in", default: "none" }}
+          exit={{ "report-period": "vt-out", default: "none" }}
+          default="none"
+        >
+          <div>
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+              <Stat label="Saved" value={formatMoney(summary.totalMinor, challenge.currency)} />
+              <Stat
+                label="Entries"
+                value={String(summary.entryCount)}
+                sub={summary.entryCount === 1 ? "Recorded saving" : "Recorded savings"}
+              />
+              <Stat
+                label="Saving days"
+                value={String(summary.uniqueSavingDays)}
+                sub={summary.uniqueSavingDays === 1 ? "Day with a saving" : "Days with a saving"}
+              />
+              <Stat label="Avg per elapsed day" value={averagePerElapsed} sub={elapsedSub} />
+            </dl>
 
-        <p className="mt-5 text-xs leading-relaxed text-muted dark:text-muted-dark">
-          {summary.elapsedDays > 0
-            ? `${summary.elapsedDays} elapsed ${summary.elapsedDays === 1 ? "day" : "days"} counted in the daily average.`
-            : "No elapsed days in this period yet."}
-          {summary.uniqueSavingDays > 0
-            ? ` ${formatMoney(summary.averagePerSavingDayMinor, challenge.currency)} per saving day.`
-            : ""}
-        </p>
+            <p className="mt-5 text-xs leading-relaxed text-muted dark:text-muted-dark">
+              {summary.elapsedDays > 0
+                ? `${summary.elapsedDays} elapsed ${summary.elapsedDays === 1 ? "day" : "days"} counted in the daily average.`
+                : "No elapsed days in this period yet."}
+              {summary.uniqueSavingDays > 0
+                ? ` ${formatMoney(summary.averagePerSavingDayMinor, challenge.currency)} per saving day.`
+                : ""}
+            </p>
+          </div>
+        </ViewTransition>
       </AppCard>
 
       <ActivityCard

@@ -40,15 +40,22 @@ export function useGlassTabsMotion({
   canvasRef,
   selectedIndex,
   count,
+  onCommit,
 }: {
   hostRef: RefObject<HTMLDivElement | null>;
   pillRef: RefObject<HTMLSpanElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   selectedIndex: number;
   count: number;
+  onCommit?: (index: number) => void;
 }) {
   const gestureRef = useRef(false);
   const selectRef = useRef<((index: number) => void) | null>(null);
+  const onCommitRef = useRef(onCommit);
+
+  useEffect(() => {
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
 
   useEffect(() => {
     selectRef.current?.(selectedIndex);
@@ -381,8 +388,11 @@ export function useGlassTabsMotion({
       letGoAt = performance.now();
       const tab = tabs()[index];
       if (tab && index !== chosen()) {
+        // Optimistically mark the committed tab active; the controlled value may arrive
+        // many frames later (Next link navigation), so an rAF rollback to the still-stale
+        // DOM selection would visibly send the pill back before it moves forward again.
+        onCommitRef.current?.(index);
         tab.click();
-        requestAnimationFrame(() => selectRef.current?.(chosen()));
       }
     };
     const onDown = (e: PointerEvent) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
 import { localeForCurrency } from "@/lib/savings/currency";
 import { challengeStatusCode, summarizeChallenge } from "@/lib/savings/calculations";
@@ -71,6 +72,11 @@ export default function DashboardView() {
   }
 
   return (
+    <ViewTransition
+      enter={{ "section-tab": "vt-in", default: "none" }}
+      exit={{ "section-tab": "vt-out", default: "none" }}
+      default="none"
+    >
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 sm:px-6">
       <section className="mt-2">
         <div className="flex items-start justify-between gap-3 sm:hidden">
@@ -241,5 +247,6 @@ export default function DashboardView() {
       ) : null}
 
     </main>
+    </ViewTransition>
   );
 }

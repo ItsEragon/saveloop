@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { GlassLayer } from "@/components/liquid-glass/glass-layer";
 import { Tabs, TabsList, TabsTab } from "@/components/ui/liqui/tabs";
@@ -20,6 +20,8 @@ export interface GlassTabItem {
   label: string;
   href?: string;
   count?: number | null;
+  /** View-transition types attached to link-mode navigation. */
+  transitionTypes?: string[];
 }
 
 export interface GlassTabsProps {
@@ -45,10 +47,63 @@ export default function GlassTabs({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const revertTimerRef = useRef<number | null>(null);
+  const optimisticTokenRef = useRef(0);
+  const [optimistic, setOptimistic] = useState<{ value: string; base: string } | null>(null);
+  const [previousValue, setPreviousValue] = useState(value);
+
+  // A changed controlled value is authoritative; drop any pending optimistic pick
+  // during render so external navigation/null results win immediately.
+  if (value !== previousValue) {
+    setPreviousValue(value);
+    setOptimistic(null);
+  }
+
+  // Keep the pill/active label on the chosen tab immediately while a controlled
+  // value or Next link navigation catches up, instead of bouncing back first.
+  const displayValue = optimistic && optimistic.base === value ? optimistic.value : value;
   const selectedIndex = useMemo(() => {
-    const index = items.findIndex((item) => item.value === value);
+    const index = items.findIndex((item) => item.value === displayValue);
     return Math.max(0, index);
-  }, [items, value]);
+  }, [items, displayValue]);
+
+  const markOptimistic = useCallback(
+    (next: string) => {
+      if (revertTimerRef.current !== null) {
+        window.clearTimeout(revertTimerRef.current);
+        revertTimerRef.current = null;
+      }
+      const token = ++optimisticTokenRef.current;
+      if (next === value) {
+        setOptimistic(null);
+        return;
+      }
+      setOptimistic({ value: next, base: value });
+      if (!isLinkMode) {
+        // A rejected activation never changes the controlled prop: return to it.
+        revertTimerRef.current = window.setTimeout(() => {
+          revertTimerRef.current = null;
+          if (optimisticTokenRef.current === token) setOptimistic(null);
+        }, 900);
+      }
+    },
+    [isLinkMode, value],
+  );
+
+  useEffect(
+    () => () => {
+      if (revertTimerRef.current !== null) window.clearTimeout(revertTimerRef.current);
+    },
+    [],
+  );
+
+  const commitIndex = useCallback(
+    (index: number) => {
+      const next = items[index]?.value;
+      if (next) markOptimistic(next);
+    },
+    [items, markOptimistic],
+  );
 
   const { gestureRef } = useGlassTabsMotion({
     hostRef,
@@ -56,6 +111,7 @@ export default function GlassTabs({
     canvasRef,
     selectedIndex,
     count: items.length,
+    onCommit: commitIndex,
   });
 
   const tabClass = `min-h-11 gap-1 ${
@@ -75,12 +131,14 @@ export default function GlassTabs({
 
   return (
     <Tabs
-      value={value}
+      value={displayValue}
       onValueChange={(next) => {
         // Base UI activates a non-active tab on focus (mouse pointerdown).
         // Hold that change until release so a drag never commits mid-gesture.
         if (gestureRef.current) return;
-        onValueChange?.(String(next));
+        const nextValue = String(next);
+        markOptimistic(nextValue);
+        onValueChange?.(nextValue);
       }}
       className={className || (fluid ? "w-full sm:w-[300px]" : "w-full sm:w-[330px]")}
     >
@@ -108,7 +166,14 @@ export default function GlassTabs({
                 key={item.value}
                 value={item.value}
                 nativeButton={false}
-                render={<Link href={item.href} scroll={linkScroll} draggable={false} />}
+                render={
+                  <Link
+                    href={item.href}
+                    scroll={linkScroll}
+                    draggable={false}
+                    transitionTypes={item.transitionTypes}
+                  />
+                }
                 className={tabClass}
               >
                 {renderLabel(item)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, addTransitionType, ViewTransition } from "react";
 import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
@@ -139,7 +139,11 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
   }, [challenge.revision]);
 
   const handleFilterChange = useCallback((value: string) => {
-    setFilter(value as GridFilter);
+    const next = value as GridFilter;
+    startTransition(() => {
+      addTransitionType("filter-change");
+      setFilter(next);
+    });
   }, []);
 
   return (
@@ -161,13 +165,20 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
         {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
 
-      {visibleSlots.length === 0 ? (
-        <p className="mt-4 rounded-inset bg-deep-teal/[0.045] p-6 text-center text-sm opacity-70 dark:bg-white/[0.055]">
-          {filter === "saved" ? "No slots are saved yet." : "All slots are saved."}
-        </p>
-      ) : null}
+      <ViewTransition
+        key={filter}
+        enter={{ "filter-change": "vt-in", default: "none" }}
+        exit={{ "filter-change": "vt-out", default: "none" }}
+        default="none"
+      >
+        <div className="mt-4">
+          {visibleSlots.length === 0 ? (
+            <p className="rounded-inset bg-deep-teal/[0.045] p-6 text-center text-sm opacity-70 dark:bg-white/[0.055]">
+              {filter === "saved" ? "No slots are saved yet." : "All slots are saved."}
+            </p>
+          ) : null}
 
-      <ul className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
+          <ul className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
         {visibleSlots.map((slotNumber) => {
           const entry = entryBySlot.get(slotNumber);
           const amountMinor = entry
@@ -193,7 +204,9 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
             </li>
           );
         })}
-      </ul>
+          </ul>
+        </div>
+      </ViewTransition>
 
       {selected?.type === "record" ? (
         <RecordDialog
