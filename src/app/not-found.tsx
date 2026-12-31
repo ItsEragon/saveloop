@@ -13,18 +13,13 @@ export default function NotFound() {
       <AppHeader active="public" />
       <main className="grid flex-1 place-items-center px-4 pb-10 pt-2 sm:px-6">
         <GlassSurface className="w-full max-w-md" contentClassName="p-8 text-center">
-          <div
+          <p
             aria-hidden="true"
-            className="mx-auto flex size-16 flex-col items-center justify-center rounded-inset bg-jade text-white shadow-sm dark:bg-mint dark:text-deep-teal"
+            className="text-5xl font-bold tracking-tight tabular-nums text-deep-teal/30 sm:text-6xl dark:text-white/25"
           >
-            <span className="text-[11px] font-semibold leading-none tabular-nums opacity-85">
-              404
-            </span>
-            <span className="mt-1 text-[11px] font-bold leading-none">
-              Not found
-            </span>
-          </div>
-          <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            404
+          </p>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
             This page slipped through the loop.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">
