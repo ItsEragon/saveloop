@@ -181,6 +181,28 @@
   animation: chart-area-in 600ms var(--ease-ios) both;
 }
 
+@keyframes streak-flame-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.04, 1.08) rotate(-1.5deg);
+  }
+  65% {
+    transform: scale(0.98, 1.03) rotate(1.5deg);
+  }
+}
+
+.streak-flame {
+  transform-origin: 50% 92%;
+}
+
+.streak-flame--active {
+  filter: drop-shadow(0 0 5px rgb(255 138 31 / 0.45));
+  animation: streak-flame-flicker 2.2s ease-in-out infinite;
+}
+
 @keyframes saved-slot-pop {
   0% {
     scale: 1;
@@ -350,7 +372,8 @@
   .notice-in,
   .chart-line-in,
   .chart-area-in,
-  .card-enter {
+  .card-enter,
+  .streak-flame--active {
     animation: none;
   }
 

@@ -5,6 +5,7 @@ import GlassSurface from "@/components/ui/GlassSurface";
 import MilestoneTrack from "@/components/savings/MilestoneTrack";
 import ProgressRing from "@/components/savings/ProgressRing";
 import Stat from "@/components/reports/Stat";
+import StreakFlame from "@/components/ui/StreakFlame";
 
 function pluralDays(count) {
   return `${count} ${count === 1 ? "day" : "days"}`;
@@ -69,8 +70,8 @@ export default function ChallengeSummaryCard({ challenge, entries, summary, toda
         />
         <Stat
           label="Current streak"
+          valueIcon={<StreakFlame active={streaks.currentStreak > 0} />}
           value={pluralDays(streaks.currentStreak)}
-          sub={`Longest ${pluralDays(streaks.longestStreak)}`}
           boxed
           centered
         />

@@ -8,6 +8,7 @@ import { formatSavedDate } from "@/lib/savings/dates";
 import GlassSurface from "@/components/ui/GlassSurface";
 import GlassArrowLink from "./GlassArrowLink";
 import Stat from "./Stat";
+import StreakFlame from "@/components/ui/StreakFlame";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
@@ -61,11 +62,13 @@ export default function ActivityCard({
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
             <Stat
               label="Current streak"
+              valueIcon={<StreakFlame active={streaks.currentStreak > 0} />}
               value={pluralDays(streaks.currentStreak)}
               sub={currentSub}
             />
             <Stat
               label="Longest streak"
+              valueIcon={<StreakFlame active={streaks.longestStreak > 0} />}
               value={pluralDays(streaks.longestStreak)}
               sub="Best consecutive run"
             />
