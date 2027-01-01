@@ -26,11 +26,20 @@ export default function ProgressChart({ data, currency, locale }) {
   const pathname = usePathname();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const plotRef = useRef<HTMLDivElement | null>(null);
+  const pointerFrameRef = useRef<number | null>(null);
+  const pendingClientXRef = useRef<number | null>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setActiveIndex(null));
     return () => window.cancelAnimationFrame(frame);
   }, [pathname, data.start, data.end, data.label]);
+
+  useEffect(
+    () => () => {
+      if (pointerFrameRef.current !== null) window.cancelAnimationFrame(pointerFrameRef.current);
+    },
+    [],
+  );
   const points = data.points;
   const count = points.length;
   const lastIndex = count - 1;
@@ -78,11 +87,31 @@ export default function ProgressChart({ data, currency, locale }) {
     : [...new Set([0, Math.round(lastIndex / 2), lastIndex])];
   const tickLabels = tickIndices.map((index) => formatTick(points[index]?.date, locale, compactTicks));
 
-  function handlePointer(event) {
+  function applyPointer(clientX) {
     const rect = plotRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || count === 0) return;
-    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const fraction = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     setActiveIndex(count === 1 ? 0 : Math.round(fraction * lastIndex));
+  }
+
+  // Coalesce pointer moves to one state update per animation frame.
+  function handlePointer(event) {
+    pendingClientXRef.current = event.clientX;
+    if (pointerFrameRef.current !== null) return;
+    pointerFrameRef.current = window.requestAnimationFrame(() => {
+      pointerFrameRef.current = null;
+      const clientX = pendingClientXRef.current;
+      if (clientX !== null) applyPointer(clientX);
+    });
+  }
+
+  function clearPointer() {
+    pendingClientXRef.current = null;
+    if (pointerFrameRef.current !== null) {
+      window.cancelAnimationFrame(pointerFrameRef.current);
+      pointerFrameRef.current = null;
+    }
+    setActiveIndex(null);
   }
 
   function handleKeyDown(event) {
@@ -146,9 +175,9 @@ export default function ProgressChart({ data, currency, locale }) {
             if (event.pointerType === "mouse" || event.buttons > 0) handlePointer(event);
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") setActiveIndex(null);
+            if (event.pointerType === "mouse") clearPointer();
           }}
-          onBlur={() => setActiveIndex(null)}
+          onBlur={clearPointer}
           onKeyDown={handleKeyDown}
           className="relative min-w-0 flex-1 cursor-crosshair touch-pan-y rounded-compact outline-none focus-visible:ring-2 focus-visible:ring-jade/60 dark:focus-visible:ring-mint/60"
         >

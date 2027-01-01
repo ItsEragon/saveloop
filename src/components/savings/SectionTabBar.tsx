@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlassTabBar } from "@/components/liquid-glass/glass-tab-bar";
 
@@ -60,6 +60,20 @@ export default function SectionTabBar() {
     setPending(null);
   }
   const value = pending && pending.base === pathValue ? pending.value : pathValue;
+
+  useEffect(() => {
+    // Warm the other tab routes once the current page is idle; the glass bar uses
+    // router.push rather than Next Link, so it would otherwise fetch on press.
+    const prefetch = () => {
+      for (const item of items) router.prefetch(item.href);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetch, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetch, 800);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">

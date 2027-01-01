@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Challenge, Profile, SavingsEntry } from "@/lib/types";
 
@@ -66,7 +67,8 @@ export function unpackChallengeRow(data: RawRow | null | undefined): ChallengeWi
   return { challenge: normalizeChallenge(challengeRow), entries };
 }
 
-export async function loadProfile(client: SupabaseClient, userId: string): Promise<Profile | null> {
+// Request-memoized: pages, layout and the account menu share one profile read.
+export const loadProfile = cache(async (client: SupabaseClient, userId: string): Promise<Profile | null> => {
   const { data, error } = await client
     .from("profiles")
     .select("id, display_name, preferred_currency, timezone, locale, active_challenge_id")
@@ -74,7 +76,7 @@ export async function loadProfile(client: SupabaseClient, userId: string): Promi
     .maybeSingle();
   if (error) throw error;
   return data as Profile | null;
-}
+});
 
 export async function loadChallenges(client: SupabaseClient, userId: string): Promise<Challenge[]> {
   const { data, error } = await client
@@ -105,18 +107,21 @@ export async function loadActiveChallenge(client: SupabaseClient, userId: string
 export async function loadActiveChallengeWithEntries(
   client: SupabaseClient,
   userId: string,
+  activeChallengeId?: string | null,
 ): Promise<ChallengeWithEntries> {
-  const startedAt = performance.now();
-  const profile = await loadProfile(client, userId);
-  if (!profile?.active_challenge_id) return { challenge: null, entries: [] };
+  let challengeId = activeChallengeId;
+  if (challengeId === undefined) {
+    const profile = await loadProfile(client, userId);
+    challengeId = profile?.active_challenge_id ?? null;
+  }
+  if (!challengeId) return { challenge: null, entries: [] };
   const { data, error } = await client
     .from("challenges")
     .select(`${CHALLENGE_COLUMNS}, savings_entries(${ENTRY_COLUMNS})`)
     .eq("user_id", userId)
-    .eq("id", profile.active_challenge_id)
+    .eq("id", challengeId)
     .maybeSingle();
   if (error) throw error;
-  console.info(`[timing] active challenge+entries query ${Math.round(performance.now() - startedAt)} ms`);
   return unpackChallengeRow(data as RawRow | null);
 }
 

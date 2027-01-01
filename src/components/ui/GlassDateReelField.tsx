@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
+import dynamic from "next/dynamic";
 import Button from "@/components/ui/Button";
 import { AppDialogClose, AppDialogFooter, DIALOG_SURFACE_OPTICS } from "@/components/ui/AppDialog";
-import GlassDateReel from "@/components/liquid-glass/glass-date-reel";
 import {
   GlassDialog,
   GlassDialogContent,
@@ -11,9 +11,11 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 import { formatSavedDate } from "@/lib/savings/dates";
 
-const subscribeToClient = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
+// Load the reel (and its date/time input SDK code) only when the dialog opens.
+const GlassDateReel = dynamic(() => import("@/components/liquid-glass/glass-date-reel"), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="h-[242px] w-[196px] shrink-0" />,
+});
 
 function CalendarIcon() {
   return (
@@ -57,9 +59,6 @@ export default function GlassDateReelField({
   const errorId = `${id ?? autoId}-error`;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
-  // The vendored reel reads `new Date()` while rendering; mount it only on the
-  // client so Next's cache-components prerender never evaluates that clock read.
-  const mounted = useSyncExternalStore(subscribeToClient, onClient, onServer);
   const display = formatSavedDate(value, locale ?? "en-IN");
   const invalid = Boolean(minDate && draft && draft < minDate);
 
@@ -100,21 +99,17 @@ export default function GlassDateReelField({
         <GlassDialogContent className="rounded-[24px]!" optics={DIALOG_SURFACE_OPTICS}>
           <GlassDialogTitle>{label}</GlassDialogTitle>
           <div className="flex min-w-0 justify-center overflow-x-auto py-1">
-            {mounted ? (
-              <GlassDateReel
-                mode="date"
-                value={draft || null}
-                min={minDate}
-                locale={locale}
-                intro
-                onValueChange={(next) => {
-                  if (next) setDraft(next);
-                }}
-                className="min-w-0"
-              />
-            ) : (
-              <div aria-hidden="true" className="h-[242px] w-[196px] shrink-0" />
-            )}
+            <GlassDateReel
+              mode="date"
+              value={draft || null}
+              min={minDate}
+              locale={locale}
+              intro
+              onValueChange={(next) => {
+                if (next) setDraft(next);
+              }}
+              className="min-w-0"
+            />
           </div>
           <AppDialogFooter>
             <AppDialogClose>Cancel</AppDialogClose>

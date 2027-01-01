@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ViewTransition } from "react";
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
 import { localeForCurrency } from "@/lib/savings/currency";
@@ -10,12 +11,15 @@ import { formatAccountDate } from "@/lib/savings/account";
 import ChallengeSummaryCard from "@/components/savings/ChallengeSummaryCard";
 import CompletionSummaryCard from "@/components/savings/CompletionSummaryCard";
 import ExtendChallengeButton from "@/components/savings/ExtendChallengeButton";
-import MilestoneCelebration from "@/components/savings/MilestoneCelebration";
 import ResetChallengeButton from "@/components/savings/ResetChallengeButton";
 import SavingsGrid from "@/components/savings/SavingsGrid";
+
+const MilestoneCelebration = dynamic(() => import("@/components/savings/MilestoneCelebration"), {
+  ssr: false,
+});
 import SetActiveChallengeButton from "@/components/savings/SetActiveChallengeButton";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
-import { useSavingsBootstrap } from "@/components/savings/SavingsProvider";
+import { useSavingsBootstrap, useDashboardExtras } from "@/components/savings/SavingsProvider";
 import Button from "@/components/ui/Button";
 import AppCard from "@/components/ui/AppCard";
 import TemplateBadge from "@/components/ui/TemplateBadge";
@@ -29,7 +33,8 @@ const statusLabels = {
 };
 
 export default function DashboardView() {
-  const { challenge, entries, deletion, challenges, acknowledged, greetingName } = useSavingsBootstrap();
+  const { challenge, entries, greetingName } = useSavingsBootstrap();
+  const { challenges, deletion, acknowledged, ready: extrasReady } = useDashboardExtras();
   const acknowledgedSet = new Set(acknowledged);
   const milestones = summarizeMilestones({ challenge, entries });
   const newMilestones = findNewMilestones(milestones, acknowledgedSet);
@@ -130,11 +135,13 @@ export default function DashboardView() {
         </div>
       </section>
 
-      <MilestoneCelebration
-        key={newMilestones.map((milestone) => milestone.id).join(",") || "none"}
-        challengeId={challenge.id}
-        milestones={newMilestones}
-      />
+      {extrasReady && newMilestones.length > 0 ? (
+        <MilestoneCelebration
+          key={newMilestones.map((milestone) => milestone.id).join(",")}
+          challengeId={challenge.id}
+          milestones={newMilestones}
+        />
+      ) : null}
 
       {deletion.scheduled ? (
         <AppCard
