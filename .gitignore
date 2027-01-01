@@ -47,3 +47,7 @@ next-env.d.ts
 
 # local database backups
 /backups/
+
+# brag launch-video outputs (videos, posters, HyperFrames projects, artifacts)
+/brag-output/
+/brag-output-vertical/
