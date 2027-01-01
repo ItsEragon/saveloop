@@ -3,6 +3,33 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlassTabBar } from "@/components/liquid-glass/glass-tab-bar";
+import { getGlassEngine } from "@/components/liquid-glass/engine";
+
+// The fixed bar interprets scroll differently from the moving glass surfaces the
+// kit was tuned for; strip its cached surroundings mirror so reflections cannot
+// lag behind the page while scrolling.
+function TabBarGlassPatch() {
+  useEffect(() => {
+    const engine = getGlassEngine();
+    if (!engine) return undefined;
+    const add = engine.add;
+    engine.add = (view) => {
+      if (view.canvas.style.zIndex === "-1" && view.canvas.closest(".section-tab-bar")) {
+        const lens = view.lens;
+        view.lens = (refresh) => {
+          const result = lens(refresh);
+          if (result) result.reflection = undefined;
+          return result;
+        };
+      }
+      add(view);
+    };
+    return () => {
+      engine.add = add;
+    };
+  }, []);
+  return null;
+}
 
 function DashboardIcon() {
   return (
@@ -76,11 +103,12 @@ export default function SectionTabBar() {
   }, [router]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+    <div data-glass-skip="" className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
       <div
         className="section-tab-bar pointer-events-auto w-[274px] max-w-full"
         style={{ "--tab-bar-accent": "var(--lq-accent)" } as CSSProperties}
       >
+        <TabBarGlassPatch />
         <GlassTabBar
           aria-label="Sections"
           items={items.map(({ value: itemValue, label, icon }) => ({
