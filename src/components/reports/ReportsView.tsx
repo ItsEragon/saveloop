@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import AppViewTransition from "@/components/ui/AppViewTransition";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import { resolveHeatmapMonth } from "@/lib/savings/activity";
@@ -110,7 +110,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         contentClassName="p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <ViewTransition
+          <AppViewTransition
             key={`range-summary-${range}`}
             enter={{ "report-range": "vt-in", default: "none" }}
             exit={{ "report-range": "vt-out", default: "none" }}
@@ -128,7 +128,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               {rangeTitle} · {windowRangeText}
             </p>
           </div>
-          </ViewTransition>
+          </AppViewTransition>
           <GlassTabs
             value={range}
             items={CHART_RANGES.map((item) => ({
@@ -143,7 +143,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           />
         </div>
 
-        <ViewTransition
+        <AppViewTransition
           key={`range-chart-${range}`}
           enter={{ "report-range": "vt-in", default: "none" }}
           exit={{ "report-range": "vt-out", default: "none" }}
@@ -155,9 +155,9 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
             currency={challenge.currency}
             locale={locale}
           />
-        </ViewTransition>
+        </AppViewTransition>
 
-        <ViewTransition
+        <AppViewTransition
           key={`range-stats-${range}`}
           enter={{ "report-range": "vt-in", default: "none" }}
           exit={{ "report-range": "vt-out", default: "none" }}
@@ -176,7 +176,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           />
           <Stat label={remainingLabel} value={remainingValue} sub={remainingSub} />
         </dl>
-        </ViewTransition>
+        </AppViewTransition>
       </AppCard>
 
       <AppCard
@@ -187,7 +187,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
       >
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted dark:text-muted-dark">Period report</p>
-          <ViewTransition
+          <AppViewTransition
             key={`period-heading-${period}`}
             enter={{ "report-period": "vt-in", default: "none" }}
             exit={{ "report-period": "vt-out", default: "none" }}
@@ -199,7 +199,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               </h2>
               <p className="mt-1 text-sm text-muted dark:text-muted-dark">{coverageLabel}</p>
             </div>
-          </ViewTransition>
+          </AppViewTransition>
         </div>
 
         <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -234,7 +234,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
           </div>
         </div>
 
-        <ViewTransition
+        <AppViewTransition
           key={`period-data-${period}`}
           enter={{ "report-period": "vt-in", default: "none" }}
           exit={{ "report-period": "vt-out", default: "none" }}
@@ -265,7 +265,7 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
                 : ""}
             </p>
           </div>
-        </ViewTransition>
+        </AppViewTransition>
       </AppCard>
 
       <DeferredMount

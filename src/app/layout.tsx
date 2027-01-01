@@ -1,5 +1,6 @@
 import { app } from "@/config/app";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
+import GlassPerformanceGuard from "@/components/GlassPerformanceGuard";
 import GlassThemeProvider from "@/components/GlassThemeProvider";
 import { GLASS_INIT_SCRIPT } from "@/lib/glassAppearance";
 import "./globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <GlassThemeProvider>
+          <GlassPerformanceGuard />
           <ServiceWorkerRegistrar />
           {children}
         </GlassThemeProvider>

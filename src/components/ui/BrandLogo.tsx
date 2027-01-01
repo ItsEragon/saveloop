@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { app } from "@/config/app";
+import { cn } from "@/lib/utils";
 
 const LOGOS = {
   horizontal: {
@@ -31,8 +32,7 @@ export default function BrandLogo({
 }) {
   const logo = LOGOS[variant] ?? LOGOS.horizontal;
   return (
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcSet={logo.dark} />
+    <>
       <Image
         src={logo.light}
         alt={alt}
@@ -40,8 +40,17 @@ export default function BrandLogo({
         height={logo.height}
         unoptimized
         loading={loading}
-        className={className}
+        className={cn(className, "dark:hidden")}
       />
-    </picture>
+      <Image
+        src={logo.dark}
+        alt={alt}
+        width={logo.width}
+        height={logo.height}
+        unoptimized
+        loading={loading}
+        className={cn("hidden dark:block", className)}
+      />
+    </>
   );
 }

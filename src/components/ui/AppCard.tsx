@@ -44,6 +44,7 @@ export default function AppCard({
   glass: _glass,
   tint: _tint,
   surface,
+  adaptive = false,
   optics,
   ...rest
 }: AppCardProps) {
@@ -61,6 +62,7 @@ export default function AppCard({
     <GlassCard
       {...rest}
       surface={surface ?? "frosted"}
+      adaptive={adaptive}
       optics={{ ...CARD_SURFACE_OPTICS, ...optics }}
       className={cn("relative rounded-surface", className)}
     >

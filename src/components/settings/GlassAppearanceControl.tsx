@@ -5,19 +5,26 @@ import RangeSlider from "@/components/liquid-glass/controls/RangeSlider";
 import Switch from "@/components/liquid-glass/controls/Switch";
 import {
   clampGlassTint,
+  GLASS_LITE_AUTO_KEY,
+  GLASS_LITE_KEY,
   GLASS_SOLID_KEY,
   GLASS_TINT_DEFAULT,
   GLASS_TINT_KEY,
   GLASS_TINT_MAX,
   GLASS_TINT_MIN,
   GLASS_TINT_STOPS,
+  THEME_KEY,
   tintCss,
   toneLabel,
 } from "@/lib/glassAppearance";
 
+function isDarkTheme() {
+  return document.documentElement.dataset.theme === "dark";
+}
+
 function applyTint(value: number) {
   const root = document.documentElement;
-  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  const dark = isDarkTheme();
   root.style.setProperty("--lq-tint", tintCss(dark ? GLASS_TINT_STOPS.darkTint : GLASS_TINT_STOPS.lightTint, value));
   root.style.setProperty("--lq-tint-deep", tintCss(dark ? GLASS_TINT_STOPS.darkDeep : GLASS_TINT_STOPS.lightDeep, value));
 }
@@ -31,6 +38,8 @@ function applySolid(value: boolean) {
 export default function GlassAppearanceControl() {
   const [tint, setTint] = useState(GLASS_TINT_DEFAULT);
   const [solid, setSolid] = useState(false);
+  const [lite, setLite] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const [ready, setReady] = useState(false);
   const pendingTintRef = useRef<number | null>(null);
   const tintFrameRef = useRef<number | null>(null);
@@ -41,6 +50,14 @@ export default function GlassAppearanceControl() {
     },
     [],
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setDarkMode(root.dataset.theme === "dark");
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -57,19 +74,26 @@ export default function GlassAppearanceControl() {
       applySolid(storedSolid);
       setTint(storedTint);
       setSolid(storedSolid);
+      setLite(document.documentElement.dataset.glassLite === "true");
+      setDarkMode(isDarkTheme());
       setReady(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => {
-    if (!ready) return undefined;
-    const query = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!query) return undefined;
-    const onChange = () => applyTint(tint);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, [ready, tint]);
+  function handleThemeChange(next: boolean) {
+    const theme = next ? "dark" : "light";
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage failure; the theme still applies to this visit.
+    }
+    setDarkMode(next);
+    applyTint(pendingTintRef.current ?? tint);
+  }
 
   function handleTintChange(next: number) {
     const value = clampGlassTint(Number(next));
@@ -109,6 +133,16 @@ export default function GlassAppearanceControl() {
     }
   }
 
+  function handleLiteChange(next: boolean) {
+    try {
+      window.localStorage.setItem(GLASS_LITE_KEY, next ? "1" : "0");
+      window.localStorage.removeItem(GLASS_LITE_AUTO_KEY);
+    } catch {
+      // Ignore storage failure; the current session keeps its mode.
+    }
+    window.location.reload();
+  }
+
   return (
     <div
       aria-busy={!ready}
@@ -137,10 +171,28 @@ export default function GlassAppearanceControl() {
       </div>
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
         <Switch
+          label="Dark mode"
+          description="Switch between light and dark appearance."
+          checked={darkMode}
+          onChange={handleThemeChange}
+          color="#008765"
+        />
+      </div>
+      <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
+        <Switch
           label="Solid surfaces"
           description="Turn off transparency, blur and refraction for maximum contrast."
           checked={solid}
           onChange={handleSolidChange}
+          color="#008765"
+        />
+      </div>
+      <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
+        <Switch
+          label="Lite mode"
+          description="Turns off the glass engine on slower phones for smoother scrolling. Reloads the page."
+          checked={lite}
+          onChange={handleLiteChange}
           color="#008765"
         />
       </div>

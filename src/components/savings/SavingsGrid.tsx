@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, addTransitionType, ViewTransition } from "react";
+import AppViewTransition from "@/components/ui/AppViewTransition";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, addTransitionType } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
@@ -198,7 +199,7 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
         {notice ? <span key={notice} className="notice-in">{notice}</span> : null}
       </div>
 
-      <ViewTransition
+      <AppViewTransition
         key={filter}
         enter={{ "filter-change": "vt-in", default: "none" }}
         exit={{ "filter-change": "vt-out", default: "none" }}
@@ -250,7 +251,7 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
             </div>
           ) : null}
         </div>
-      </ViewTransition>
+      </AppViewTransition>
 
       {selected?.type === "record" ? (
         <RecordDialog
