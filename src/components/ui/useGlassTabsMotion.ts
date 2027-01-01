@@ -71,7 +71,6 @@ export function useGlassTabsMotion({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
     const forcedColors = window.matchMedia("(forced-colors: active)");
-    const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
     const canLens = () =>
       !reduced.matches &&
@@ -92,10 +91,14 @@ export function useGlassTabsMotion({
     });
 
     const syncTone = () => {
-      host.dataset.glassTone = darkQuery.matches ? "dark" : "light";
+      host.dataset.glassTone = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     };
     syncTone();
-    darkQuery.addEventListener("change", syncTone);
+    const themeObserver = new MutationObserver(syncTone);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     let size = measure();
     const motion = createTabBarMotion(size, Math.max(0, chosen()));
@@ -502,7 +505,7 @@ export function useGlassTabsMotion({
       reduced.removeEventListener("change", onModeChange);
       reducedTransparency.removeEventListener("change", onModeChange);
       forcedColors.removeEventListener("change", onModeChange);
-      darkQuery.removeEventListener("change", syncTone);
+      themeObserver.disconnect();
       host.removeEventListener("pointerdown", onDown);
       host.removeEventListener("click", onClick, { capture: true });
       host.removeEventListener("dragstart", onDragStart);

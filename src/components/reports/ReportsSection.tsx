@@ -1,6 +1,6 @@
 "use client";
 
-import { ViewTransition } from "react";
+import AppViewTransition from "@/components/ui/AppViewTransition";
 import { useSearchParams } from "next/navigation";
 import { localDateInTimeZone } from "@/lib/savings/dates";
 import {
@@ -24,7 +24,7 @@ export default function ReportsSection() {
   });
 
   return (
-    <ViewTransition
+    <AppViewTransition
       enter={{ "section-tab": "vt-in", default: "none" }}
       exit={{ "section-tab": "vt-out", default: "none" }}
       default="none"
@@ -38,6 +38,6 @@ export default function ReportsSection() {
         range={range}
         month={searchParams.get("month") ?? undefined}
       />
-    </ViewTransition>
+    </AppViewTransition>
   );
 }

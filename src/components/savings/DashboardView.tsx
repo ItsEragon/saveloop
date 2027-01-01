@@ -1,7 +1,7 @@
 "use client";
 
+import AppViewTransition from "@/components/ui/AppViewTransition";
 import dynamic from "next/dynamic";
-import { ViewTransition } from "react";
 import { nextChallengeTemplate, shouldShowHomeExtend } from "@/config/challenges";
 import { localeForCurrency } from "@/lib/savings/currency";
 import { challengeStatusCode, summarizeChallenge } from "@/lib/savings/calculations";
@@ -77,7 +77,7 @@ export default function DashboardView() {
   }
 
   return (
-    <ViewTransition
+    <AppViewTransition
       enter={{ "section-tab": "vt-in", default: "none" }}
       exit={{ "section-tab": "vt-out", default: "none" }}
       default="none"
@@ -254,6 +254,6 @@ export default function DashboardView() {
       ) : null}
 
     </main>
-    </ViewTransition>
+    </AppViewTransition>
   );
 }

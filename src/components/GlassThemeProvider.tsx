@@ -7,6 +7,7 @@ import {
   GLASS_TINT_DEFAULT,
   GLASS_TINT_KEY,
   GLASS_TINT_STOPS,
+  THEME_KEY,
   tintCss,
 } from "@/lib/glassAppearance";
 
@@ -47,13 +48,30 @@ function applyStoredTint(dark: boolean) {
 
 export default function GlassThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
+    const root = document.documentElement;
     const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => applyStoredTint(query.matches);
-    // The head bootstrap sets the initial scheme; this keeps inline tint tokens
-    // in sync when the OS theme changes anywhere in the app.
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const syncTheme = () => {
+      let stored: string | null = null;
+      try {
+        stored = window.localStorage.getItem(THEME_KEY);
+      } catch {
+        // Private mode: follow the system theme.
+      }
+      if (stored !== "light" && stored !== "dark") {
+        const dark = query.matches;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = dark ? "dark" : "light";
+      }
+      applyStoredTint(root.dataset.theme === "dark");
+    };
+    syncTheme();
+    query.addEventListener("change", syncTheme);
+    const observer = new MutationObserver(() => applyStoredTint(root.dataset.theme === "dark"));
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      query.removeEventListener("change", syncTheme);
+      observer.disconnect();
+    };
   }, []);
 
   return (
