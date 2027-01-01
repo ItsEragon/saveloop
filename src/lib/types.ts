@@ -73,6 +73,7 @@ export interface ActionState {
   displayName?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
+  redirectTo?: string;
 }
 
 export interface SectionsBootstrapData {
