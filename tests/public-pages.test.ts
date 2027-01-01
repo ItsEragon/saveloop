@@ -41,6 +41,9 @@ test("login welcome, footer and privacy expose privacy, terms and support links"
   assert.match(footer, /PublicFooterLinks/);
   assert.match(footer, /new Date\(\)\.getFullYear\(\)/);
   assert.match(footer, /Built for calmer saving/);
+  assert.match(footer, /©/);
+  assert.match(footer, /·/);
+  assert.doesNotMatch(footer, /\? <Suspense/);
   assert.doesNotMatch(footer, /Made with/);
   const publicLinks = readFileSync("src/components/ui/PublicFooterLinks.tsx", "utf8");
   assert.match(publicLinks, /href: "\/privacy"/);

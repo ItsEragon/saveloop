@@ -32,7 +32,7 @@ export default function AppFooter({ width = "wide" }) {
         </p>
         <PublicFooterLinks className="mt-1" />
         <p className="text-xs leading-relaxed text-muted dark:text-muted-dark">
-          ? <Suspense fallback={null}><FooterYear /></Suspense> {app.name} ? Built for calmer saving.
+          © <Suspense fallback={null}><FooterYear /></Suspense> {app.name} · Built for calmer saving.
         </p>
       </div>
     </footer>
