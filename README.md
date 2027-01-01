@@ -473,7 +473,7 @@ fixed challenge templates and multiple challenges:
   availability/as-is note). Owner review still recommended; not formal legal advice.
 - `/privacy` now covers Telegram support and links Privacy · Terms · Support.
   One shared `AppFooter` (logo, tagline, 44px trust links and
-  `© <current year> SaveLoop · Made with ♥ for calmer saving.`) is used at the same
+  `© <current year> SaveLoop · Built for calmer saving.`) is used at the same
   `max-w-5xl` width on every page — app pages, `/privacy`, `/terms`, `/support`,
   `/login`/pending and the auth-disabled welcome screen. `PublicFooterLinks` is the
   shared trust-link row inside that footer only; the login/welcome cards no longer

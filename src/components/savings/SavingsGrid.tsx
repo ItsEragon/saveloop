@@ -51,11 +51,7 @@ const SlotCell = memo(function SlotCell({
       disabled={disabled}
       aria-label={label}
       onClick={() => onSelect(entry, slotNumber, amountMinor)}
-      className={`flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-inset border px-1 py-2 text-center transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.96] disabled:cursor-not-allowed dark:focus-visible:outline-mint ${celebrating ? "saved-slot-pop" : ""} ${
-        entry
-          ? "border-jade bg-jade text-white hover:bg-deep-teal dark:border-mint dark:bg-mint dark:text-deep-teal dark:hover:bg-white"
-          : "border-deep-teal/15 bg-white text-deep-teal hover:border-jade hover:bg-jade/5 disabled:border-deep-teal/10 disabled:bg-white/60 disabled:text-deep-teal/45 disabled:hover:border-deep-teal/10 disabled:hover:bg-white/60 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-mint dark:hover:bg-white/10 dark:disabled:border-white/10 dark:disabled:bg-white/5 dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-white/5"
-      }`}
+      className={`slot-tile ${entry ? "slot-tile-saved" : "slot-tile-pending"} flex min-h-16 w-full cursor-pointer flex-col items-center justify-center rounded-inset px-1 py-2 text-center transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.96] disabled:cursor-not-allowed dark:focus-visible:outline-mint ${celebrating ? "saved-slot-pop" : ""}`}
     >
       <span className="flex items-center gap-1 text-xs font-medium leading-none tabular-nums opacity-85">
         {entry ? <CheckIcon /> : null}
