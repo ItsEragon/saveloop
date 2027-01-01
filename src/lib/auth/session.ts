@@ -27,7 +27,6 @@ type ReadAccess =
   | { state: "signed-in"; userId: string; email: string | null; userMetadata: UserMetadata };
 
 async function readAccess(client: SupabaseClient): Promise<ReadAccess> {
-  const startedAt = performance.now();
   const { data, error } = await client.auth.getUser();
   if (error) {
     return {
@@ -36,7 +35,6 @@ async function readAccess(client: SupabaseClient): Promise<ReadAccess> {
     };
   }
   if (!data.user) return { state: "anonymous" };
-  console.info(`[timing] auth ${Math.round(performance.now() - startedAt)} ms`);
   return {
     state: "signed-in",
     userId: data.user.id,

@@ -1,14 +1,17 @@
 "use client";
 
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, addTransitionType, ViewTransition } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
 import { formatMoney, localeForCurrency } from "@/lib/savings/currency";
 import { formatSavedDate } from "@/lib/savings/dates";
 import { slotAmountMinor, summarizeChallenge } from "@/lib/savings/calculations";
 import GlassTabs from "@/components/ui/GlassTabs";
-import RecordDialog from "./RecordDialog";
-import UndoDialog from "./UndoDialog";
+
+// Dialog chunks load on first open instead of shipping with the dashboard.
+const RecordDialog = dynamic(() => import("./RecordDialog"), { ssr: false });
+const UndoDialog = dynamic(() => import("./UndoDialog"), { ssr: false });
 
 function CheckIcon() {
   return (
@@ -19,6 +22,7 @@ function CheckIcon() {
 }
 
 type GridFilter = "pending" | "saved" | "all";
+const SLOT_PAGE_SIZE = 60;
 
 type SelectedSlot =
   | { type: "record"; slotNumber: number; amountMinor: number; expectedRevision: number }
@@ -70,6 +74,8 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
   const pathname = usePathname();
   const [notice, setNotice] = useState("");
   const [celebratingSlot, setCelebratingSlot] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState(SLOT_PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const previousSlotsRef = useRef<Set<number> | null>(null);
   const handleNotice = useCallback((message: string) => setNotice(message), []);
 
@@ -125,6 +131,31 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
     { value: "all", label: "All", count: challenge.slot_count },
   ], [challenge.slot_count, summary.completedSlots, summary.remainingSlots]);
 
+  const renderedSlots = useMemo(
+    () => visibleSlots.slice(0, visibleCount),
+    [visibleCount, visibleSlots],
+  );
+  const remainingSlots = visibleSlots.length - renderedSlots.length;
+
+  const loadMore = useCallback(() => {
+    setVisibleCount((count) => Math.min(visibleSlots.length, count + SLOT_PAGE_SIZE));
+  }, [visibleSlots.length]);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || remainingSlots <= 0 || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (observed) => {
+        if (observed.some((entry) => entry.isIntersecting)) loadMore();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore, remainingSlots, visibleCount]);
+
   const openSlot = useCallback((entry: SavingsEntry | undefined, slotNumber: number, amountMinor: number) => {
     setNotice("");
     if (entry) {
@@ -136,11 +167,17 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
 
   const handleFilterChange = useCallback((value: string) => {
     const next = value as GridFilter;
+    const nextCount = next === "pending"
+      ? summary.remainingSlots
+      : next === "saved"
+        ? summary.completedSlots
+        : challenge.slot_count;
     startTransition(() => {
       addTransitionType("filter-change");
+      setVisibleCount(Math.min(SLOT_PAGE_SIZE, nextCount));
       setFilter(next);
     });
-  }, []);
+  }, [challenge.slot_count, summary.completedSlots, summary.remainingSlots]);
 
   return (
     <section aria-labelledby="slots-heading" className="mt-6">
@@ -175,7 +212,7 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
           ) : null}
 
           <ul className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
-        {visibleSlots.map((slotNumber) => {
+        {renderedSlots.map((slotNumber) => {
           const entry = entryBySlot.get(slotNumber);
           const amountMinor = entry
             ? entry.amount_minor
@@ -201,6 +238,17 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
           );
         })}
           </ul>
+          {remainingSlots > 0 ? (
+            <div ref={loadMoreRef} className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={loadMore}
+                className="slot-tile slot-tile-pending touch-target inline-flex min-h-12 max-w-full cursor-pointer items-center justify-center rounded-pill px-4 py-2 text-center text-sm leading-tight font-semibold transition duration-150 ease-[var(--ease-ios)] focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-jade motion-safe:active:scale-[0.97] dark:focus-visible:outline-mint"
+              >
+                Show {Math.min(SLOT_PAGE_SIZE, remainingSlots)} more slots ({remainingSlots} remaining)
+              </button>
+            </div>
+          ) : null}
         </div>
       </ViewTransition>
 

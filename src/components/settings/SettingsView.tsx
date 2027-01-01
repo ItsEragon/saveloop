@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { formatAccountDate } from "@/lib/savings/account";
 import { localeForCurrency } from "@/lib/savings/currency";
 import type { AccountDeletionStatus } from "@/lib/savings/account";
@@ -6,11 +7,16 @@ import type { GlassSelectOption as SearchableOption } from "@/components/ui/Glas
 import DeleteAccountButton from "@/components/settings/DeleteAccountButton";
 import DisplayNameForm from "@/components/settings/DisplayNameForm";
 import KeepAccountButton from "@/components/settings/KeepAccountButton";
-import GlassAppearanceControl from "@/components/settings/GlassAppearanceControl";
 import PreferencesForm from "@/components/settings/PreferencesForm";
-import RestoreBackupForm from "@/components/settings/RestoreBackupForm";
 import Button from "@/components/ui/Button";
 import AppCard from "@/components/ui/AppCard";
+
+const GlassAppearanceControl = dynamic(() => import("@/components/settings/GlassAppearanceControl"), {
+  loading: () => <div aria-hidden="true" className="mt-5 h-48 rounded-inset bg-deep-teal/[0.045] dark:bg-white/[0.055]" />,
+});
+const RestoreBackupForm = dynamic(() => import("@/components/settings/RestoreBackupForm"), {
+  loading: () => <div aria-hidden="true" className="mt-4 h-40 rounded-inset bg-deep-teal/[0.045] dark:bg-white/[0.055]" />,
+});
 
 const muted = "text-sm leading-relaxed text-muted dark:text-muted-dark";
 

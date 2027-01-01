@@ -79,6 +79,10 @@ export interface SectionsBootstrapData {
   greetingName: string;
   challenge: Challenge;
   entries: SavingsEntry[];
+  updatedAt: number;
+}
+
+export interface DashboardExtras {
   challenges: Challenge[];
   deletion: { scheduled: boolean; purgeAfter: string | null };
   acknowledged: string[];

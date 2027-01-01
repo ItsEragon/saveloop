@@ -6,10 +6,10 @@ import {
   loadMilestoneAcknowledgements,
   loadProfile,
 } from "@/lib/savings/data";
-import type { SectionsBootstrapData } from "@/lib/types";
+import type { Challenge, DashboardExtras, SectionsBootstrapData } from "@/lib/types";
 
 export type SectionsBootstrapRaw = Omit<SectionsBootstrapData, "challenge"> & {
-  challenge: SectionsBootstrapData["challenge"] | null;
+  challenge: Challenge | null;
 };
 
 export async function loadSectionsBootstrapData(
@@ -17,19 +17,35 @@ export async function loadSectionsBootstrapData(
   userId: string,
   userMetadata: Record<string, unknown> | null,
 ): Promise<SectionsBootstrapRaw> {
-  const [loaded, deletion, profile, challenges] = await Promise.all([
-    loadActiveChallengeWithEntries(client, userId),
-    loadAccountDeletionStatus(client),
-    loadProfile(client, userId),
-    loadChallenges(client, userId),
-  ]);
-  const acknowledged = loaded.challenge
-    ? await loadMilestoneAcknowledgements(client, loaded.challenge.id)
-    : new Set<string>();
+  const profile = await loadProfile(client, userId);
+  const loaded = await loadActiveChallengeWithEntries(
+    client,
+    userId,
+    profile?.active_challenge_id ?? null,
+  );
   return {
     greetingName: getGreetingName({ displayName: profile?.display_name, userMetadata }),
     challenge: loaded.challenge,
     entries: loaded.entries,
+    updatedAt: Date.now(),
+  };
+}
+
+// Loaded after Dashboard paints: Reports and History never need these queries.
+export async function loadDashboardExtras(
+  client: SupabaseClient,
+  userId: string,
+): Promise<DashboardExtras> {
+  const [profile, deletion, challenges] = await Promise.all([
+    loadProfile(client, userId),
+    loadAccountDeletionStatus(client),
+    loadChallenges(client, userId),
+  ]);
+  const challengeId = profile?.active_challenge_id ?? null;
+  const acknowledged = challengeId
+    ? await loadMilestoneAcknowledgements(client, challengeId)
+    : new Set<string>();
+  return {
     challenges,
     deletion,
     acknowledged: Array.from(acknowledged),

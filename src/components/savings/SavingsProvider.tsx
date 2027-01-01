@@ -1,11 +1,19 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { loadSectionsDataAction } from "@/app/(sections)/actions";
-import type { SectionsBootstrapData } from "@/lib/types";
+import { loadDashboardExtrasAction, loadSectionsDataAction } from "@/app/(sections)/actions";
+import type { DashboardExtras, SectionsBootstrapData } from "@/lib/types";
 
 export const SECTIONS_QUERY_KEY = ["savings-sections"] as const;
+export const SECTIONS_EXTRAS_QUERY_KEY = ["savings-dashboard-extras"] as const;
+
+const EMPTY_EXTRAS: DashboardExtras = {
+  challenges: [],
+  deletion: { scheduled: false, purgeAfter: null },
+  acknowledged: [],
+  updatedAt: 0,
+};
 
 const SectionsDataContext = createContext<SectionsBootstrapData | null>(null);
 
@@ -31,11 +39,16 @@ export default function SavingsProvider({
     client.setQueryData(SECTIONS_QUERY_KEY, initialData);
     return client;
   });
+  const previousUpdatedAtRef = useRef(initialData.updatedAt);
 
   useEffect(() => {
     // Server refresh (router.refresh after mutations) pushes fresh bootstrap
     // data into the shared cache without remounting the section shell.
     queryClient.setQueryData(SECTIONS_QUERY_KEY, initialData);
+    if (previousUpdatedAtRef.current !== initialData.updatedAt) {
+      previousUpdatedAtRef.current = initialData.updatedAt;
+      queryClient.invalidateQueries({ queryKey: SECTIONS_EXTRAS_QUERY_KEY });
+    }
   }, [initialData, queryClient]);
 
   return (
@@ -55,4 +68,13 @@ export function useSavingsBootstrap(): SectionsBootstrapData {
   if (query.data) return query.data;
   if (initial) return initial;
   throw new Error("SavingsProvider is missing section data");
+}
+
+export function useDashboardExtras(): DashboardExtras & { ready: boolean } {
+  const query = useQuery<DashboardExtras>({
+    queryKey: SECTIONS_EXTRAS_QUERY_KEY,
+    queryFn: () => loadDashboardExtrasAction(),
+    staleTime: 30_000,
+  });
+  return { ...(query.data ?? EMPTY_EXTRAS), ready: query.isFetched };
 }

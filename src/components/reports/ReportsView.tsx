@@ -15,6 +15,7 @@ import {
 import AppCard from "@/components/ui/AppCard";
 import GlassTabs from "@/components/ui/GlassTabs";
 import Button from "@/components/ui/Button";
+import DeferredMount from "@/components/ui/DeferredMount";
 import ActivityCard from "@/components/reports/ActivityCard";
 import GlassArrowLink from "@/components/reports/GlassArrowLink";
 import MilestonesCard from "@/components/reports/MilestonesCard";
@@ -267,17 +268,35 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
         </ViewTransition>
       </AppCard>
 
-      <ActivityCard
-        challenge={challenge}
-        entries={entries}
-        today={today}
-        month={calendar.month}
-        previousHref={calendar.previous ? hrefFor({ month: calendar.previous }) : null}
-        nextHref={calendar.next ? hrefFor({ month: calendar.next }) : null}
-        locale={locale}
-      />
+      <DeferredMount
+        fallback={
+          <div
+            aria-hidden="true"
+            className="mt-6 h-[430px] rounded-surface border border-deep-teal/10 bg-white/40 dark:border-white/10 dark:bg-white/[0.03]"
+          />
+        }
+      >
+        <ActivityCard
+          challenge={challenge}
+          entries={entries}
+          today={today}
+          month={calendar.month}
+          previousHref={calendar.previous ? hrefFor({ month: calendar.previous }) : null}
+          nextHref={calendar.next ? hrefFor({ month: calendar.next }) : null}
+          locale={locale}
+        />
+      </DeferredMount>
 
-      <MilestonesCard challenge={challenge} entries={entries} locale={locale} />
+      <DeferredMount
+        fallback={
+          <div
+            aria-hidden="true"
+            className="mt-6 h-[360px] rounded-surface border border-deep-teal/10 bg-white/40 dark:border-white/10 dark:bg-white/[0.03]"
+          />
+        }
+      >
+        <MilestonesCard challenge={challenge} entries={entries} locale={locale} />
+      </DeferredMount>
     </main>
   );
 }
