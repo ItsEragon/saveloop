@@ -137,38 +137,52 @@ export default function GlassAppearanceControl() {
     try {
       window.localStorage.setItem(GLASS_LITE_KEY, next ? "1" : "0");
       window.localStorage.removeItem(GLASS_LITE_AUTO_KEY);
+      // Solid surfaces implies Lite mode; turning Lite off must clear it too.
+      if (!next) window.localStorage.setItem(GLASS_SOLID_KEY, "0");
     } catch {
       // Ignore storage failure; the current session keeps its mode.
     }
     window.location.reload();
   }
 
+  const clarityAvailable = !lite && !solid;
+  const clarityNote =
+    lite && solid
+      ? "Glass clarity is available when Lite mode and Solid surfaces are off."
+      : lite
+        ? "Glass clarity is available when Lite mode is off."
+        : "Glass clarity is available when Solid surfaces is off.";
+
   return (
     <div
       aria-busy={!ready}
       className={`glass-appearance-control mt-5 space-y-5 ${ready ? "" : "invisible"}`}
     >
-      <div
-        className="mt-3"
-        onPointerUpCapture={commitTint}
-        onKeyUpCapture={commitTint}
-        onBlurCapture={commitTint}
-      >
-        <RangeSlider
-          label="Glass clarity"
-          showValue={false}
-          value={tint}
-          onChange={handleTintChange}
-          min={GLASS_TINT_MIN}
-          max={GLASS_TINT_MAX}
-          step={1}
-          color="#008765"
-        />
-        <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
-          <span className="font-medium text-[var(--lq-text)]">{toneLabel(tint)}.</span> Slide toward
-          Clear to see more of the backdrop, or Tinted for stronger contrast.
-        </p>
-      </div>
+      {clarityAvailable ? (
+        <div
+          className="mt-3"
+          onPointerUpCapture={commitTint}
+          onKeyUpCapture={commitTint}
+          onBlurCapture={commitTint}
+        >
+          <RangeSlider
+            label="Glass clarity"
+            showValue={false}
+            value={tint}
+            onChange={handleTintChange}
+            min={GLASS_TINT_MIN}
+            max={GLASS_TINT_MAX}
+            step={1}
+            color="#008765"
+          />
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-muted-dark">
+            <span className="font-medium text-[var(--lq-text)]">{toneLabel(tint)}.</span> Slide toward
+            Clear to see more of the backdrop, or Tinted for stronger contrast.
+          </p>
+        </div>
+      ) : (
+        <p className="mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark">{clarityNote}</p>
+      )}
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
         <Switch
           label="Dark mode"
@@ -181,7 +195,7 @@ export default function GlassAppearanceControl() {
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
         <Switch
           label="Solid surfaces"
-          description="Turn off transparency, blur and refraction for maximum contrast."
+          description="Turn off transparency, blur and refraction for maximum contrast. Also turns on Lite mode."
           checked={solid}
           onChange={handleSolidChange}
           color="#008765"
@@ -190,7 +204,7 @@ export default function GlassAppearanceControl() {
       <div className="border-t border-deep-teal/10 pt-4 dark:border-white/10">
         <Switch
           label="Lite mode"
-          description="Turns off the glass engine on slower phones for smoother scrolling. Reloads the page."
+          description="Uses lightweight CSS surfaces and transitions on slower phones for smoother scrolling. Turns off Solid surfaces. Reloads the page."
           checked={lite}
           onChange={handleLiteChange}
           color="#008765"
