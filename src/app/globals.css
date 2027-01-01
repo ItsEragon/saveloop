@@ -770,6 +770,19 @@ body {
   outline-color: var(--lq-accent) !important;
 }
 
+/* Select values stay on one line in narrow grid columns; the full label
+   remains available in the dropdown list. */
+[data-slot="select-trigger"] {
+  gap: 0.5rem;
+}
+
+[data-slot="select-trigger"] > [data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Vendor Switch descriptions hard-code neutral-500; use SaveLoop muted ink. */
 .glass-appearance-control label span + span {
   color: var(--color-muted, #566665);

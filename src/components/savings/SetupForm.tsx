@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createChallengeAction } from "@/app/actions";
 import { CHALLENGE_TEMPLATES, getChallengeTemplate } from "@/config/challenges";
 import {
@@ -17,9 +18,9 @@ import {
 } from "@/lib/savings/dates";
 import type { ActionState } from "@/lib/types";
 import type { ChallengeTemplateKey } from "@/config/challenges";
-import Button from "@/components/ui/Button";
 import GlassDateReelField from "@/components/ui/GlassDateReelField";
 import GlassSelectField from "@/components/ui/GlassSelectField";
+import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
 import { Form } from "@/components/ui/liqui/form";
 import { Fieldset, FieldsetLegend } from "@/components/ui/liqui/fieldset";
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/liqui/field";
@@ -47,12 +48,14 @@ interface TimeZoneChoice {
 }
 
 export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" }: { defaults: SetupDefaults; timeZoneChoices: TimeZoneChoice[]; mode?: "initial" | "new" }) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(defaults.name);
   const [templateKey, setTemplateKey] = useState(defaults.templateKey);
   const [currency, setCurrency] = useState(defaults.currency);
   const [timezone, setTimezone] = useState(defaults.timezone);
   const [startDate, setStartDate] = useState(defaults.startDate);
-  const [state, formAction, isPending] = useActionState(createChallengeAction, initialState);
+  const [state, setState] = useState<ActionState>(initialState);
   const [clearedErrors, setClearedErrors] = useState<ReadonlySet<string>>(new Set());
   const errors: Record<string, string> = Object.fromEntries(
     Object.entries(state?.fieldErrors ?? {}).filter(([key]) => !clearedErrors.has(key)),
@@ -126,11 +129,23 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
     setTemplateKey(nextKey);
   }
 
+  async function handleCreate() {
+    const form = formRef.current;
+    if (!form) throw new Error("Form is not ready. Try again.");
+    const result = await createChallengeAction(new FormData(form));
+    setState(result);
+    if (!result.ok) throw new Error(result.message || "Could not create the challenge. Try again.");
+    return result;
+  }
+
+  const destination = mode === "new" ? "/challenges" : "/";
+
   return (
     <Form
-      action={formAction}
+      ref={formRef}
       errors={errors}
       noValidate
+      onSubmit={(event) => event.preventDefault()}
       onSubmitCapture={() => setClearedErrors(new Set())}
       className="mt-7 gap-5 text-left"
     >
@@ -213,7 +228,6 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
           onChange={handleTimezoneChange}
           options={timeZoneChoices}
           error={errors.timezone}
-          hint="Search by city, region or GMT offset. Used for saving dates and reports."
           search="Search time zones"
           placeholder="Choose a time zone"
         />
@@ -257,9 +271,22 @@ export default function SetupForm({ defaults, timeZoneChoices, mode = "initial" 
         </p>
       ) : null}
 
-      <Button type="submit" variant="accent" fullWidth disabled={isPending} aria-busy={isPending}>
-        {isPending ? "Creating challenge..." : "Create challenge"}
-      </Button>
+      <GlassActionButton
+        type="submit"
+        size="lg"
+        material="tinted"
+        className="w-full bg-jade text-white dark:bg-mint dark:text-deep-teal"
+        pendingLabel="Creating challenge..."
+        successLabel="Challenge created"
+        onAction={handleCreate}
+        sweep={{
+          change: () => router.push(destination),
+          from: "center",
+          colors: ["#0b5f4c", "#008765", "#42e5af", "#d9f7ec"],
+        }}
+      >
+        Create challenge
+      </GlassActionButton>
     </Form>
   );
 }

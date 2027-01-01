@@ -46,7 +46,7 @@ function rpcErrorMessage(error: RpcError | null | undefined, fallback: string): 
   return fallback;
 }
 
-export async function createChallengeAction(previousState: ActionState | undefined, formData: FormData): Promise<ActionState> {
+export async function createChallengeAction(formData: FormData): Promise<ActionState> {
   const { client } = await requireActionAccess();
   const templateKey = String(formData.get("templateKey") ?? "");
   const template = getChallengeTemplate(templateKey);
@@ -126,7 +126,7 @@ export async function createChallengeAction(previousState: ActionState | undefin
   }
 
   revalidateSavings();
-  redirect(mode === "new" ? "/challenges" : "/");
+  return { ok: true, status: "created", redirectTo: mode === "new" ? "/challenges" : "/" };
 }
 
 export async function extendChallengeAction(previousState: ActionState | undefined, formData: FormData): Promise<ActionState> {
