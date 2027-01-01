@@ -814,3 +814,242 @@ html[data-glass-solid="true"] [data-glass-popup] :is([role="listbox"], [role="me
 .app-dialog-action:focus-visible {
   outline-color: var(--lq-accent) !important;
 }
+
+/* Slot tiles: CSS-only glass surfaces for the 60–365 grid cells.
+   No per-cell backdrop filter or canvas/WebGL layer; the translucent tint,
+   rim, inset highlight and soft shadow carry the glass look cheaply. */
+.slot-tile {
+  border: 1px solid transparent;
+  isolation: isolate;
+}
+
+.slot-tile-pending {
+  border-color: rgba(255, 255, 255, 0.85);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58)),
+    linear-gradient(135deg, rgba(66, 229, 175, 0.10), rgba(0, 135, 101, 0.04));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(24, 35, 34, 0.07),
+    0 8px 18px -12px rgba(24, 35, 34, 0.35);
+  color: #182322;
+}
+
+.slot-tile-pending:hover:not(:disabled) {
+  border-color: rgba(0, 135, 101, 0.42);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.66)),
+    linear-gradient(135deg, rgba(66, 229, 175, 0.16), rgba(0, 135, 101, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(24, 35, 34, 0.06),
+    0 10px 22px -12px rgba(0, 135, 101, 0.45);
+}
+
+.slot-tile-pending:disabled {
+  border-color: rgba(24, 35, 34, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.42));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 4px 10px -10px rgba(24, 35, 34, 0.2);
+  color: rgba(24, 35, 34, 0.45);
+}
+
+.slot-tile-saved {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: linear-gradient(180deg, #007c5d 0%, #00674f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 10px 20px -12px rgba(0, 80, 58, 0.55);
+  color: #ffffff;
+}
+
+.slot-tile-saved:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, #007155 0%, #005b45 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 24px -12px rgba(0, 70, 52, 0.62);
+}
+
+@media (prefers-color-scheme: dark) {
+  .slot-tile-pending {
+    border-color: rgba(255, 255, 255, 0.20);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045)),
+      linear-gradient(135deg, rgba(66, 229, 175, 0.10), rgba(8, 32, 36, 0.12));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+      0 10px 22px -14px rgba(0, 0, 0, 0.55);
+    color: #f1f4f3;
+  }
+
+  .slot-tile-pending:hover:not(:disabled) {
+    border-color: rgba(66, 229, 175, 0.55);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07)),
+      linear-gradient(135deg, rgba(66, 229, 175, 0.16), rgba(8, 32, 36, 0.14));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 12px 24px -14px rgba(0, 0, 0, 0.6);
+  }
+
+  .slot-tile-pending:disabled {
+    border-color: rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: rgba(241, 244, 243, 0.40);
+  }
+
+  .slot-tile-saved {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: linear-gradient(180deg, #52e9ba 0%, #38dda9 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.46),
+      inset 0 -1px 0 rgba(8, 32, 36, 0.14),
+      0 12px 24px -14px rgba(0, 0, 0, 0.6);
+    color: #182322;
+  }
+
+  .slot-tile-saved:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.62);
+    background: linear-gradient(180deg, #74efc6 0%, #4be5b4 100%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .slot-tile-pending {
+    border-color: rgba(24, 35, 34, 0.14);
+    background: #f2f7f5;
+    box-shadow: none;
+    color: #182322;
+  }
+
+  .slot-tile-pending:hover:not(:disabled) {
+    border-color: rgba(0, 135, 101, 0.42);
+    background: #e7f3ee;
+    box-shadow: none;
+  }
+
+  .slot-tile-pending:disabled {
+    border-color: rgba(24, 35, 34, 0.08);
+    background: #f5f8f7;
+    color: rgba(24, 35, 34, 0.45);
+  }
+
+  .slot-tile-saved {
+    border-color: transparent;
+    background: #008765;
+    box-shadow: none;
+    color: #ffffff;
+  }
+
+  .slot-tile-saved:hover:not(:disabled) {
+    background: #006f55;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .slot-tile-pending {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: #122223;
+    color: #f1f4f3;
+  }
+
+  .slot-tile-pending:hover:not(:disabled) {
+    border-color: rgba(66, 229, 175, 0.5);
+    background: #182c2c;
+  }
+
+  .slot-tile-pending:disabled {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #0e1b1c;
+    color: rgba(241, 244, 243, 0.4);
+  }
+
+  .slot-tile-saved {
+    border-color: transparent;
+    background: #42e5af;
+    color: #182322;
+  }
+
+  .slot-tile-saved:hover:not(:disabled) {
+    background: #63ecc1;
+  }
+}
+
+html[data-glass-solid="true"] .slot-tile-pending {
+  border-color: rgba(24, 35, 34, 0.14);
+  background: #f2f7f5;
+  box-shadow: none;
+  color: #182322;
+}
+
+html[data-glass-solid="true"] .slot-tile-pending:hover:not(:disabled) {
+  border-color: rgba(0, 135, 101, 0.42);
+  background: #e7f3ee;
+}
+
+html[data-glass-solid="true"] .slot-tile-pending:disabled {
+  border-color: rgba(24, 35, 34, 0.08);
+  background: #f5f8f7;
+  color: rgba(24, 35, 34, 0.45);
+}
+
+html[data-glass-solid="true"] .slot-tile-saved {
+  border-color: transparent;
+  background: #008765;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+html[data-glass-solid="true"] .slot-tile-saved:hover:not(:disabled) {
+  background: #006f55;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-glass-solid="true"] .slot-tile-pending {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: #122223;
+    color: #f1f4f3;
+  }
+
+  html[data-glass-solid="true"] .slot-tile-pending:hover:not(:disabled) {
+    border-color: rgba(66, 229, 175, 0.5);
+    background: #182c2c;
+  }
+
+  html[data-glass-solid="true"] .slot-tile-pending:disabled {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #0e1b1c;
+    color: rgba(241, 244, 243, 0.4);
+  }
+
+  html[data-glass-solid="true"] .slot-tile-saved {
+    border-color: transparent;
+    background: #42e5af;
+    color: #182322;
+  }
+
+  html[data-glass-solid="true"] .slot-tile-saved:hover:not(:disabled) {
+    background: #63ecc1;
+  }
+}
+
+@media (forced-colors: active) {
+  .slot-tile {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+
+  .slot-tile-saved {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
