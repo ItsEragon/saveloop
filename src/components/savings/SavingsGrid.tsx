@@ -1,7 +1,7 @@
 "use client";
 
 import AppViewTransition from "@/components/ui/AppViewTransition";
-import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, addTransitionType } from "react";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Challenge, SavingsEntry } from "@/lib/types";
@@ -174,7 +174,6 @@ export default function SavingsGrid({ challenge, entries, canSave }: { challenge
         ? summary.completedSlots
         : challenge.slot_count;
     startTransition(() => {
-      addTransitionType("filter-change");
       setVisibleCount(Math.min(SLOT_PAGE_SIZE, nextCount));
       setFilter(next);
     });

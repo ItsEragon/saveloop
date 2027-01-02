@@ -93,7 +93,11 @@ export default function AccountMenuClient({
           open={menuOpen}
           onOpenChange={(nextOpen) => {
             setMenuOpen(nextOpen);
-            if (nextOpen) setAvatarVisible(true);
+            if (nextOpen) {
+              setAvatarVisible(true);
+              router.prefetch("/challenges");
+              router.prefetch("/settings");
+            }
           }}
           onOpenChangeComplete={(nextOpen) => {
             if (!nextOpen) setAvatarVisible(false);

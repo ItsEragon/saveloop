@@ -89,17 +89,9 @@ export default function SectionTabBar() {
   const value = pending && pending.base === pathValue ? pending.value : pathValue;
 
   useEffect(() => {
-    // Warm the other tab routes once the current page is idle; the glass bar uses
-    // router.push rather than Next Link, so it would otherwise fetch on press.
-    const prefetch = () => {
-      for (const item of items) router.prefetch(item.href);
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(prefetch, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = window.setTimeout(prefetch, 800);
-    return () => window.clearTimeout(timer);
+    // Warm the other tab routes immediately; the glass bar uses router.push
+    // rather than Next Link, so a cold fetch would otherwise delay the swap.
+    for (const item of items) router.prefetch(item.href);
   }, [router]);
 
   return (
@@ -121,7 +113,7 @@ export default function SectionTabBar() {
             const target = items.find((item) => item.value === next);
             if (!target) return;
             setPending(next === pathValue ? null : { value: next, base: pathValue });
-            router.push(target.href, { transitionTypes: ["section-tab"] });
+            router.push(target.href);
           }}
         />
       </div>

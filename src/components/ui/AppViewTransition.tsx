@@ -1,21 +1,27 @@
 "use client";
 
-import { useSyncExternalStore, ViewTransition, type ReactNode, type ViewTransitionProps } from "react";
+import { useEffect, type ReactNode } from "react";
 
-const subscribe = () => () => {};
-const getSnapshot = () =>
-  typeof document !== "undefined" && document.documentElement.dataset.glassLite === "true";
-const getServerSnapshot = () => false;
+// Skip the enter animation on the initial page load; only client-side content
+// swaps should fade/rise so first paint feels immediate.
+let hydrated = false;
 
 /**
- * App ViewTransition that falls back to a cheap CSS enter transition in Lite
- * mode, avoiding expensive top-layer snapshot captures on low-end Android.
+ * Lightweight content enter transition. Native View Transitions snapshot the
+ * whole page (including glass canvases and the fixed tab bar), which lags on
+ * mobile; a keyed CSS fade/rise keeps the tab bar live and content in sync.
  */
 export default function AppViewTransition({
   children,
-  ...props
-}: ViewTransitionProps & { children: ReactNode }) {
-  const lite = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  if (lite) return <div className="lite-vt min-w-0">{children}</div>;
-  return <ViewTransition {...props}>{children}</ViewTransition>;
+}: {
+  children: ReactNode;
+  enter?: unknown;
+  exit?: unknown;
+  default?: string;
+}) {
+  const animate = hydrated;
+  useEffect(() => {
+    hydrated = true;
+  }, []);
+  return <div className={animate ? "app-vt min-w-0" : "min-w-0"}>{children}</div>;
 }

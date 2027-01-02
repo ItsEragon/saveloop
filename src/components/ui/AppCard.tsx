@@ -1,13 +1,8 @@
-"use client";
-
 import type { HTMLAttributes, ReactNode } from "react";
-import GlassCard, { type GlassCardProps } from "@/components/liquid-glass/glass-card";
+import type { GlassCardProps } from "@/components/liquid-glass/glass-card";
 import { cn } from "@/lib/utils";
 
-/** Cards are containers, not controls: a click on empty card space must not light the glass. */
-const CARD_SURFACE_OPTICS = { pointerLight: false, cursorLight: false };
-
-/** Legacy LiquiGlass tuning props kept so existing call sites compile while cards migrate to GlassCard. */
+/** Legacy LiquiGlass tuning props kept so existing call sites compile while cards use CSS glass. */
 type LegacyGlassProps = {
   blur?: number;
   refraction?: number;
@@ -29,6 +24,11 @@ export type AppCardProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "c
     children?: ReactNode;
   };
 
+/**
+ * Static content cards use native CSS frosted glass instead of a WebGL layer:
+ * cards are containers, not controls, so skipping the canvas/engine saves a
+ * texture and shader draw per card without changing the rest of the glass UI.
+ */
 export default function AppCard({
   contentClassName = "",
   className = "",
@@ -43,9 +43,9 @@ export default function AppCard({
   radius: _radius,
   glass: _glass,
   tint: _tint,
-  surface,
-  adaptive = false,
-  optics,
+  surface: _surface,
+  adaptive: _adaptive,
+  optics: _optics,
   ...rest
 }: AppCardProps) {
   void _blur;
@@ -58,15 +58,12 @@ export default function AppCard({
   void _radius;
   void _glass;
   void _tint;
+  void _surface;
+  void _adaptive;
+  void _optics;
   return (
-    <GlassCard
-      {...rest}
-      surface={surface ?? "frosted"}
-      adaptive={adaptive}
-      optics={{ ...CARD_SURFACE_OPTICS, ...optics }}
-      className={cn("relative rounded-surface", className)}
-    >
+    <div {...rest} data-glass-host="" className={cn("app-card relative rounded-surface", className)}>
       <div className={contentClassName}>{children}</div>
-    </GlassCard>
+    </div>
   );
 }
