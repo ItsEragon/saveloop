@@ -1,21 +1,19 @@
 "use client";
 
-import { useSyncExternalStore, ViewTransition, type ReactNode, type ViewTransitionProps } from "react";
-
-const subscribe = () => () => {};
-const getSnapshot = () =>
-  typeof document !== "undefined" && document.documentElement.dataset.glassLite === "true";
-const getServerSnapshot = () => false;
+import type { ReactNode } from "react";
 
 /**
- * App ViewTransition that falls back to a cheap CSS enter transition in Lite
- * mode, avoiding expensive top-layer snapshot captures on low-end Android.
+ * Lightweight content enter transition. Native View Transitions snapshot the
+ * whole page (including glass canvases and the fixed tab bar), which lags on
+ * mobile; a keyed CSS fade/rise keeps the tab bar live and the content in sync.
  */
 export default function AppViewTransition({
   children,
-  ...props
-}: ViewTransitionProps & { children: ReactNode }) {
-  const lite = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  if (lite) return <div className="lite-vt min-w-0">{children}</div>;
-  return <ViewTransition {...props}>{children}</ViewTransition>;
+}: {
+  children: ReactNode;
+  enter?: unknown;
+  exit?: unknown;
+  default?: string;
+}) {
+  return <div className="app-vt min-w-0">{children}</div>;
 }

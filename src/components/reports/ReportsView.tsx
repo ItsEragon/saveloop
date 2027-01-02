@@ -135,7 +135,6 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               value: item.value,
               label: item.label,
               href: hrefFor({ range: item.value }),
-              transitionTypes: ["report-range"],
             }))}
             label="Chart range"
             fluid
@@ -209,7 +208,6 @@ export default function ReportsView({ challenge, entries, today, period, anchor,
               value: item.value,
               label: item.label,
               href: hrefFor({ period: item.value }),
-              transitionTypes: ["report-period"],
             }))}
             label="Report period"
             fluid

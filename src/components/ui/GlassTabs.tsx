@@ -20,8 +20,6 @@ export interface GlassTabItem {
   label: string;
   href?: string;
   count?: number | null;
-  /** View-transition types attached to link-mode navigation. */
-  transitionTypes?: string[];
 }
 
 export interface GlassTabsProps {
@@ -171,7 +169,6 @@ export default function GlassTabs({
                     href={item.href}
                     scroll={linkScroll}
                     draggable={false}
-                    transitionTypes={item.transitionTypes}
                   />
                 }
                 className={tabClass}

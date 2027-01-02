@@ -273,67 +273,8 @@ body {
   animation: card-enter 260ms var(--ease-ios) both;
 }
 
-/* Shared tab/data view transition: outgoing content leaves quickly, incoming
-   glass content settles in on the same curve as the tab bar's lift. */
-@keyframes vt-content-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes vt-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-::view-transition-old(.vt-out) {
-  animation: vt-content-out 90ms cubic-bezier(0.4, 0, 1, 1) both;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(.vt-in) {
-  animation: vt-content-in 220ms var(--ease-ios) 80ms both;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(.vt-out),
-::view-transition-group(.vt-in) {
-  animation-duration: 0s;
-}
-
-/* The tab bar lives in the persistent layout, so it is not part of a
-   ViewTransition wrapper. Name it explicitly so the browser paints its
-   snapshot above content snapshots instead of letting faded data cross over
-   the fixed bar; the live bar resumes when the transition finishes. */
-.section-tab-bar {
-  view-transition-name: section-tab-bar;
-}
-
-::view-transition-group(section-tab-bar) {
-  z-index: 10;
-  animation: none;
-}
-
-::view-transition-old(section-tab-bar) {
-  display: none;
-}
-
-::view-transition-new(section-tab-bar) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
+/* Tab and data content changes use a lightweight CSS enter instead of native
+   View Transitions, which snapshot the whole page and freeze the live tab bar. */
 @media (prefers-reduced-motion: reduce) {
   .calendar-slide-next,
   .calendar-slide-prev,
@@ -342,12 +283,6 @@ body {
   .chart-area-in,
   .card-enter {
     animation: none;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 
@@ -783,6 +718,26 @@ body {
   white-space: nowrap;
 }
 
+.app-select-panel {
+  min-width: var(--anchor-width, min(12rem, calc(100vw - 2rem)));
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-select-panel {
+    transition:
+      opacity 130ms ease-out,
+      translate 130ms var(--ease-ios),
+      scale 130ms var(--ease-ios);
+  }
+
+  .app-select-panel[data-starting-style] {
+    opacity: 0;
+    translate: 0 4px;
+    scale: 0.985;
+  }
+}
+
 /* Vendor Switch descriptions hard-code neutral-500; use SaveLoop muted ink. */
 .glass-appearance-control label span + span {
   color: var(--color-muted, #566665);
@@ -1025,7 +980,7 @@ body {
 
 /* Lite/Solid fallback motion: lightweight CSS transitions keep basic UI
    feedback when the glass engine is bypassed. */
-@keyframes lite-vt-in {
+@keyframes app-vt-in {
   from {
     opacity: 0;
     translate: 0 6px;
@@ -1037,8 +992,8 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lite-vt {
-    animation: lite-vt-in 190ms var(--ease-ios) both;
+  .app-vt {
+    animation: app-vt-in 200ms var(--ease-ios) both;
   }
 
   :is(html[data-glass-solid="true"], html[data-glass-lite="true"]) [data-glass-highlight] {
