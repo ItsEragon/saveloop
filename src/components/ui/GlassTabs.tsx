@@ -2,11 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { GlassLayer } from "@/components/liquid-glass/glass-layer";
 import { Tabs, TabsList, TabsTab } from "@/components/ui/liqui/tabs";
 import { useGlassTabsMotion } from "@/components/ui/useGlassTabsMotion";
-
-const GLASS_OPTICS = { pointerLight: false };
 
 // Keep SaveLoop's full-pill segmented control instead of liqui's default
 // 11px squircle indicator (see TabsList/TabsTab classes in liqui/tabs.tsx).
@@ -150,14 +147,6 @@ export default function GlassTabs({
           style={PILL_CORNER_STYLE}
           className="glass-tabs-track"
         >
-          <GlassLayer
-            surface="hybrid"
-            floating
-            swell={false}
-            flash={0.25}
-            slack={{ x: 40, y: 40, fixedWidth: true }}
-            optics={GLASS_OPTICS}
-          />
           {items.map((item) =>
             item.href ? (
               <TabsTab

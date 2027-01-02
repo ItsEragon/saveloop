@@ -234,6 +234,26 @@ body {
     0 2px 8px rgba(24, 35, 34, 0.05);
 }
 
+/* Static content cards: native CSS frosted glass, no canvas/engine layer. */
+.app-card {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(242, 248, 245, 0.86);
+  color: var(--lq-text);
+  box-shadow:
+    0 16.5px 36px rgba(0, 0, 0, 0.08),
+    0 26.4px 55.9px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(10px) saturate(1.45);
+  backdrop-filter: blur(10px) saturate(1.45);
+}
+
+:root[data-theme="dark"] .app-card {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(18, 34, 35, 0.86);
+  box-shadow:
+    0 16.5px 36px rgba(0, 0, 0, 0.24),
+    0 26.4px 55.9px rgba(0, 0, 0, 0.22);
+}
+
 :root[data-theme="dark"] .appearance-panel {
     border-color: rgba(255, 255, 255, 0.1);
     background: #122223;
@@ -465,8 +485,27 @@ body {
       );
   }
 
-/* GlassTabs: soft native blur at rest; the lifted lens is drawn by the kit engine
+/* GlassTabs: CSS glass track at rest; the lifted lens is drawn by the kit engine
    with the same physics and lens as GlassTabBar. */
+.glass-tabs-track {
+  background-color: rgba(255, 255, 255, 0.52);
+  color: var(--lq-text-dim);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    inset 0 1px 2px rgba(24, 35, 34, 0.07),
+    0 8px 24px rgba(24, 35, 34, 0.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+
+:root[data-theme="dark"] .glass-tabs-track {
+  background-color: rgba(18, 38, 40, 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
 .glass-tab-pill {
   -webkit-backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
   backdrop-filter: var(--lens-filter-override, blur(6.88px) saturate(1.65));
